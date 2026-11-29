@@ -80,9 +80,9 @@ test('demo: resolve the continuity mismatch and set a panel-only look', async ({
   await page.getByRole('button', { name: /Record intentional change/ }).click();
   await page.getByLabel('Author note (optional)').fill('Jiwoo hands the letter back');
   await page.getByRole('button', { name: 'Record story event' }).click();
-  await expect(page.getByRole('button', { name: /^Continuity/ })).not.toContainText(/[1-9] issue/);
+  await expect(page.getByRole('button', { name: /^Continuity/ }).locator('.chip.warn')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Draw' }).click();
-  await page.locator('.panel-link', { hasText: /^Panel 2$/ }).click();
+  await page.getByRole('button', { name: 'Panel 2', exact: true }).click();
   await page.locator('.layer-row', { hasText: 'Haneul' }).click();
   await page.locator('#look-expression').selectOption('smile');
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveAttribute('title', /look|Look|expression/i);

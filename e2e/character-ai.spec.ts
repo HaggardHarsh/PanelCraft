@@ -50,8 +50,8 @@ async function requestPose(page: Page, preset: string, extra = '') {
   await st.getByRole('button', { name: /Review what will be sent/ }).click();
   await expect(st.getByText(/POSE GUIDE/).first()).toBeVisible();
   await expect(st.getByText(/Keep these traits unchanged: long chestnut hair/)).toBeVisible();
-  // Double-click Send: only one draft and one job.
-  await st.getByRole('button', { name: /^Send/ }).dblclick();
+  // Two clicks on Send before the dialog can close: only one draft and one job.
+  await st.getByRole('button', { name: /^Send/ }).evaluate((b: HTMLElement) => (b.click(), b.click()));
   await expect(st).toHaveCount(0);
 }
 
