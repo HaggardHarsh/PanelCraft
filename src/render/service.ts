@@ -52,10 +52,20 @@ export class MainThreadResources implements CompositeResources {
       p = (async () => {
         if (blob.type === 'image/svg+xml') {
           const url = URL.createObjectURL(blob);
-          const img = new Image();
-          img.src = url;
-          await img.decode();
-          return img;
+          try {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            // Rasterize vector art oversampled (up to 3×, ≤ 5 MP) so close-ups and print stay crisp.
+            const w = img.naturalWidth || 1;
+            const h = img.naturalHeight || 1;
+            const k = Math.max(1, Math.min(3, Math.sqrt(5e6 / (w * h))));
+            const c = this.createCanvas(Math.round(w * k), Math.round(h * k));
+            (c.getContext('2d') as CanvasRenderingContext2D).drawImage(img, 0, 0, c.width, c.height);
+            return createImageBitmap(c);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
         }
         return createImageBitmap(blob);
       })();
@@ -183,8 +193,7 @@ export class RenderService {
     for (const it of items) {
       if (it.kind === 'image' && it.blob?.type === 'image/svg+xml') {
         await this.main.loadImage(it.hash);
-        const img = this.main.image(it.hash) as HTMLImageElement;
-        const bmp = await createImageBitmap(img);
+        const bmp = await createImageBitmap(this.main.image(it.hash)!);
         out.push({ hash: it.hash, bitmap: bmp, kind: 'image' });
         transfer.push(bmp);
       } else out.push(it);

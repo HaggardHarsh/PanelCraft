@@ -24,13 +24,15 @@ export interface CharacterDesign {
   outfit: { kind: OutfitKind; main: string; second: string; trim: string; accent?: string; number?: string };
 }
 
-export const HEAD_W = 140;
-export const HEAD_H = 160;
-export const HEAD_NECK = { x: 70, y: 152 };
+export const HEAD_W = 160;
+export const HEAD_H = 180;
+export const HEAD_NECK = { x: 80, y: 172 };
+/** Heads are drawn in a 140 × 160 design space and enlarged around the neck. */
+const HEAD_SCALE = 1.1;
 export const BODY_W = 300;
 export const BODY_H = 420;
 const CX = 150;
-export const BODY_NECK = { x: CX, y: 62 };
+export const BODY_NECK = { x: CX, y: 76 };
 export const BODY_FEET = { x: CX, y: 412 };
 
 type P = [number, number];
@@ -88,8 +90,7 @@ const HAIR: Record<HairStyle, HairShapes> = {
   },
   swept: {
     back: 'M70 20 C38 20 28 44 30 84 L34 106 L106 106 L110 84 C112 44 102 20 70 20 Z',
-    front: 'M30 92 C26 58 40 26 72 24 C100 24 114 48 110 92 L106 74 C104 64 98 56 90 52 C84 62 70 70 56 72 C64 66 68 60 70 54 C60 62 46 70 38 84 Z',
-    lock: 'M40 76 C38 88 40 98 44 104 C44 94 46 86 50 80 Z',
+    front: 'M30 92 C26 58 42 26 72 24 C100 24 114 48 110 88 C108 76 106 68 102 62 L96 66 L92 52 C86 64 74 72 60 76 C66 72 70 68 72 62 C62 72 50 80 40 96 C36 92 33 90 30 92 Z',
     strands: 'M64 30 C56 40 50 50 44 62 M88 32 C94 40 98 48 100 58',
     highlight: 'M48 40 C60 32 86 32 98 42 L95 47 C84 38 62 38 50 45 Z',
   },
@@ -185,7 +186,7 @@ export function headSvg(d: CharacterDesign, e: Expression, id: string): string {
   const hairSh = shade(d.hair, -0.38);
   const hairHi = shade(d.hair, 0.5);
   const h = HAIR[d.hairStyle];
-  const hf = hairFill(d, id, 30, 150);
+  const hf = hairFill(d, id, 20, 96);
   const female = d.sex === 'f';
   const glow = d.glow ?? '#5ff3ff';
   const eyeShapes = (['neutral', 'smile', 'blush', 'surprised', 'angry', 'sad', 'powered'] as Expression[])
@@ -225,7 +226,7 @@ export function headSvg(d: CharacterDesign, e: Expression, id: string): string {
   out.push(`<path d="${h.highlight}" fill="${hairHi}" opacity="0.75"/>`);
   if (e === 'surprised') out.push(line('M24 70 L14 64 M22 82 L10 82 M116 70 L126 64 M118 82 L130 82', INK, 1.8));
   if (e === 'angry') out.push(line('M104 40 L112 36 M108 48 L116 46 M104 40 L106 32 M108 48 L112 54', '#e23a4b', 2));
-  return svgDoc(HEAD_W, HEAD_H, out.join(''), defs);
+  return svgDoc(HEAD_W, HEAD_H, `<g transform="translate(${HEAD_NECK.x} ${HEAD_NECK.y}) scale(${HEAD_SCALE}) translate(-70 -152)">${out.join('')}</g>`, defs);
 }
 
 // ---------------------------------------------------------------- body
@@ -248,7 +249,7 @@ interface Skeleton {
   hw: number;
 }
 
-function skeleton(sex: 'f' | 'm', pose: Pose): Skeleton {
+function skeleton(sex: 'f' | 'm', pose: Pose, longSkirt: boolean): Skeleton {
   const sh = sex === 'f' ? 38 : 46;
   const ww = sex === 'f' ? 25 : 33;
   const hw = sex === 'f' ? 23 : 24;
@@ -266,10 +267,10 @@ function skeleton(sex: 'f' | 'm', pose: Pose): Skeleton {
       wrR: [CX + sh + 74, 96],
       hipL: [CX - hw + 4, 214],
       hipR: [CX + hw - 4, 214],
-      knL: [CX - hw - 24, 304],
-      knR: [CX + hw + 22, 298],
-      anL: [CX - hw - 46, 396],
-      anR: [CX + hw + 36, 396],
+      knL: longSkirt ? [CX - hw + 2, 310] : [CX - hw - 24, 304],
+      knR: longSkirt ? [CX + hw - 2, 306] : [CX + hw + 22, 298],
+      anL: longSkirt ? [CX - hw - 6, 396] : [CX - hw - 46, 396],
+      anR: longSkirt ? [CX + hw + 4, 396] : [CX + hw + 36, 396],
     };
   return {
     sh,
@@ -318,8 +319,8 @@ export interface BodyArt {
 
 /** Body for one pose. `id` prefixes every internal SVG id. */
 export function bodySvg(d: CharacterDesign, pose: Pose, id: string): BodyArt {
-  const s = skeleton(d.sex, pose);
   const o = d.outfit;
+  const s = skeleton(d.sex, pose, o.kind === 'robe' || o.kind === 'gown');
   const skin = d.skin;
   const skinSh = shade(skin, -0.22);
   const mainSh = shade(o.main, -0.28);
