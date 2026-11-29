@@ -1,5 +1,5 @@
 import { BookOpen, FileDown, LayoutGrid, Printer, Rows3 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { newId } from '../domain/commands';
 import { PRINT_TEMPLATES } from '../domain/defaults';
@@ -77,7 +77,7 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
       </aside>
       {tab === 'reader' && <ReaderView project={project} renderer={renderer} chapterId={chapter.id} />}
       {tab === 'webtoon' && <WebtoonView store={store} renderer={renderer} chapterId={chapter.id} base={base} run={run} busy={!!progress} />}
-      {tab === 'print' && <PrintView store={store} renderer={renderer} chapterId={chapter.id} base={base} run={run} busy={!!progress} />}
+      {tab === 'print' && <PrintView key={chapter.id} store={store} renderer={renderer} chapterId={chapter.id} base={base} run={run} busy={!!progress} />}
       {tab === 'reader' && (
         <aside className="dock right">
           <div className="dock-body stack">
@@ -225,15 +225,17 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
   const [layoutId, setLayoutId] = useState<ID | null>(layouts[0]?.id ?? null);
   const [tplKey, setTplKey] = useState('us-comic');
   const [selSlot, setSelSlot] = useState<{ page: number; slot: ID } | null>(null);
-  useEffect(() => {
-    if (!layoutId || !project.printLayouts[layoutId]) setLayoutId(layouts[0]?.id ?? null);
-  }, [layoutId, layouts, project.printLayouts]);
-  const layout = layoutId ? project.printLayouts[layoutId] : null;
+  // Only ever show (and export) a layout that belongs to the selected chapter.
+  const [creating, setCreating] = useState(false);
+  const layout = creating ? null : (layouts.find((l) => l.id === layoutId) ?? layouts[0] ?? null);
   const save = (l: PrintLayout) => store.dispatch({ type: 'upsertPrintLayout', layout: l }, { groupKey: `pl:${l.id}` });
   const create = () => {
     const t = PRINT_TEMPLATES[tplKey];
     const l = autoLayout(project, chapterId, t.template, t.rows, `${t.label.split(' (')[0]} layout`);
-    if (store.dispatch({ type: 'upsertPrintLayout', layout: l }).ok) setLayoutId(l.id);
+    if (store.dispatch({ type: 'upsertPrintLayout', layout: l }).ok) {
+      setLayoutId(l.id);
+      setCreating(false);
+    }
   };
   if (!layout)
     return (
@@ -252,6 +254,11 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
               <button className="btn primary" onClick={create} disabled={!chapterPanels(project, chapterId).length}>
                 <LayoutGrid size={14} /> Create print layout
               </button>
+              {creating && layouts.length > 0 && (
+                <button className="btn" onClick={() => setCreating(false)}>
+                  Cancel
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -300,7 +307,7 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
                 </option>
               ))}
             </select>
-            <button className="btn sm" onClick={() => setLayoutId(null)} title="New layout">
+            <button className="btn sm" onClick={() => setCreating(true)} title="New layout">
               New
             </button>
           </div>

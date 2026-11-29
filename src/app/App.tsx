@@ -4,7 +4,7 @@ import { newId } from '../domain/commands';
 import { readingOrder } from '../domain/resolve';
 import type { Project } from '../domain/types';
 import { validateProjectArchive } from '../persistence/archive';
-import { deleteProject, loadProject, logError, saveProject } from '../persistence/db';
+import { deleteProject, loadProject, logError, recoverUnsavedProjects, saveProject } from '../persistence/db';
 import { buildRenderPlan } from '../render/plan';
 import { metrics, RenderService } from '../render/service';
 import { Home } from '../ui/Home';
@@ -13,6 +13,7 @@ import { AssetStore, EditorStore } from './store';
 import { useTheme } from './theme';
 
 const ONBOARDED_KEY = 'panelcraft.onboarding.v3';
+const OPEN_KEY = 'panelcraft.open';
 const FONTS = ['700 24px "Comic Neue"', '400 24px "Comic Neue"', 'italic 700 24px "Comic Neue"', '400 24px "Bangers"', '400 24px "Patrick Hand"'];
 
 export function App() {
@@ -31,7 +32,7 @@ export function App() {
   useEffect(() => {
     (async () => {
       const b = await loadBuiltins();
-      assets.addAll(b.blobs);
+      assets.addAll(b.blobs, false);
       await Promise.all(FONTS.map((f) => document.fonts.load(f)));
       if (!document.fonts.check(FONTS[0])) throw new Error('The lettering font could not be loaded, so lettering cannot be laid out.');
       setBuiltins(b);
@@ -76,12 +77,14 @@ export function App() {
     async (id: string) => {
       try {
         const r = await loadProject(id);
-        assets.addAll(r.blobs);
+        assets.addAll(r.blobs, false);
         openStore(r.project, r.token);
-        if (r.migratedFrom !== null) setTimeout(() => current.current?.toast(`Upgraded from format v${r.migratedFrom}. A copy of the original was kept in this browser.`), 300);
+        if (r.recovered) setTimeout(() => current.current?.toast('Restored your latest edits from before the page reloaded.'), 300);
+        else if (r.migratedFrom !== null) setTimeout(() => current.current?.toast(`Upgraded from format v${r.migratedFrom}. A copy of the original was kept in this browser.`), 300);
       } catch (e) {
         current.current?.dispose();
         current.current = null;
+        sessionStorage.removeItem(OPEN_KEY);
         setStore(null);
         setError(e instanceof Error ? e.message : String(e));
       }
@@ -89,11 +92,37 @@ export function App() {
     [assets, openStore],
   );
 
+  // After a reload: store never-saved projects from their snapshot, then reopen this tab's project.
+  const [resumed, setResumed] = useState(false);
+  const resumeStarted = useRef(false);
+  useEffect(() => {
+    if (!builtins || resumeStarted.current) return;
+    resumeStarted.current = true;
+    void (async () => {
+      try {
+        await recoverUnsavedProjects();
+        const id = sessionStorage.getItem(OPEN_KEY);
+        if (id) await open(id);
+      } catch (e) {
+        void logError(`Resume failed: ${String(e)}`);
+      } finally {
+        setResumed(true);
+      }
+    })();
+  }, [builtins, open]);
+
+  // Remember the open project for this tab so a reload returns to it.
+  useEffect(() => {
+    if (store) sessionStorage.setItem(OPEN_KEY, store.getState().project.id);
+  }, [store]);
+
   const exit = async () => {
     if (store) {
-      await store.flush();
+      const r = await store.saveNow();
+      if (!r.ok && !window.confirm(`The latest changes could not be saved: ${r.message}\n\nLeave the editor anyway?`)) return;
       store.dispose();
     }
+    sessionStorage.removeItem(OPEN_KEY);
     current.current = null;
     setStore(null);
   };
@@ -106,7 +135,7 @@ export function App() {
         </div>
       </div>
     );
-  if (!builtins)
+  if (!builtins || (!resumed && !store))
     return (
       <p className="muted" style={{ padding: 24 }}>
         Loading PanelCraft Studio…
@@ -149,7 +178,7 @@ export function App() {
       onImport={async (file) => {
         try {
           const r = await validateProjectArchive(file);
-          assets.addAll(r.blobs);
+          assets.addAll(r.blobs, false);
           const token = await saveProject(r.project, (h) => assets.get(h), null);
           setNotice(r.migratedFrom !== null ? `Imported and upgraded from format v${r.migratedFrom}.` : null);
           openStore(r.project, token);

@@ -110,10 +110,9 @@ test('draw: paint a character, save to the library, summon it in a later chapter
   await expect(page.locator('.toast')).toContainText('Placed Kai');
   await expect(page.locator('.layer-row', { hasText: 'Kai' })).toBeVisible();
 
-  // Reload: the library and the placement survive.
+  // Reload: the tab returns to the open project; the library and the placement survive.
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 10_000 });
   await page.reload();
-  await page.getByRole('button', { name: /^Open The Letter/ }).first().click();
   await page.getByRole('tab', { name: 'Draw' }).click();
   await expect(page.locator('.char-head', { hasText: 'Kai' })).toBeVisible();
   expect(w.errors).toEqual([]);
@@ -164,8 +163,7 @@ test('reopens offline after the first visit (service worker cache)', async ({ br
   await page.evaluate(() => navigator.serviceWorker.ready);
   await ctx.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Draw your cast once/ })).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: /^Open The Letter/ }).first().click();
-  await expect(page.locator('.canvas-base')).toBeVisible();
+  // The reloaded tab reopens its project from local storage without the network.
+  await expect(page.locator('.canvas-base')).toBeVisible({ timeout: 15_000 });
   await ctx.close();
 });

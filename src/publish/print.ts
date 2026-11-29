@@ -114,7 +114,7 @@ export function preflightPrint(project: Project, layout: PrintLayout): PrintIssu
   return out;
 }
 
-function drawCropMarks(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: PrintTemplate) {
+export function drawCropMarks(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: PrintTemplate) {
   const { originMm } = pageSizePx(t);
   const px = (mm: number) => mmToPx(mm, t.ppi);
   const x0 = px(originMm);

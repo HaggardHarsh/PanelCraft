@@ -758,15 +758,10 @@ function CharacterProps({ store, project, panelId, r, actions }: { store: Editor
 }
 
 function AdjustmentProps({ store, panelId, layer }: { store: EditorStore; panelId: ID; layer: Extract<Layer, { kind: 'adjustment' }> }) {
-  const a = layer.adjust;
-  const [draft, setDraft] = useState(a);
-  const cur = draft.type === a.type ? draft : a;
-  const commit = (next: typeof a) => store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id, patch: { adjust: next } }, { groupKey: `adj:${layer.id}` });
-  const set = (patch: Record<string, number>) => {
-    const next = { ...cur, ...patch } as typeof a;
-    setDraft(next);
-    commit(next);
-  };
+  // Always read the document: undo/redo must move the sliders with it.
+  const cur = layer.adjust;
+  const commit = (next: typeof cur) => store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id, patch: { adjust: next } }, { groupKey: `adj:${layer.id}` });
+  const set = (patch: Record<string, number>) => commit({ ...cur, ...patch } as typeof cur);
   return (
     <div className="section">
       <div className="section-title">Adjustment</div>
@@ -803,9 +798,7 @@ function AdjustmentProps({ store, panelId, layer }: { store: EditorStore; panelI
               value={pt[1]}
               onChange={(v) => {
                 const points = cur.points.map((q, k) => (k === i ? ([q[0], v] as [number, number]) : q));
-                const next = { ...cur, points };
-                setDraft(next);
-                commit(next);
+                commit({ ...cur, points });
               }}
             />
           ))}

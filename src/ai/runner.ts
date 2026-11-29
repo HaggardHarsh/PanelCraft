@@ -1,6 +1,7 @@
-import type { EditorStore } from '../app/store';
+import { liveStore, type EditorStore } from '../app/store';
 import { instanceFingerprint } from '../domain/resolve';
 import type { AssetMeta, Draft, DraftRequest, ID } from '../domain/types';
+import { logError } from '../persistence/db';
 import { sha256Hex } from '../persistence/hash';
 import { decodeDimensions } from '../persistence/images';
 import { blobToDataUrl } from '../ui/common';
@@ -169,16 +170,31 @@ export async function startVariation(store: EditorStore, input: VariationInput, 
   return draftId;
 }
 
-async function runJob(store: EditorStore, draftId: ID, prepared: PreparedRequest, existingJobId?: string) {
+/** Job IDs learned this session, in case the draft update carrying it was never saved before a reopen. */
+const knownJobIds = new Map<ID, string>();
+
+async function runJob(origin: EditorStore, draftId: ID, prepared: PreparedRequest, existingJobId?: string) {
   const ctrl = new AbortController();
   running.set(draftId, ctrl);
-  const fail = (msg: string) => store.applySystem({ type: 'updateDraft', draftId, patch: { status: 'failed', error: msg.slice(0, 900) } });
+  const projectId = origin.project.id;
+  // The author may leave and reopen the project while the job runs: always apply to the newest store.
+  const store = () => liveStore(projectId) ?? origin;
+  const apply = (cmd: Parameters<EditorStore['applySystem']>[0]) => {
+    const r = store().applySystem(cmd);
+    if (!r.ok) throw new Error(r.error);
+    return r;
+  };
+  const fail = (msg: string) => {
+    const r = store().applySystem({ type: 'updateDraft', draftId, patch: { status: 'failed', error: msg.slice(0, 900) } });
+    if (!r.ok) void logError(`Draft ${draftId} could not be marked failed: ${r.error}`);
+  };
   try {
     let jobId = existingJobId;
     if (!jobId) {
       const job = await ai.createJob(prepared.job, draftId, ctrl.signal);
       jobId = job.id;
-      store.applySystem({ type: 'updateDraft', draftId, patch: { provider: { name: 'panelcraft-ai', model: '', jobId } } });
+      knownJobIds.set(draftId, jobId);
+      apply({ type: 'updateDraft', draftId, patch: { provider: { name: 'panelcraft-ai', model: '', jobId } } });
     }
     const done = await ai.wait(jobId, ctrl.signal);
     if (done.status !== 'succeeded' || done.result?.kind !== 'image') {
@@ -187,13 +203,14 @@ async function runJob(store: EditorStore, draftId: ID, prepared: PreparedRequest
     }
     let blob = await ai.result(jobId);
     // Keep source pixels outside the mask for localized edits.
-    const d = store.project.drafts[draftId];
-    if (d?.request.mode === 'feature' && !prepared.sourcePng && d.request.sourceAsset) {
-      const src = store.assets.get(d.request.sourceAsset);
+    const d = store().project.drafts[draftId];
+    if (!d) return; // The draft was discarded while the job ran.
+    if (d.request.mode === 'feature' && !prepared.sourcePng && d.request.sourceAsset) {
+      const src = store().assets.get(d.request.sourceAsset);
       if (src) prepared.sourcePng = (await toPng(src, 1024)).blob;
     }
-    if (d?.request.mode === 'feature' && prepared.sourcePng && d.request.maskAsset) {
-      const maskBlob = store.assets.get(d.request.maskAsset);
+    if (d.request.mode === 'feature' && prepared.sourcePng && d.request.maskAsset) {
+      const maskBlob = store().assets.get(d.request.maskAsset);
       if (maskBlob) {
         const m = await createImageBitmap(maskBlob);
         const painted = new OffscreenCanvas(m.width, m.height);
@@ -205,18 +222,18 @@ async function runJob(store: EditorStore, draftId: ID, prepared: PreparedRequest
         blob = await compositePatch(prepared.sourcePng, blob, painted);
       }
     }
-    const meta = await registerBlob(store, blob, 'draft', `Draft ${draftId.slice(-6)}`);
-    store.applySystem({
+    const meta = await registerBlob(store(), blob, 'draft', `Draft ${draftId.slice(-6)}`);
+    apply({
       type: 'batch',
       label: 'Draft ready',
       commands: [
-        { type: 'registerAsset', meta },
+        ...(store().project.assets[meta.hash] ? [] : [{ type: 'registerAsset' as const, meta }]),
         { type: 'updateDraft', draftId, patch: { status: 'ready', resultAsset: meta.hash, error: null, provider: { name: 'panelcraft-ai', model: done.result.model, jobId, capabilityNote: done.result.capabilityNote } } },
       ],
     });
-    store.toast('A draft is ready for review in the Cast panel.');
+    store().toast('A draft is ready for review in the Cast panel.');
   } catch (e) {
-    if (e instanceof AiError && e.message === 'Cancelled.') store.applySystem({ type: 'updateDraft', draftId, patch: { status: 'failed', error: 'Cancelled.' } });
+    if (e instanceof AiError && e.message === 'Cancelled.') fail('Cancelled.');
     else fail(e instanceof Error ? e.message : String(e));
   } finally {
     running.delete(draftId);
@@ -231,7 +248,8 @@ export function cancelDraft(draftId: ID) {
 export function resumePending(store: EditorStore) {
   for (const d of Object.values(store.project.drafts))
     if (d.status === 'pending' && !running.has(d.id)) {
-      if (d.provider?.jobId) void runJob(store, d.id, { job: null as never, images: [], prompt: '', maskBlob: null, sourcePng: null }, d.provider.jobId);
+      const jobId = d.provider?.jobId ?? knownJobIds.get(d.id);
+      if (jobId) void runJob(store, d.id, { job: null as never, images: [], prompt: '', maskBlob: null, sourcePng: null }, jobId);
       else store.applySystem({ type: 'updateDraft', draftId: d.id, patch: { status: 'failed', error: 'The request was interrupted before it reached the service. Retry to send it again.' } });
     }
 }

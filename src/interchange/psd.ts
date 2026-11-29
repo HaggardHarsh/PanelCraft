@@ -4,7 +4,9 @@
 import { readPsd, writePsd, type BlendMode as PsdBlend, type Layer as PsdLayer, type Psd } from 'ag-psd';
 import { newId } from '../domain/commands';
 import { groupLayer, paintLayer } from '../domain/layers';
-import { layerBase, PANEL_HEIGHT_MAX, PANEL_HEIGHT_MIN, PANEL_WIDTH, type BlendMode, type ID, type Layer, type Project, type Tiles } from '../domain/types';
+import { locatePanel } from '../domain/resolve';
+import { layerBase, PANEL_HEIGHT_MAX, PANEL_HEIGHT_MIN, PANEL_WIDTH, type BlendMode, type ID, type Layer, type PrintSlot, type PrintTemplate, type Project, type Tiles } from '../domain/types';
+import { drawCropMarks, pageSizePx, slotGeometry } from '../publish/print';
 import { compositePlan } from '../render/compositor';
 import { buildRenderPlan, type PlanLayer, type RenderPlan } from '../render/plan';
 import { RasterSurface, type TileStoreLike } from '../render/raster';
@@ -91,11 +93,13 @@ function toPsdLayers(plan: RenderPlan, layers: PlanLayer[], res: MainThreadResou
     .filter((l) => l.content.t !== 'adjust' && l.content.t !== 'none')
     .map((l): PsdLayer => {
       const common: PsdLayer = { name: l.name.slice(0, 250), hidden: !l.visible, opacity: l.opacity, blendMode: TO_PSD[l.blend] ?? 'normal', clipping: l.clip };
-      if (l.content.t === 'group') return { ...common, children: toPsdLayers(plan, l.content.children, res, scale), opened: true };
+      // Masks (on groups too) export as PSD layer masks; a disabled mask is kept but marked disabled.
+      const m = l.mask ? (maskCanvas(plan, l, res, scale) as HTMLCanvasElement | null) : null;
+      const mask = m ? { mask: { canvas: m, left: 0, top: 0, defaultColor: 0, disabled: !l.mask!.enabled } } : {};
+      if (l.content.t === 'group') return { ...common, ...mask, children: toPsdLayers(plan, l.content.children, res, scale), opened: true };
       // Pixels with effects baked in, without the mask (the mask is exported separately).
       const canvas = isolated(plan, { ...l, mask: null }, res, scale, false) as HTMLCanvasElement;
-      const m = l.mask?.enabled ? (maskCanvas(plan, l, res, scale) as HTMLCanvasElement | null) : null;
-      return { ...common, canvas, left: 0, top: 0, ...(m ? { mask: { canvas: m, left: 0, top: 0, defaultColor: 0 } } : {}) };
+      return { ...common, canvas, left: 0, top: 0, ...mask };
     });
 }
 
@@ -124,51 +128,57 @@ export async function exportPanelPsd(project: Project, panelId: ID, res: MainThr
   return new Blob([buf], { type: 'image/vnd.adobe.photoshop' });
 }
 
-/** Layered PSD of one print page: each slot becomes a group of that panel's layers, positioned on the page. */
-export async function exportPagePsd(project: Project, page: { slots: { panelId: ID; x: number; y: number; w: number; h: number; fit: 'cover' | 'contain' }[] }, template: { pageW: number; pageH: number; bleed: number; ppi: number }, res: MainThreadResources): Promise<Blob> {
-  const mm = (v: number) => Math.round((v / 25.4) * template.ppi);
-  const W = mm(template.pageW + 2 * template.bleed);
-  const H = mm(template.pageH + 2 * template.bleed);
+/**
+ * Layered PSD of one print page, sized exactly like the PNG/PDF page export (bleed, and the slug
+ * when crop marks are on). Each slot becomes a group of that panel's layers, positioned on the page.
+ */
+export async function exportPagePsd(project: Project, page: { slots: PrintSlot[] }, template: PrintTemplate, res: MainThreadResources): Promise<Blob> {
+  const { w: W, h: H } = pageSizePx(template);
   const composite = res.createCanvas(W, H);
   const cctx = composite.getContext('2d') as CanvasRenderingContext2D;
   cctx.fillStyle = '#fff';
   cctx.fillRect(0, 0, W, H);
   const groups: PsdLayer[] = [];
   for (const s of page.slots) {
+    if (!project.panels[s.panelId]) continue;
     const plan = buildRenderPlan(project, s.panelId, metrics());
     await res.load(plan);
-    const sw = mm(s.w);
-    const sh = mm(s.h);
-    const scale = s.fit === 'cover' ? Math.max(sw / PANEL_WIDTH, sh / plan.height) : Math.min(sw / PANEL_WIDTH, sh / plan.height);
-    const x = mm(s.x + template.bleed) + (sw - PANEL_WIDTH * scale) / 2;
-    const y = mm(s.y + template.bleed) + (sh - plan.height * scale) / 2;
+    const g = slotGeometry(project, template, s);
+    // Crop a full-panel canvas to the slot and position it on the page.
+    const crop = (src: CanvasImageSource) => {
+      const c = res.createCanvas(Math.max(1, g.w), Math.max(1, g.h));
+      (c.getContext('2d') as CanvasRenderingContext2D).drawImage(src, g.ox, g.oy);
+      return c as HTMLCanvasElement;
+    };
+    const placeMask = (l: PsdLayer) => (l.mask?.canvas ? { mask: { ...l.mask, canvas: crop(l.mask.canvas as CanvasImageSource), left: g.x, top: g.y } } : {});
     const place = (ls: PsdLayer[]): PsdLayer[] =>
       ls.map((l) => {
-        if (l.children) return { ...l, children: place(l.children) };
-        const clipped = res.createCanvas(sw, sh);
-        (clipped.getContext('2d') as CanvasRenderingContext2D).drawImage(l.canvas as CanvasImageSource, x - mm(s.x + template.bleed), y - mm(s.y + template.bleed));
-        const m = l.mask?.canvas ? (() => {
-          const mc = res.createCanvas(sw, sh);
-          (mc.getContext('2d') as CanvasRenderingContext2D).drawImage(l.mask!.canvas as CanvasImageSource, x - mm(s.x + template.bleed), y - mm(s.y + template.bleed));
-          return { canvas: mc as HTMLCanvasElement, left: mm(s.x + template.bleed), top: mm(s.y + template.bleed), defaultColor: 0 };
-        })() : undefined;
-        return { ...l, canvas: clipped as HTMLCanvasElement, left: mm(s.x + template.bleed), top: mm(s.y + template.bleed), mask: m };
+        if (l.children) return { ...l, ...placeMask(l), children: place(l.children) };
+        return { ...l, canvas: crop(l.canvas as CanvasImageSource), left: g.x, top: g.y, ...placeMask(l) };
       });
-    const pc = res.createCanvas(Math.round(plan.width * scale), Math.round(plan.height * scale));
-    compositePlan(pc.getContext('2d') as CanvasRenderingContext2D, plan, res, { scale, paper: '#ffffff', border: true });
+    const pc = res.createCanvas(Math.max(1, Math.round(plan.width * g.scale)), Math.max(1, Math.round(plan.height * g.scale)));
+    compositePlan(pc.getContext('2d') as CanvasRenderingContext2D, plan, res, { scale: g.scale, paper: '#ffffff', border: true });
     cctx.save();
     cctx.beginPath();
-    cctx.rect(mm(s.x + template.bleed), mm(s.y + template.bleed), sw, sh);
+    cctx.rect(g.x, g.y, g.w, g.h);
     cctx.clip();
-    cctx.drawImage(pc, x, y);
+    cctx.drawImage(pc, g.x + g.ox, g.y + g.oy);
     cctx.restore();
-    groups.push({ name: `Panel ${project.panels[s.panelId] ? '' : '(missing) '}${s.panelId.slice(-6)}`, opened: true, children: place(toPsdLayers(plan, plan.layers, res, scale)) });
+    const n = (locatePanel(project, s.panelId)?.index ?? 0) + 1;
+    groups.push({ name: `Panel ${n}`, opened: true, children: place(toPsdLayers(plan, plan.layers, res, g.scale)) });
   }
   const paper = res.createCanvas(W, H);
   const pctx = paper.getContext('2d') as CanvasRenderingContext2D;
   pctx.fillStyle = '#fff';
   pctx.fillRect(0, 0, W, H);
-  const buf = writePsd({ width: W, height: H, colorMode: 3, bitsPerChannel: 8, canvas: composite as HTMLCanvasElement, children: [{ name: 'Paper', canvas: paper as HTMLCanvasElement, left: 0, top: 0 }, ...groups] }, { generateThumbnail: false });
+  const children: PsdLayer[] = [{ name: 'Paper', canvas: paper as HTMLCanvasElement, left: 0, top: 0 }, ...groups];
+  if (template.cropMarks) {
+    const marks = res.createCanvas(W, H);
+    drawCropMarks(marks.getContext('2d') as CanvasRenderingContext2D, template);
+    drawCropMarks(cctx, template);
+    children.push({ name: 'Crop marks', canvas: marks as HTMLCanvasElement, left: 0, top: 0 });
+  }
+  const buf = writePsd({ width: W, height: H, colorMode: 3, bitsPerChannel: 8, canvas: composite as HTMLCanvasElement, children }, { generateThumbnail: false });
   return new Blob([buf], { type: 'image/vnd.adobe.photoshop' });
 }
 
@@ -234,6 +244,26 @@ export async function psdToLayers(plan: PsdImportPlan, store: TileStoreLike, den
   const panelHeight = Math.max(PANEL_HEIGHT_MIN, Math.min(PANEL_HEIGHT_MAX, Math.round((plan.height * scale) / density)));
   const W = Math.round(PANEL_WIDTH * density);
   const H = Math.round(panelHeight * density);
+  const importMask = async (l: PsdLayer): Promise<Layer['mask']> => {
+    if (!l.mask?.canvas) return null;
+    const fill: 0 | 255 = (l.mask.defaultColor ?? 255) > 127 ? 255 : 0;
+    const ms = new RasterSurface(W, H);
+    ms.ctx.fillStyle = fill ? '#fff' : '#000';
+    ms.ctx.fillRect(0, 0, W, H);
+    const mx = (l.mask.left ?? 0) * scale;
+    const my = (l.mask.top ?? 0) * scale;
+    const mw = ((l.mask.right ?? 0) - (l.mask.left ?? 0)) * scale;
+    const mh = ((l.mask.bottom ?? 0) - (l.mask.top ?? 0)) * scale;
+    ms.ctx.clearRect(mx, my, mw, mh);
+    ms.ctx.drawImage(l.mask.canvas as CanvasImageSource, mx, my, mw, mh);
+    // Grey value → alpha for commit().
+    const img = ms.ctx.getImageData(0, 0, W, H);
+    for (let i = 0; i < img.data.length; i += 4) img.data[i + 3] = img.data[i];
+    ms.ctx.putImageData(img, 0, 0);
+    ms.markAll();
+    const mp = await ms.commit(store, {}, true, fill);
+    return { tiles: Object.fromEntries(Object.entries(mp).filter((e): e is [string, string] => !!e[1])), fill, enabled: !l.mask.disabled };
+  };
   const convert = async (ls: PsdLayer[] | undefined): Promise<Layer[]> => {
     const out: Layer[] = [];
     for (const l of ls ?? []) {
@@ -241,7 +271,7 @@ export async function psdToLayers(plan: PsdImportPlan, store: TileStoreLike, den
       const base = { name: (l.name ?? 'Layer').slice(0, 200), visible: !l.hidden, opacity: l.opacity ?? 1, blend: FROM_PSD[l.blendMode ?? 'normal'] ?? 'normal', clip: !!l.clipping };
       if (l.children) {
         const g = groupLayer(newId('ly'), base.name, await convert(l.children));
-        out.push({ ...g, ...base, blend: base.blend });
+        out.push({ ...g, ...base, blend: base.blend, mask: await importMask(l) } as Layer);
         continue;
       }
       const src = l.canvas as CanvasImageSource | undefined;
@@ -252,22 +282,7 @@ export async function psdToLayers(plan: PsdImportPlan, store: TileStoreLike, den
       s.markAll();
       const patch = await s.commit(store, {});
       const tiles: Tiles = Object.fromEntries(Object.entries(patch).filter((e): e is [string, string] => !!e[1]));
-      let mask: Layer['mask'] = null;
-      if (l.mask?.canvas) {
-        const ms = new RasterSurface(W, H);
-        ms.ctx.fillStyle = (l.mask.defaultColor ?? 255) > 127 ? '#fff' : '#000';
-        ms.ctx.fillRect(0, 0, W, H);
-        ms.ctx.clearRect((l.mask.left ?? 0) * scale, (l.mask.top ?? 0) * scale, ((l.mask.right ?? 0) - (l.mask.left ?? 0)) * scale, ((l.mask.bottom ?? 0) - (l.mask.top ?? 0)) * scale);
-        ms.ctx.drawImage(l.mask.canvas as CanvasImageSource, (l.mask.left ?? 0) * scale, (l.mask.top ?? 0) * scale, ((l.mask.right ?? 0) - (l.mask.left ?? 0)) * scale, ((l.mask.bottom ?? 0) - (l.mask.top ?? 0)) * scale);
-        // Grey value → alpha for commit().
-        const img = ms.ctx.getImageData(0, 0, W, H);
-        for (let i = 0; i < img.data.length; i += 4) img.data[i + 3] = img.data[i];
-        ms.ctx.putImageData(img, 0, 0);
-        ms.markAll();
-        const fill: 0 | 255 = (l.mask.defaultColor ?? 255) > 127 ? 255 : 0;
-        const mp = await ms.commit(store, {}, true, fill);
-        mask = { tiles: Object.fromEntries(Object.entries(mp).filter((e): e is [string, string] => !!e[1])), fill, enabled: !l.mask.disabled };
-      }
+      const mask = await importMask(l);
       out.push({ ...paintLayer(newId('ly'), base.name), ...base, tiles, mask } as Layer);
     }
     return out;

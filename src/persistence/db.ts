@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { validateProject } from '../domain/schema';
 import type { Project } from '../domain/types';
+import { clearRecovery, readRecovery, recoveryIds } from './recovery';
 import { referencedBlobs } from './refs';
 
 export interface StoredProject {
@@ -98,6 +99,44 @@ export interface LoadedProject {
   token: string;
   blobs: Map<string, Blob>;
   migratedFrom: number | null;
+  /** True when unsaved edits from the last session were restored from the reload snapshot. */
+  recovered: boolean;
+}
+
+async function allBlobsStored(project: Project): Promise<boolean> {
+  const hashes = blobHashes(project);
+  const keys = await db.blobs.where('hash').anyOf(hashes).primaryKeys();
+  return new Set(keys).size === hashes.length;
+}
+
+/**
+ * Apply a reload snapshot when it builds on the stored version (same token), is newer, validates,
+ * and every blob it references is already stored. Otherwise the snapshot is discarded.
+ */
+async function applyRecovery(id: string, stored: StoredProject | undefined): Promise<boolean> {
+  const rec = readRecovery(id);
+  if (!rec) return false;
+  const base = stored ? stored.saveToken : null;
+  const newer = stored ? rec.revision > stored.revision : true;
+  const v = rec.token === base && newer ? validateProject(rec.doc) : null;
+  if (!v?.ok || v.project.id !== id || !(await allBlobsStored(v.project))) {
+    clearRecovery(id);
+    return false;
+  }
+  await saveProject(v.project, () => undefined, base);
+  clearRecovery(id);
+  return true;
+}
+
+/** Store projects that were created but never saved before the page unloaded (reload right after “New comic”). */
+export async function recoverUnsavedProjects(): Promise<void> {
+  for (const id of recoveryIds()) {
+    try {
+      if (!(await db.projects.get(id))) await applyRecovery(id, undefined);
+    } catch {
+      clearRecovery(id);
+    }
+  }
 }
 
 /**
@@ -105,6 +144,13 @@ export interface LoadedProject {
  * the backups table and the migrated document is written back in the same transaction.
  */
 export async function loadProject(id: string): Promise<LoadedProject> {
+  let recovered = false;
+  try {
+    recovered = await applyRecovery(id, await db.projects.get(id));
+  } catch (e) {
+    clearRecovery(id);
+    void logError(`Reload snapshot discarded: ${e instanceof Error ? e.message : String(e)}`);
+  }
   const stored = await db.projects.get(id);
   if (!stored) throw new Error('This project is no longer stored in this browser.');
   const v = validateProject(stored.doc);
@@ -126,7 +172,13 @@ export async function loadProject(id: string): Promise<LoadedProject> {
   const rows = await db.blobs.bulkGet(hashes);
   const blobs = new Map<string, Blob>();
   rows.forEach((r, i) => r && blobs.set(hashes[i], r.blob));
-  return { project: v.project, token: saveToken, blobs, migratedFrom };
+  return { project: v.project, token: saveToken, blobs, migratedFrom, recovered };
+}
+
+/** Write blobs ahead of the next project save so a reload snapshot can reference them. */
+export async function storeBlobs(entries: [string, Blob][]): Promise<void> {
+  if (!entries.length) return;
+  await db.blobs.bulkPut(entries.map(([hash, blob]) => ({ hash, mime: blob.type, blob })));
 }
 
 export async function storedToken(id: string): Promise<string | null> {

@@ -4,7 +4,8 @@ import { closeGroup, emptyHistory, record, redo, undo, type History } from '../d
 import { findLayer } from '../domain/layers';
 import { locatePanel } from '../domain/resolve';
 import type { ID, Project } from '../domain/types';
-import { logError, saveProject, SaveConflictError } from '../persistence/db';
+import { logError, saveProject, SaveConflictError, storeBlobs } from '../persistence/db';
+import { clearRecovery, writeRecovery } from '../persistence/recovery';
 import { DEFAULT_TOOLS, type ToolState } from '../draw/tools';
 import type { PixelSelection } from '../draw/selection';
 
@@ -39,13 +40,33 @@ export class AssetStore {
   private blobs = new Map<string, Blob>();
   private urls = new Map<string, string>();
   private listeners = new Set<() => void>();
-  add(hash: string, blob: Blob) {
+  private queue = new Map<string, Blob>();
+  private queued = false;
+  /**
+   * Register a blob for this session. New art (tiles, uploads, drafts) is also written to IndexedDB
+   * right away, so a reload snapshot taken before the next autosave can still reference it.
+   * Pass `persist = false` for blobs that were just read from storage.
+   */
+  add(hash: string, blob: Blob, persist = true) {
     if (this.blobs.has(hash)) return;
     this.blobs.set(hash, blob);
+    if (persist) this.persist(hash, blob);
     this.listeners.forEach((l) => l());
   }
-  addAll(m: Map<string, Blob>) {
-    m.forEach((b, h) => this.add(h, b));
+  addAll(m: Map<string, Blob>, persist = true) {
+    m.forEach((b, h) => this.add(h, b, persist));
+  }
+  private persist(hash: string, blob: Blob) {
+    if (typeof indexedDB === 'undefined') return;
+    this.queue.set(hash, blob);
+    if (this.queued) return;
+    this.queued = true;
+    setTimeout(() => {
+      const batch = [...this.queue];
+      this.queue.clear();
+      this.queued = false;
+      storeBlobs(batch).catch((e) => void logError(`Storing artwork failed: ${e instanceof Error ? e.message : String(e)}`));
+    }, 0);
   }
   get(hash: string) {
     return this.blobs.get(hash);
@@ -69,14 +90,27 @@ export class AssetStore {
   }
 }
 
+/** The newest store per project ID. Async results (AI drafts) are applied here, not to a store the author already left. */
+const live = new Map<ID, EditorStore>();
+
+export function liveStore(projectId: ID): EditorStore | undefined {
+  return live.get(projectId);
+}
+
+export type SaveResult = { ok: true } | { ok: false; message: string };
+
 export class EditorStore {
   private state: EditorState;
   private listeners = new Set<() => void>();
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private saving = false;
-  private pending = false;
+  /** Saves run strictly one after another. */
+  private chain: Promise<void> = Promise.resolve();
   private token: string | null;
+  /** Revision last written to storage (null when this document has never been saved). */
+  private savedRevision: number | null;
   private disposed = false;
+  /** A newer store opened the same project; this one never writes again. */
+  private superseded = false;
 
   constructor(
     project: Project,
@@ -84,6 +118,10 @@ export class EditorStore {
     readonly assets: AssetStore,
   ) {
     this.token = token;
+    this.savedRevision = token ? project.revision : null;
+    const prev = live.get(project.id);
+    if (prev && prev !== this) prev.supersede();
+    live.set(project.id, this);
     const sceneId = firstSceneId(project);
     const first = project.scenes[sceneId].beatIds[0];
     this.state = {
@@ -226,27 +264,44 @@ export class EditorStore {
 
   // ---------- Autosave ----------
 
-  private scheduleSave() {
-    if (this.state.conflict || this.disposed) return;
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.flush(), AUTOSAVE_DELAY_MS);
+  /** True while the open document has changes that are not yet in storage. */
+  get hasUnsavedChanges() {
+    return this.savedRevision !== this.state.project.revision;
   }
 
-  async flush(): Promise<void> {
-    if (this.state.conflict || this.disposed) return;
-    if (this.saving) {
-      this.pending = true;
+  private scheduleSave() {
+    if (this.state.conflict || this.superseded) return;
+    if (this.timer) clearTimeout(this.timer);
+    // After the author left the editor, late results (AI drafts) are written at once.
+    if (this.disposed) void this.flush();
+    else this.timer = setTimeout(() => void this.flush(), AUTOSAVE_DELAY_MS);
+  }
+
+  /** Write the current document now (after any save already running). */
+  flush(): Promise<void> {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.chain = this.chain.then(() => this.writeOnce());
+    return this.chain;
+  }
+
+  private async writeOnce(): Promise<void> {
+    if (this.state.conflict || this.superseded) return;
+    const snapshot = this.state.project;
+    if (this.savedRevision === snapshot.revision && this.token) {
+      if (this.state.saveStatus !== 'saved') this.set({ saveStatus: 'saved', saveError: null });
       return;
     }
-    this.saving = true;
-    const snapshot = this.state.project;
     if (this.state.saveStatus !== 'failed') this.set({ saveStatus: 'saving' });
     try {
       this.token = await saveProject(snapshot, (h) => this.assets.get(h), this.token);
-      if (this.state.project.revision === snapshot.revision) this.set({ saveStatus: 'saved', saveError: null });
-      else {
-        this.set({ saveStatus: 'unsaved' });
-        this.pending = true;
+      this.savedRevision = snapshot.revision;
+      if (this.state.project.revision === snapshot.revision) {
+        this.set({ saveStatus: 'saved', saveError: null });
+        clearRecovery(snapshot.id);
+      } else {
+        this.set({ saveStatus: 'unsaved', saveError: null });
+        this.scheduleSave();
       }
     } catch (e) {
       if (e instanceof SaveConflictError) this.set({ conflict: true, saveStatus: 'unsaved' });
@@ -255,18 +310,46 @@ export class EditorStore {
         void logError(`Save failed: ${msg}`);
         this.set({ saveStatus: 'failed', saveError: msg });
       }
-    } finally {
-      this.saving = false;
-      if (this.pending && !this.state.conflict) {
-        this.pending = false;
-        this.scheduleSave();
-      }
     }
   }
 
-  dispose() {
+  /**
+   * Save everything up to now and report the real outcome (Ctrl+S, leaving the editor).
+   * Changes made while a save was running are written by a second pass.
+   */
+  async saveNow(): Promise<SaveResult> {
+    if (this.superseded) return { ok: false, message: 'This project was opened again elsewhere in this tab.' };
+    for (let i = 0; i < 3 && this.hasUnsavedChanges && !this.state.conflict && this.state.saveStatus !== 'failed'; i++) await this.flush();
+    if (this.state.saveStatus === 'failed' && this.hasUnsavedChanges) {
+      await this.flush(); // One retry: the earlier failure may have been transient.
+    }
+    if (this.state.conflict) return { ok: false, message: 'Another tab saved a newer version of this project, so this copy was not saved.' };
+    if (this.state.saveStatus === 'failed') return { ok: false, message: this.state.saveError ?? 'The browser refused to store the project.' };
+    if (this.hasUnsavedChanges) return { ok: false, message: 'Changes are still being saved. Try again in a moment.' };
+    return { ok: true };
+  }
+
+  /**
+   * Synchronous safety net for page unload: keep the unsaved document in localStorage.
+   * Returns false when there are unsaved changes that could not be kept.
+   */
+  snapshotForUnload(): boolean {
+    if (this.superseded || this.state.conflict || !this.hasUnsavedChanges) return !this.state.conflict;
+    const ok = writeRecovery(this.state.project, this.token);
+    void this.flush();
+    return ok && this.state.saveStatus !== 'failed';
+  }
+
+  supersede() {
+    this.superseded = true;
     this.disposed = true;
     if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  /** The author left the editor. Pending work is still written, and late async results still save. */
+  dispose() {
+    this.disposed = true;
   }
 }
 

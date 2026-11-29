@@ -198,21 +198,55 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
     }
   };
 
+  // ---------- Reload / close safety ----------
+  useEffect(() => {
+    const keep = () => store.snapshotForUnload();
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Commit a field that is still being edited (title, notes) before taking the snapshot.
+      const a = document.activeElement;
+      if (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement) a.blur();
+      store.endTypingGroup();
+      if (!keep()) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    const onHide = () => void keep();
+    const onVisibility = () => document.visibilityState === 'hidden' && keep();
+    window.addEventListener('beforeunload', onBeforeUnload);
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [store]);
+
   // ---------- Global shortcuts ----------
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (dialogOpen.current || isTextTarget(e.target)) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
+      if (mod && k === 's' && !e.shiftKey && !e.altKey) {
+        // Works from text fields too: commit the field being edited, then report the real outcome.
+        e.preventDefault();
+        const field = isTextTarget(e.target) ? (e.target as HTMLElement) : null;
+        if (field) {
+          field.blur();
+          field.focus();
+        }
+        store.endTypingGroup();
+        void store.saveNow().then((r) => (r.ok ? store.toast('Saved in this browser. Use “Download project” for a portable backup.') : store.toast(`Not saved: ${r.message}`, 'error')));
+        return;
+      }
+      if (dialogOpen.current || isTextTarget(e.target)) return;
       if (mod && k === 'z') {
         e.preventDefault();
         e.shiftKey ? store.redo() : store.undo();
       } else if (mod && k === 'y') {
         e.preventDefault();
         store.redo();
-      } else if (mod && k === 's') {
-        e.preventDefault();
-        void store.flush().then(() => store.toast('Saved in this browser. Use “Download project” for a portable backup.'));
       } else if (mod && (k === 'c' || k === 'x' || k === 'v') && store.getState().workspace === 'draw') {
         e.preventDefault();
         void onSelectionAction(k === 'c' ? 'copy' : k === 'x' ? 'cut' : 'paste');
