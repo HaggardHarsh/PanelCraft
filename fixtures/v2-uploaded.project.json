@@ -1,0 +1,900 @@
+{
+ "schemaVersion": 2,
+ "id": "proj_mx1p88251a443d83dc",
+ "title": "Uploaded art fixture",
+ "revision": 5,
+ "scene": {
+  "backgroundAsset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+  "propAsset": "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d",
+  "propName": "Letter",
+  "beatIds": [
+   "beat_mx1p88251b60b539c0",
+   "beat_mx1p88251kca5d847d",
+   "beat_mx1p88251r4e351be2",
+   "beat_mx1p88251yb4b00c24",
+   "beat_mx1p882525bbe187bd",
+   "beat_mx1p882e2e7b21b923"
+  ],
+  "defaultLooks": {},
+  "initialPropHolder": "char_arun"
+ },
+ "characters": {
+  "char_mira": {
+   "id": "char_mira",
+   "name": "Mira",
+   "notes": "Long dark hair. Keeps her coat buttoned when she is guarded.",
+   "defaultLook": {
+    "outfit": "red coat",
+    "pose": "standing",
+    "expression": "neutral"
+   },
+   "variants": {
+    "outfits": [
+     "red coat",
+     "blue dress",
+     "traveler"
+    ],
+    "poses": [
+     "standing",
+     "gesturing"
+    ],
+    "expressions": [
+     "neutral",
+     "concerned",
+     "suspicious",
+     "surprised"
+    ]
+   },
+   "art": {
+    "heads": {
+     "neutral": "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913",
+     "concerned": "2cceca1e075e26c53d49c17959a70ca47d4b50fe90302bddc23ed732ae9350b8",
+     "suspicious": "098dddc119ea0d406f4f08617de12d1229e178a13536095df48b9437a8662527",
+     "surprised": "8c60fd9ab65cb011808d921f0f6a4212b1e697f6560603d11679bec398efd25b"
+    },
+    "bodies": {
+     "red coat/standing": "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3",
+     "red coat/gesturing": "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536",
+     "blue dress/standing": "7eee047b28ecf72fada215bbe9b14a6201f389bac8bfb2cdea5ac093c3e1f6df",
+     "blue dress/gesturing": "dc5bd9052ff3c91b50c79d0e04b3a05c33ca6d96d115e86ed138df0acfbf54a9"
+    },
+    "complete": {
+     "traveler/standing/neutral": "64f50b04f33f14e62f78715545a090b5955ea2d7b73f5339cc3c4aa74ce1354c"
+    }
+   }
+  },
+  "char_arun": {
+   "id": "char_arun",
+   "name": "Arun",
+   "notes": "Short hair, stubble. Holds things close when he is hiding something.",
+   "defaultLook": {
+    "outfit": "brown jacket",
+    "pose": "standing",
+    "expression": "neutral"
+   },
+   "variants": {
+    "outfits": [
+     "brown jacket",
+     "grey suit"
+    ],
+    "poses": [
+     "standing",
+     "gesturing"
+    ],
+    "expressions": [
+     "neutral",
+     "concerned",
+     "suspicious",
+     "surprised"
+    ]
+   },
+   "art": {
+    "heads": {
+     "neutral": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+     "concerned": "e24efd0c7e29ced8c0ccd9f773309777f8a73bcdda3060745a8e5884f14ff536",
+     "suspicious": "5258766261be9b727f167b248eac0994ab9908edb1e25e023ec54f7e4191c896",
+     "surprised": "53baba21028581abed0a9d46bd2b79bd4a8dcd80c7cf5184afad288120f4c654"
+    },
+    "bodies": {
+     "brown jacket/standing": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+     "brown jacket/gesturing": "7cbc1c24639cfc0344b6d2d076e08bd2e073f4068108adb6d29e803f7dc6d694",
+     "grey suit/standing": "4b2a5b2c7ed79b14e5ed7824589c9d27ab65263d247146880dc27ef9ae64c9d9",
+     "grey suit/gesturing": "668e2e63c05521ceab0fe480a0b1b196de581f986a13bb177336ad3266d737dc"
+    },
+    "complete": {}
+   }
+  }
+ },
+ "beats": {
+  "beat_mx1p88251b60b539c0": {
+   "id": "beat_mx1p88251b60b539c0",
+   "lineIds": [
+    "line_mx1p88251f33213907",
+    "line_mx1p88251g287a3338",
+    "line_mx1p88251i1015450b"
+   ],
+   "panelId": "panel_mx1p88251c5c031b62"
+  },
+  "beat_mx1p88251kca5d847d": {
+   "id": "beat_mx1p88251kca5d847d",
+   "lineIds": [
+    "line_mx1p88251o6b61d2dd",
+    "line_mx1p88251pb03c32b9"
+   ],
+   "panelId": "panel_mx1p88251l09de91ca"
+  },
+  "beat_mx1p88251r4e351be2": {
+   "id": "beat_mx1p88251r4e351be2",
+   "lineIds": [
+    "line_mx1p88251va89052f7",
+    "line_mx1p88251w20ec77c5"
+   ],
+   "panelId": "panel_mx1p88251s879a535b"
+  },
+  "beat_mx1p88251yb4b00c24": {
+   "id": "beat_mx1p88251yb4b00c24",
+   "lineIds": [
+    "line_mx1p88252232e654a0",
+    "line_mx1p882523587e23a3"
+   ],
+   "panelId": "panel_mx1p88251z033d47df"
+  },
+  "beat_mx1p882525bbe187bd": {
+   "id": "beat_mx1p882525bbe187bd",
+   "lineIds": [
+    "line_mx1p882529c3ff9929",
+    "line_mx1p88252abe3f3b18",
+    "line_mx1p88252c7dced8cc"
+   ],
+   "panelId": "panel_mx1p882526cc67ac23"
+  },
+  "beat_mx1p882e2e7b21b923": {
+   "id": "beat_mx1p882e2e7b21b923",
+   "lineIds": [
+    "line_mx1p882h2ifbcd5db4"
+   ],
+   "panelId": "panel_mx1p882e2f9b7ffb3b"
+  }
+ },
+ "lines": {
+  "line_mx1p88251f33213907": {
+   "id": "line_mx1p88251f33213907",
+   "kind": "direction",
+   "text": "Wide shot. An abandoned railway station."
+  },
+  "line_mx1p88251g287a3338": {
+   "id": "line_mx1p88251g287a3338",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "You said you never received my letter."
+  },
+  "line_mx1p88251i1015450b": {
+   "id": "line_mx1p88251i1015450b",
+   "kind": "dialogue",
+   "speakerId": "char_arun",
+   "text": "I was trying to protect you."
+  },
+  "line_mx1p88251o6b61d2dd": {
+   "id": "line_mx1p88251o6b61d2dd",
+   "kind": "direction",
+   "text": "Close-up on the letter."
+  },
+  "line_mx1p88251pb03c32b9": {
+   "id": "line_mx1p88251pb03c32b9",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "Then why are you holding it?"
+  },
+  "line_mx1p88251va89052f7": {
+   "id": "line_mx1p88251va89052f7",
+   "kind": "direction",
+   "text": "Arun holds out the letter."
+  },
+  "line_mx1p88251w20ec77c5": {
+   "id": "line_mx1p88251w20ec77c5",
+   "kind": "dialogue",
+   "speakerId": "char_arun",
+   "text": "Read it. Then decide."
+  },
+  "line_mx1p88252232e654a0": {
+   "id": "line_mx1p88252232e654a0",
+   "kind": "direction",
+   "text": "Mira reads."
+  },
+  "line_mx1p882523587e23a3": {
+   "id": "line_mx1p882523587e23a3",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "This is my father's handwriting."
+  },
+  "line_mx1p882529c3ff9929": {
+   "id": "line_mx1p882529c3ff9929",
+   "kind": "direction",
+   "text": "The last train never came."
+  },
+  "line_mx1p88252abe3f3b18": {
+   "id": "line_mx1p88252abe3f3b18",
+   "kind": "dialogue",
+   "speakerId": "char_arun",
+   "text": "He asked me to wait until you were ready."
+  },
+  "line_mx1p88252c7dced8cc": {
+   "id": "line_mx1p88252c7dced8cc",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "I was ready ten years ago."
+  },
+  "line_mx1p882h2ifbcd5db4": {
+   "id": "line_mx1p882h2ifbcd5db4",
+   "kind": "direction",
+   "text": "Silence. A distant whistle."
+  }
+ },
+ "panels": {
+  "panel_mx1p88251c5c031b62": {
+   "id": "panel_mx1p88251c5c031b62",
+   "beatId": "beat_mx1p88251b60b539c0",
+   "framing": "wide",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p88251d0e57661f",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "neutral",
+      "outfit": "traveler"
+     }
+    },
+    {
+     "id": "ci_mx1p88251e7878fedc",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {}
+    }
+   ],
+   "prop": {
+    "visible": false,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "elements": [],
+   "bubbles": [
+    {
+     "id": "bub_mx1p88251h098f2826",
+     "lineId": "line_mx1p88251g287a3338",
+     "x": 24,
+     "y": 24,
+     "width": 360
+    },
+    {
+     "id": "bub_mx1p88251jcf15eac4",
+     "lineId": "line_mx1p88251i1015450b",
+     "x": 416,
+     "y": 144,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p88251l09de91ca": {
+   "id": "panel_mx1p88251l09de91ca",
+   "beatId": "beat_mx1p88251kca5d847d",
+   "framing": "close",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p88251m62d000f2",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "concerned"
+     }
+    },
+    {
+     "id": "ci_mx1p88251n8cf7fba9",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {
+      "pose": "gesturing"
+     }
+    }
+   ],
+   "prop": {
+    "visible": true,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "elements": [],
+   "bubbles": [
+    {
+     "id": "bub_mx1p88251q3cb69908",
+     "lineId": "line_mx1p88251pb03c32b9",
+     "x": 24,
+     "y": 24,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p88251s879a535b": {
+   "id": "panel_mx1p88251s879a535b",
+   "beatId": "beat_mx1p88251r4e351be2",
+   "framing": "medium",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p88251t991b8adf",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "pose": "gesturing"
+     }
+    },
+    {
+     "id": "ci_mx1p88251u852eb695",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {}
+    }
+   ],
+   "prop": {
+    "visible": true,
+    "x": 400,
+    "y": 520,
+    "scale": 1,
+    "holderOverride": "char_mira"
+   },
+   "elements": [
+    {
+     "id": "el_fixture_crate",
+     "asset": "6e1850ce400ec200b4047bb988a4d00f80862f46fa1d63923ffcddac65615a44",
+     "name": "Crate",
+     "x": 640,
+     "y": 520,
+     "scale": 1.5,
+     "rotation": 8,
+     "flipX": true,
+     "opacity": 0.9,
+     "hidden": false,
+     "locked": false,
+     "front": false
+    }
+   ],
+   "bubbles": [
+    {
+     "id": "bub_mx1p88251x09bcbd30",
+     "lineId": "line_mx1p88251w20ec77c5",
+     "x": 416,
+     "y": 24,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p88251z033d47df": {
+   "id": "panel_mx1p88251z033d47df",
+   "beatId": "beat_mx1p88251yb4b00c24",
+   "framing": "close",
+   "height": 600,
+   "gap": 96,
+   "characters": [
+    {
+     "id": "ci_mx1p882520474975fa",
+     "characterId": "char_mira",
+     "x": 400,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "surprised",
+      "pose": "gesturing"
+     }
+    }
+   ],
+   "prop": {
+    "visible": true,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "elements": [],
+   "bubbles": [
+    {
+     "id": "bub_mx1p882524f452b032",
+     "lineId": "line_mx1p882523587e23a3",
+     "x": 24,
+     "y": 24,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p882526cc67ac23": {
+   "id": "panel_mx1p882526cc67ac23",
+   "beatId": "beat_mx1p882525bbe187bd",
+   "framing": "wide",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p882527858a8587",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {}
+    },
+    {
+     "id": "ci_mx1p882528dac19708",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {
+      "expression": "concerned"
+     }
+    }
+   ],
+   "prop": {
+    "visible": false,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "elements": [],
+   "bubbles": [
+    {
+     "id": "bub_mx1p88252b6cf5b5ba",
+     "lineId": "line_mx1p88252abe3f3b18",
+     "x": 416,
+     "y": 24,
+     "width": 360
+    },
+    {
+     "id": "bub_mx1p88252d06089f9f",
+     "lineId": "line_mx1p88252c7dced8cc",
+     "x": 24,
+     "y": 144,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p882e2f9b7ffb3b": {
+   "id": "panel_mx1p882e2f9b7ffb3b",
+   "beatId": "beat_mx1p882e2e7b21b923",
+   "framing": "medium",
+   "height": 480,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p882e2g2108495f",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "suspicious"
+     }
+    },
+    {
+     "id": "ci_mx1p882e2h632e4261",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {}
+    }
+   ],
+   "prop": {
+    "visible": false,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "elements": [],
+   "bubbles": []
+  }
+ },
+ "continuity": {},
+ "assets": {
+  "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913": {
+   "hash": "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – neutral",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "2cceca1e075e26c53d49c17959a70ca47d4b50fe90302bddc23ed732ae9350b8": {
+   "hash": "2cceca1e075e26c53d49c17959a70ca47d4b50fe90302bddc23ed732ae9350b8",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – concerned",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "098dddc119ea0d406f4f08617de12d1229e178a13536095df48b9437a8662527": {
+   "hash": "098dddc119ea0d406f4f08617de12d1229e178a13536095df48b9437a8662527",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – suspicious",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "8c60fd9ab65cb011808d921f0f6a4212b1e697f6560603d11679bec398efd25b": {
+   "hash": "8c60fd9ab65cb011808d921f0f6a4212b1e697f6560603d11679bec398efd25b",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – surprised",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3": {
+   "hash": "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – red coat, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536": {
+   "hash": "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – red coat, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "7eee047b28ecf72fada215bbe9b14a6201f389bac8bfb2cdea5ac093c3e1f6df": {
+   "hash": "7eee047b28ecf72fada215bbe9b14a6201f389bac8bfb2cdea5ac093c3e1f6df",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – blue dress, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "dc5bd9052ff3c91b50c79d0e04b3a05c33ca6d96d115e86ed138df0acfbf54a9": {
+   "hash": "dc5bd9052ff3c91b50c79d0e04b3a05c33ca6d96d115e86ed138df0acfbf54a9",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – blue dress, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5": {
+   "hash": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – neutral",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "e24efd0c7e29ced8c0ccd9f773309777f8a73bcdda3060745a8e5884f14ff536": {
+   "hash": "e24efd0c7e29ced8c0ccd9f773309777f8a73bcdda3060745a8e5884f14ff536",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – concerned",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "5258766261be9b727f167b248eac0994ab9908edb1e25e023ec54f7e4191c896": {
+   "hash": "5258766261be9b727f167b248eac0994ab9908edb1e25e023ec54f7e4191c896",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – suspicious",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "53baba21028581abed0a9d46bd2b79bd4a8dcd80c7cf5184afad288120f4c654": {
+   "hash": "53baba21028581abed0a9d46bd2b79bd4a8dcd80c7cf5184afad288120f4c654",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – surprised",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4": {
+   "hash": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – brown jacket, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "7cbc1c24639cfc0344b6d2d076e08bd2e073f4068108adb6d29e803f7dc6d694": {
+   "hash": "7cbc1c24639cfc0344b6d2d076e08bd2e073f4068108adb6d29e803f7dc6d694",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – brown jacket, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "4b2a5b2c7ed79b14e5ed7824589c9d27ab65263d247146880dc27ef9ae64c9d9": {
+   "hash": "4b2a5b2c7ed79b14e5ed7824589c9d27ab65263d247146880dc27ef9ae64c9d9",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – grey suit, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "668e2e63c05521ceab0fe480a0b1b196de581f986a13bb177336ad3266d737dc": {
+   "hash": "668e2e63c05521ceab0fe480a0b1b196de581f986a13bb177336ad3266d737dc",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – grey suit, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab": {
+   "hash": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+   "role": "background",
+   "mime": "image/svg+xml",
+   "width": 800,
+   "height": 600,
+   "name": "Abandoned railway station",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "anchors": {}
+  },
+  "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d": {
+   "hash": "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d",
+   "role": "prop",
+   "mime": "image/svg+xml",
+   "width": 72,
+   "height": 52,
+   "name": "Letter",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "anchors": {
+    "hand": {
+     "x": 36,
+     "y": 26
+    }
+   }
+  },
+  "64f50b04f33f14e62f78715545a090b5955ea2d7b73f5339cc3c4aa74ce1354c": {
+   "hash": "64f50b04f33f14e62f78715545a090b5955ea2d7b73f5339cc3c4aa74ce1354c",
+   "role": "complete",
+   "mime": "image/png",
+   "width": 96,
+   "height": 160,
+   "name": "Mira traveler",
+   "provenance": "Uploaded by the author",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 48,
+     "y": 156
+    },
+    "hand": {
+     "x": 80,
+     "y": 90
+    }
+   }
+  },
+  "6e1850ce400ec200b4047bb988a4d00f80862f46fa1d63923ffcddac65615a44": {
+   "hash": "6e1850ce400ec200b4047bb988a4d00f80862f46fa1d63923ffcddac65615a44",
+   "role": "element",
+   "mime": "image/png",
+   "width": 80,
+   "height": 60,
+   "name": "Crate",
+   "provenance": "Uploaded by the author",
+   "anchors": {}
+  }
+ }
+}

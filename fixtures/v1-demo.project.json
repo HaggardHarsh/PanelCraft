@@ -1,0 +1,845 @@
+{
+ "schemaVersion": 1,
+ "id": "proj_mx1p8816119b7e9c4",
+ "title": "The Letter at Platform 2",
+ "revision": 0,
+ "scene": {
+  "backgroundAsset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+  "propAsset": "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d",
+  "propName": "Letter",
+  "beatIds": [
+   "beat_mx1p8818243baa0d8",
+   "beat_mx1p8819b89715bf4",
+   "beat_mx1p8819icc5742e8",
+   "beat_mx1p8819pbcb8dbd7",
+   "beat_mx1p8819w9a046068",
+   "beat_mx1p881z1533577d30"
+  ],
+  "defaultLooks": {},
+  "initialPropHolder": "char_arun"
+ },
+ "characters": {
+  "char_mira": {
+   "id": "char_mira",
+   "name": "Mira",
+   "notes": "Long dark hair. Keeps her coat buttoned when she is guarded.",
+   "defaultLook": {
+    "outfit": "red coat",
+    "pose": "standing",
+    "expression": "neutral"
+   },
+   "variants": {
+    "outfits": [
+     "red coat",
+     "blue dress"
+    ],
+    "poses": [
+     "standing",
+     "gesturing"
+    ],
+    "expressions": [
+     "neutral",
+     "concerned",
+     "suspicious",
+     "surprised"
+    ]
+   },
+   "art": {
+    "heads": {
+     "neutral": "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913",
+     "concerned": "2cceca1e075e26c53d49c17959a70ca47d4b50fe90302bddc23ed732ae9350b8",
+     "suspicious": "098dddc119ea0d406f4f08617de12d1229e178a13536095df48b9437a8662527",
+     "surprised": "8c60fd9ab65cb011808d921f0f6a4212b1e697f6560603d11679bec398efd25b"
+    },
+    "bodies": {
+     "red coat/standing": "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3",
+     "red coat/gesturing": "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536",
+     "blue dress/standing": "7eee047b28ecf72fada215bbe9b14a6201f389bac8bfb2cdea5ac093c3e1f6df",
+     "blue dress/gesturing": "dc5bd9052ff3c91b50c79d0e04b3a05c33ca6d96d115e86ed138df0acfbf54a9"
+    },
+    "complete": {}
+   }
+  },
+  "char_arun": {
+   "id": "char_arun",
+   "name": "Arun",
+   "notes": "Short hair, stubble. Holds things close when he is hiding something.",
+   "defaultLook": {
+    "outfit": "brown jacket",
+    "pose": "standing",
+    "expression": "neutral"
+   },
+   "variants": {
+    "outfits": [
+     "brown jacket",
+     "grey suit"
+    ],
+    "poses": [
+     "standing",
+     "gesturing"
+    ],
+    "expressions": [
+     "neutral",
+     "concerned",
+     "suspicious",
+     "surprised"
+    ]
+   },
+   "art": {
+    "heads": {
+     "neutral": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+     "concerned": "e24efd0c7e29ced8c0ccd9f773309777f8a73bcdda3060745a8e5884f14ff536",
+     "suspicious": "5258766261be9b727f167b248eac0994ab9908edb1e25e023ec54f7e4191c896",
+     "surprised": "53baba21028581abed0a9d46bd2b79bd4a8dcd80c7cf5184afad288120f4c654"
+    },
+    "bodies": {
+     "brown jacket/standing": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+     "brown jacket/gesturing": "7cbc1c24639cfc0344b6d2d076e08bd2e073f4068108adb6d29e803f7dc6d694",
+     "grey suit/standing": "4b2a5b2c7ed79b14e5ed7824589c9d27ab65263d247146880dc27ef9ae64c9d9",
+     "grey suit/gesturing": "668e2e63c05521ceab0fe480a0b1b196de581f986a13bb177336ad3266d737dc"
+    },
+    "complete": {}
+   }
+  }
+ },
+ "beats": {
+  "beat_mx1p8818243baa0d8": {
+   "id": "beat_mx1p8818243baa0d8",
+   "lineIds": [
+    "line_mx1p88186e7cd7d0c",
+    "line_mx1p88197567b315c",
+    "line_mx1p88199c6d07d6a"
+   ],
+   "panelId": "panel_mx1p88183f04cfd1f"
+  },
+  "beat_mx1p8819b89715bf4": {
+   "id": "beat_mx1p8819b89715bf4",
+   "lineIds": [
+    "line_mx1p8819f20d92b7c",
+    "line_mx1p8819ge53bbaee"
+   ],
+   "panelId": "panel_mx1p8819c5fd484f4"
+  },
+  "beat_mx1p8819icc5742e8": {
+   "id": "beat_mx1p8819icc5742e8",
+   "lineIds": [
+    "line_mx1p8819mb0b00f7f",
+    "line_mx1p8819n7c213de5"
+   ],
+   "panelId": "panel_mx1p8819j61a4cf14"
+  },
+  "beat_mx1p8819pbcb8dbd7": {
+   "id": "beat_mx1p8819pbcb8dbd7",
+   "lineIds": [
+    "line_mx1p8819t1dd8f059",
+    "line_mx1p8819u09e302c6"
+   ],
+   "panelId": "panel_mx1p8819qf75eb187"
+  },
+  "beat_mx1p8819w9a046068": {
+   "id": "beat_mx1p8819w9a046068",
+   "lineIds": [
+    "line_mx1p88191089c2cac3",
+    "line_mx1p881911d545b22a",
+    "line_mx1p881913865549cc"
+   ],
+   "panelId": "panel_mx1p8819x9e84c7fd"
+  },
+  "beat_mx1p881z1533577d30": {
+   "id": "beat_mx1p881z1533577d30",
+   "lineIds": [
+    "line_mx1p8821197d0cf9fd"
+   ],
+   "panelId": "panel_mx1p881z167341b6ba"
+  }
+ },
+ "lines": {
+  "line_mx1p88186e7cd7d0c": {
+   "id": "line_mx1p88186e7cd7d0c",
+   "kind": "direction",
+   "text": "Wide shot. An abandoned railway station."
+  },
+  "line_mx1p88197567b315c": {
+   "id": "line_mx1p88197567b315c",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "You said you never received my letter."
+  },
+  "line_mx1p88199c6d07d6a": {
+   "id": "line_mx1p88199c6d07d6a",
+   "kind": "dialogue",
+   "speakerId": "char_arun",
+   "text": "I was trying to protect you."
+  },
+  "line_mx1p8819f20d92b7c": {
+   "id": "line_mx1p8819f20d92b7c",
+   "kind": "direction",
+   "text": "Close-up on the letter."
+  },
+  "line_mx1p8819ge53bbaee": {
+   "id": "line_mx1p8819ge53bbaee",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "Then why are you holding it?"
+  },
+  "line_mx1p8819mb0b00f7f": {
+   "id": "line_mx1p8819mb0b00f7f",
+   "kind": "direction",
+   "text": "Arun holds out the letter."
+  },
+  "line_mx1p8819n7c213de5": {
+   "id": "line_mx1p8819n7c213de5",
+   "kind": "dialogue",
+   "speakerId": "char_arun",
+   "text": "Read it. Then decide."
+  },
+  "line_mx1p8819t1dd8f059": {
+   "id": "line_mx1p8819t1dd8f059",
+   "kind": "direction",
+   "text": "Mira reads."
+  },
+  "line_mx1p8819u09e302c6": {
+   "id": "line_mx1p8819u09e302c6",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "This is my father's handwriting."
+  },
+  "line_mx1p88191089c2cac3": {
+   "id": "line_mx1p88191089c2cac3",
+   "kind": "direction",
+   "text": "The last train never came."
+  },
+  "line_mx1p881911d545b22a": {
+   "id": "line_mx1p881911d545b22a",
+   "kind": "dialogue",
+   "speakerId": "char_arun",
+   "text": "He asked me to wait until you were ready."
+  },
+  "line_mx1p881913865549cc": {
+   "id": "line_mx1p881913865549cc",
+   "kind": "dialogue",
+   "speakerId": "char_mira",
+   "text": "I was ready ten years ago."
+  },
+  "line_mx1p8821197d0cf9fd": {
+   "id": "line_mx1p8821197d0cf9fd",
+   "kind": "direction",
+   "text": "Silence. A distant whistle."
+  }
+ },
+ "panels": {
+  "panel_mx1p88183f04cfd1f": {
+   "id": "panel_mx1p88183f04cfd1f",
+   "beatId": "beat_mx1p8818243baa0d8",
+   "framing": "wide",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p88184733e3323",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "concerned"
+     }
+    },
+    {
+     "id": "ci_mx1p881851a9315e0",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {}
+    }
+   ],
+   "prop": {
+    "visible": false,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "bubbles": [
+    {
+     "id": "bub_mx1p88198f1b74b78",
+     "lineId": "line_mx1p88197567b315c",
+     "x": 24,
+     "y": 24,
+     "width": 360
+    },
+    {
+     "id": "bub_mx1p8819a9b39e2a0",
+     "lineId": "line_mx1p88199c6d07d6a",
+     "x": 416,
+     "y": 144,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p8819c5fd484f4": {
+   "id": "panel_mx1p8819c5fd484f4",
+   "beatId": "beat_mx1p8819b89715bf4",
+   "framing": "close",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p8819d1aea9c62",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "concerned"
+     }
+    },
+    {
+     "id": "ci_mx1p8819e2046e5d1",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {
+      "pose": "gesturing"
+     }
+    }
+   ],
+   "prop": {
+    "visible": true,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "bubbles": [
+    {
+     "id": "bub_mx1p8819hf9e01ce3",
+     "lineId": "line_mx1p8819ge53bbaee",
+     "x": 24,
+     "y": 24,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p8819j61a4cf14": {
+   "id": "panel_mx1p8819j61a4cf14",
+   "beatId": "beat_mx1p8819icc5742e8",
+   "framing": "medium",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p8819k737ada65",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "pose": "gesturing"
+     }
+    },
+    {
+     "id": "ci_mx1p8819le0693341",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {}
+    }
+   ],
+   "prop": {
+    "visible": true,
+    "x": 400,
+    "y": 520,
+    "scale": 1,
+    "holderOverride": "char_mira"
+   },
+   "bubbles": [
+    {
+     "id": "bub_mx1p8819ofe8e5136",
+     "lineId": "line_mx1p8819n7c213de5",
+     "x": 416,
+     "y": 24,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p8819qf75eb187": {
+   "id": "panel_mx1p8819qf75eb187",
+   "beatId": "beat_mx1p8819pbcb8dbd7",
+   "framing": "close",
+   "height": 600,
+   "gap": 96,
+   "characters": [
+    {
+     "id": "ci_mx1p8819r8ec1e5fb",
+     "characterId": "char_mira",
+     "x": 400,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "surprised",
+      "pose": "gesturing"
+     }
+    }
+   ],
+   "prop": {
+    "visible": true,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "bubbles": [
+    {
+     "id": "bub_mx1p8819vbcfe0f39",
+     "lineId": "line_mx1p8819u09e302c6",
+     "x": 24,
+     "y": 24,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p8819x9e84c7fd": {
+   "id": "panel_mx1p8819x9e84c7fd",
+   "beatId": "beat_mx1p8819w9a046068",
+   "framing": "wide",
+   "height": 600,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p8819yfa8f842e",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {}
+    },
+    {
+     "id": "ci_mx1p8819z959c79be",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {
+      "expression": "concerned"
+     }
+    }
+   ],
+   "prop": {
+    "visible": false,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "bubbles": [
+    {
+     "id": "bub_mx1p88191200b13962",
+     "lineId": "line_mx1p881911d545b22a",
+     "x": 416,
+     "y": 24,
+     "width": 360
+    },
+    {
+     "id": "bub_mx1p881914078c21e3",
+     "lineId": "line_mx1p881913865549cc",
+     "x": 24,
+     "y": 144,
+     "width": 360
+    }
+   ]
+  },
+  "panel_mx1p881z167341b6ba": {
+   "id": "panel_mx1p881z167341b6ba",
+   "beatId": "beat_mx1p881z1533577d30",
+   "framing": "medium",
+   "height": 480,
+   "gap": 40,
+   "characters": [
+    {
+     "id": "ci_mx1p881z17d5d3e7f4",
+     "characterId": "char_mira",
+     "x": 250,
+     "y": 570,
+     "scale": 1,
+     "facing": "right",
+     "overrides": {
+      "expression": "suspicious"
+     }
+    },
+    {
+     "id": "ci_mx1p881z18300d3715",
+     "characterId": "char_arun",
+     "x": 550,
+     "y": 570,
+     "scale": 1,
+     "facing": "left",
+     "overrides": {}
+    }
+   ],
+   "prop": {
+    "visible": false,
+    "x": 400,
+    "y": 520,
+    "scale": 1
+   },
+   "bubbles": []
+  }
+ },
+ "continuity": {},
+ "assets": {
+  "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913": {
+   "hash": "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – neutral",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "2cceca1e075e26c53d49c17959a70ca47d4b50fe90302bddc23ed732ae9350b8": {
+   "hash": "2cceca1e075e26c53d49c17959a70ca47d4b50fe90302bddc23ed732ae9350b8",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – concerned",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "098dddc119ea0d406f4f08617de12d1229e178a13536095df48b9437a8662527": {
+   "hash": "098dddc119ea0d406f4f08617de12d1229e178a13536095df48b9437a8662527",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – suspicious",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "8c60fd9ab65cb011808d921f0f6a4212b1e697f6560603d11679bec398efd25b": {
+   "hash": "8c60fd9ab65cb011808d921f0f6a4212b1e697f6560603d11679bec398efd25b",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Mira – surprised",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3": {
+   "hash": "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – red coat, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536": {
+   "hash": "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – red coat, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "7eee047b28ecf72fada215bbe9b14a6201f389bac8bfb2cdea5ac093c3e1f6df": {
+   "hash": "7eee047b28ecf72fada215bbe9b14a6201f389bac8bfb2cdea5ac093c3e1f6df",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – blue dress, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "dc5bd9052ff3c91b50c79d0e04b3a05c33ca6d96d115e86ed138df0acfbf54a9": {
+   "hash": "dc5bd9052ff3c91b50c79d0e04b3a05c33ca6d96d115e86ed138df0acfbf54a9",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Mira – blue dress, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5": {
+   "hash": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – neutral",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "e24efd0c7e29ced8c0ccd9f773309777f8a73bcdda3060745a8e5884f14ff536": {
+   "hash": "e24efd0c7e29ced8c0ccd9f773309777f8a73bcdda3060745a8e5884f14ff536",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – concerned",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "5258766261be9b727f167b248eac0994ab9908edb1e25e023ec54f7e4191c896": {
+   "hash": "5258766261be9b727f167b248eac0994ab9908edb1e25e023ec54f7e4191c896",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – suspicious",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "53baba21028581abed0a9d46bd2b79bd4a8dcd80c7cf5184afad288120f4c654": {
+   "hash": "53baba21028581abed0a9d46bd2b79bd4a8dcd80c7cf5184afad288120f4c654",
+   "role": "head",
+   "mime": "image/svg+xml",
+   "width": 160,
+   "height": 170,
+   "name": "Arun – surprised",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "neck": {
+     "x": 80,
+     "y": 162
+    }
+   }
+  },
+  "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4": {
+   "hash": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – brown jacket, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "7cbc1c24639cfc0344b6d2d076e08bd2e073f4068108adb6d29e803f7dc6d694": {
+   "hash": "7cbc1c24639cfc0344b6d2d076e08bd2e073f4068108adb6d29e803f7dc6d694",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – brown jacket, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "4b2a5b2c7ed79b14e5ed7824589c9d27ab65263d247146880dc27ef9ae64c9d9": {
+   "hash": "4b2a5b2c7ed79b14e5ed7824589c9d27ab65263d247146880dc27ef9ae64c9d9",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – grey suit, standing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 186,
+     "y": 236
+    }
+   }
+  },
+  "668e2e63c05521ceab0fe480a0b1b196de581f986a13bb177336ad3266d737dc": {
+   "hash": "668e2e63c05521ceab0fe480a0b1b196de581f986a13bb177336ad3266d737dc",
+   "role": "body",
+   "mime": "image/svg+xml",
+   "width": 240,
+   "height": 420,
+   "name": "Arun – grey suit, gesturing",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "facing": "right",
+   "anchors": {
+    "feet": {
+     "x": 120,
+     "y": 412
+    },
+    "neck": {
+     "x": 120,
+     "y": 66
+    },
+    "hand": {
+     "x": 214,
+     "y": 128
+    }
+   }
+  },
+  "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab": {
+   "hash": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+   "role": "background",
+   "mime": "image/svg+xml",
+   "width": 800,
+   "height": 600,
+   "name": "Abandoned railway station",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "anchors": {}
+  },
+  "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d": {
+   "hash": "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d",
+   "role": "prop",
+   "mime": "image/svg+xml",
+   "width": 72,
+   "height": 52,
+   "name": "Letter",
+   "provenance": "Original PanelCraft artwork (bundled, CC0)",
+   "anchors": {
+    "hand": {
+     "x": 36,
+     "y": 26
+    }
+   }
+  }
+ }
+}

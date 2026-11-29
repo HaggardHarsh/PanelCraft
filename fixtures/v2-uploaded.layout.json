@@ -1,0 +1,828 @@
+[
+ {
+  "panelId": "panel_mx1p88251c5c031b62",
+  "width": 800,
+  "height": 600,
+  "camera": {
+   "s": 1,
+   "ox": 0,
+   "oy": 0
+  },
+  "images": [
+   {
+    "key": "bg",
+    "asset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+    "matrix": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "width": 800,
+    "height": 600,
+    "role": "background"
+   },
+   {
+    "key": "ci_mx1p88251d0e57661f:main",
+    "asset": "64f50b04f33f14e62f78715545a090b5955ea2d7b73f5339cc3c4aa74ce1354c",
+    "matrix": [
+     1,
+     0,
+     0,
+     1,
+     202,
+     414
+    ],
+    "width": 96,
+    "height": 160,
+    "role": "complete",
+    "instanceId": "ci_mx1p88251d0e57661f"
+   },
+   {
+    "key": "ci_mx1p88251e7878fedc:main",
+    "asset": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+    "matrix": [
+     -1,
+     0,
+     0,
+     1,
+     670,
+     158
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p88251e7878fedc"
+   },
+   {
+    "key": "ci_mx1p88251e7878fedc:head",
+    "asset": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+    "matrix": [
+     -1,
+     0,
+     0,
+     1,
+     630,
+     62
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p88251e7878fedc"
+   }
+  ],
+  "missing": [],
+  "bubbles": [
+   {
+    "bubbleId": "bub_mx1p88251h098f2826",
+    "lineId": "line_mx1p88251g287a3338",
+    "x": 24,
+    "y": 24,
+    "w": 360,
+    "h": 89.6,
+    "bodyPath": "M46 24H362Q384 24 384 46V91.6Q384 113.6 362 113.6H46Q24 113.6 24 91.6V46Q24 24 46 24Z",
+    "tailPath": "M237 107.6L250 183.6L263 107.6Z",
+    "fontSize": 24,
+    "lineHeight": 28.799999999999997,
+    "lines": [
+     {
+      "text": "You said you never received",
+      "x": 204,
+      "y": 62.8
+     },
+     {
+      "text": "my letter.",
+      "x": 204,
+      "y": 91.6
+     }
+    ],
+    "overflow": false
+   },
+   {
+    "bubbleId": "bub_mx1p88251jcf15eac4",
+    "lineId": "line_mx1p88251i1015450b",
+    "x": 416,
+    "y": 144,
+    "w": 360,
+    "h": 89.6,
+    "bodyPath": "M438 144H754Q776 144 776 166V211.6Q776 233.6 754 233.6H438Q416 233.6 416 211.6V166Q416 144 438 144Z",
+    "tailPath": null,
+    "fontSize": 24,
+    "lineHeight": 28.799999999999997,
+    "lines": [
+     {
+      "text": "I was trying to protect",
+      "x": 596,
+      "y": 182.8
+     },
+     {
+      "text": "you.",
+      "x": 596,
+      "y": 211.60000000000002
+     }
+    ],
+    "overflow": false
+   }
+  ],
+  "hits": [
+   {
+    "kind": "character",
+    "id": "ci_mx1p88251d0e57661f",
+    "x": 202,
+    "y": 414,
+    "w": 96,
+    "h": 160
+   },
+   {
+    "kind": "character",
+    "id": "ci_mx1p88251e7878fedc",
+    "x": 430,
+    "y": 62,
+    "w": 240,
+    "h": 516
+   }
+  ]
+ },
+ {
+  "panelId": "panel_mx1p88251l09de91ca",
+  "width": 800,
+  "height": 600,
+  "camera": {
+   "s": 2.4,
+   "ox": 233.33333333333331,
+   "oy": 60
+  },
+  "images": [
+   {
+    "key": "bg",
+    "asset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+    "matrix": [
+     2.4,
+     0,
+     0,
+     2.4,
+     -559.9999999999999,
+     -144
+    ],
+    "width": 800,
+    "height": 600,
+    "role": "background"
+   },
+   {
+    "key": "ci_mx1p88251m62d000f2:main",
+    "asset": "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3",
+    "matrix": [
+     2.4,
+     0,
+     0,
+     2.4,
+     -247.9999999999999,
+     235.2
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p88251m62d000f2"
+   },
+   {
+    "key": "ci_mx1p88251m62d000f2:head",
+    "asset": "2cceca1e075e26c53d49c17959a70ca47d4b50fe90302bddc23ed732ae9350b8",
+    "matrix": [
+     2.4,
+     0,
+     0,
+     2.4,
+     -151.9999999999999,
+     4.800000000000011
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p88251m62d000f2"
+   },
+   {
+    "key": "ci_mx1p88251n8cf7fba9:main",
+    "asset": "7cbc1c24639cfc0344b6d2d076e08bd2e073f4068108adb6d29e803f7dc6d694",
+    "matrix": [
+     -2.4,
+     0,
+     0,
+     2.4,
+     1048,
+     235.2
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p88251n8cf7fba9"
+   },
+   {
+    "key": "ci_mx1p88251n8cf7fba9:head",
+    "asset": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+    "matrix": [
+     -2.4,
+     0,
+     0,
+     2.4,
+     952,
+     4.800000000000011
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p88251n8cf7fba9"
+   },
+   {
+    "key": "prop",
+    "asset": "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d",
+    "matrix": [
+     2.4,
+     0,
+     0,
+     2.4,
+     448,
+     480
+    ],
+    "width": 72,
+    "height": 52,
+    "role": "prop"
+   }
+  ],
+  "missing": [],
+  "bubbles": [
+   {
+    "bubbleId": "bub_mx1p88251q3cb69908",
+    "lineId": "line_mx1p88251pb03c32b9",
+    "x": 24,
+    "y": 24,
+    "w": 360,
+    "h": 89.6,
+    "bodyPath": "M46 24H362Q384 24 384 46V91.6Q384 113.6 362 113.6H46Q24 113.6 24 91.6V46Q24 24 46 24Z",
+    "tailPath": "M39 107.6L46.25304041159099 159.19254606804526L65 107.6Z",
+    "fontSize": 24,
+    "lineHeight": 28.799999999999997,
+    "lines": [
+     {
+      "text": "Then why are you holding",
+      "x": 204,
+      "y": 62.8
+     },
+     {
+      "text": "it?",
+      "x": 204,
+      "y": 91.6
+     }
+    ],
+    "overflow": false
+   }
+  ],
+  "hits": [
+   {
+    "kind": "character",
+    "id": "ci_mx1p88251m62d000f2",
+    "x": -247.9999999999999,
+    "y": 4.800000000000011,
+    "w": 576,
+    "h": 1238.4
+   },
+   {
+    "kind": "character",
+    "id": "ci_mx1p88251n8cf7fba9",
+    "x": 472,
+    "y": 4.800000000000011,
+    "w": 576,
+    "h": 1238.4
+   },
+   {
+    "kind": "prop",
+    "id": "prop",
+    "x": 448,
+    "y": 480,
+    "w": 172.79999999999998,
+    "h": 124.8
+   }
+  ]
+ },
+ {
+  "panelId": "panel_mx1p88251s879a535b",
+  "width": 800,
+  "height": 600,
+  "camera": {
+   "s": 1.6,
+   "ox": 150,
+   "oy": 52.5
+  },
+  "images": [
+   {
+    "key": "bg",
+    "asset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+    "matrix": [
+     1.6,
+     0,
+     0,
+     1.6,
+     -240,
+     -84
+    ],
+    "width": 800,
+    "height": 600,
+    "role": "background"
+   },
+   {
+    "key": "ci_mx1p88251t991b8adf:main",
+    "asset": "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536",
+    "matrix": [
+     1.6,
+     0,
+     0,
+     1.6,
+     -32,
+     168.8
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p88251t991b8adf"
+   },
+   {
+    "key": "ci_mx1p88251t991b8adf:head",
+    "asset": "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913",
+    "matrix": [
+     1.6,
+     0,
+     0,
+     1.6,
+     32,
+     15.199999999999989
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p88251t991b8adf"
+   },
+   {
+    "key": "ci_mx1p88251u852eb695:main",
+    "asset": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+    "matrix": [
+     -1.6,
+     0,
+     0,
+     1.6,
+     832,
+     168.8
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p88251u852eb695"
+   },
+   {
+    "key": "ci_mx1p88251u852eb695:head",
+    "asset": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+    "matrix": [
+     -1.6,
+     0,
+     0,
+     1.6,
+     768,
+     15.199999999999989
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p88251u852eb695"
+   },
+   {
+    "key": "prop",
+    "asset": "4d3d8ad72c8d7cbfa5c734359143ab6c0d12e8c35c39af95ee799bc174dbc22d",
+    "matrix": [
+     1.6,
+     0,
+     0,
+     1.6,
+     252.80000000000004,
+     332
+    ],
+    "width": 72,
+    "height": 52,
+    "role": "prop"
+   }
+  ],
+  "missing": [],
+  "bubbles": [
+   {
+    "bubbleId": "bub_mx1p88251x09bcbd30",
+    "lineId": "line_mx1p88251w20ec77c5",
+    "x": 416,
+    "y": 24,
+    "w": 360,
+    "h": 60.8,
+    "bodyPath": "M438 24H754Q776 24 776 46V62.8Q776 84.8 754 84.8H438Q416 84.8 416 62.8V46Q416 24 438 24Z",
+    "tailPath": "M627 78.8L640 108.8L653 78.8Z",
+    "fontSize": 24,
+    "lineHeight": 28.799999999999997,
+    "lines": [
+     {
+      "text": "Read it. Then decide.",
+      "x": 596,
+      "y": 62.8
+     }
+    ],
+    "overflow": false
+   }
+  ],
+  "hits": [
+   {
+    "kind": "character",
+    "id": "ci_mx1p88251t991b8adf",
+    "x": -32,
+    "y": 15.199999999999989,
+    "w": 384,
+    "h": 825.5999999999999
+   },
+   {
+    "kind": "character",
+    "id": "ci_mx1p88251u852eb695",
+    "x": 448,
+    "y": 15.199999999999989,
+    "w": 384,
+    "h": 825.5999999999999
+   },
+   {
+    "kind": "prop",
+    "id": "prop",
+    "x": 252.80000000000004,
+    "y": 332,
+    "w": 115.2,
+    "h": 83.2
+   }
+  ]
+ },
+ {
+  "panelId": "panel_mx1p88251z033d47df",
+  "width": 800,
+  "height": 600,
+  "camera": {
+   "s": 2.4,
+   "ox": 233.33333333333331,
+   "oy": 60
+  },
+  "images": [
+   {
+    "key": "bg",
+    "asset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+    "matrix": [
+     2.4,
+     0,
+     0,
+     2.4,
+     -559.9999999999999,
+     -144
+    ],
+    "width": 800,
+    "height": 600,
+    "role": "background"
+   },
+   {
+    "key": "ci_mx1p882520474975fa:main",
+    "asset": "1641d5f8f4671fed82c7103ccdfcdfb4dc58561e0e09af923e6edd0e8eacf536",
+    "matrix": [
+     2.4,
+     0,
+     0,
+     2.4,
+     112.00000000000011,
+     235.2
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p882520474975fa"
+   },
+   {
+    "key": "ci_mx1p882520474975fa:head",
+    "asset": "8c60fd9ab65cb011808d921f0f6a4212b1e697f6560603d11679bec398efd25b",
+    "matrix": [
+     2.4,
+     0,
+     0,
+     2.4,
+     208.0000000000001,
+     4.800000000000011
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p882520474975fa"
+   }
+  ],
+  "missing": [],
+  "bubbles": [
+   {
+    "bubbleId": "bub_mx1p882524f452b032",
+    "lineId": "line_mx1p882523587e23a3",
+    "x": 24,
+    "y": 24,
+    "w": 360,
+    "h": 89.6,
+    "bodyPath": "M46 24H362Q384 24 384 46V91.6Q384 113.6 362 113.6H46Q24 113.6 24 91.6V46Q24 24 46 24Z",
+    "tailPath": "M343 107.6L379.0229076525949 163.4132001937961L369 107.6Z",
+    "fontSize": 24,
+    "lineHeight": 28.799999999999997,
+    "lines": [
+     {
+      "text": "This is my father's",
+      "x": 204,
+      "y": 62.8
+     },
+     {
+      "text": "handwriting.",
+      "x": 204,
+      "y": 91.6
+     }
+    ],
+    "overflow": false
+   }
+  ],
+  "hits": [
+   {
+    "kind": "character",
+    "id": "ci_mx1p882520474975fa",
+    "x": 112.00000000000011,
+    "y": 4.800000000000011,
+    "w": 576,
+    "h": 1238.4
+   }
+  ]
+ },
+ {
+  "panelId": "panel_mx1p882526cc67ac23",
+  "width": 800,
+  "height": 600,
+  "camera": {
+   "s": 1,
+   "ox": 0,
+   "oy": 0
+  },
+  "images": [
+   {
+    "key": "bg",
+    "asset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+    "matrix": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "width": 800,
+    "height": 600,
+    "role": "background"
+   },
+   {
+    "key": "ci_mx1p882527858a8587:main",
+    "asset": "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3",
+    "matrix": [
+     1,
+     0,
+     0,
+     1,
+     130,
+     158
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p882527858a8587"
+   },
+   {
+    "key": "ci_mx1p882527858a8587:head",
+    "asset": "00958d2dafc154595e6affd71c5f9c0e553cb470b73a6089bd1f9b4068ae0913",
+    "matrix": [
+     1,
+     0,
+     0,
+     1,
+     170,
+     62
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p882527858a8587"
+   },
+   {
+    "key": "ci_mx1p882528dac19708:main",
+    "asset": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+    "matrix": [
+     -1,
+     0,
+     0,
+     1,
+     670,
+     158
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p882528dac19708"
+   },
+   {
+    "key": "ci_mx1p882528dac19708:head",
+    "asset": "e24efd0c7e29ced8c0ccd9f773309777f8a73bcdda3060745a8e5884f14ff536",
+    "matrix": [
+     -1,
+     0,
+     0,
+     1,
+     630,
+     62
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p882528dac19708"
+   }
+  ],
+  "missing": [],
+  "bubbles": [
+   {
+    "bubbleId": "bub_mx1p88252b6cf5b5ba",
+    "lineId": "line_mx1p88252abe3f3b18",
+    "x": 416,
+    "y": 24,
+    "w": 360,
+    "h": 89.6,
+    "bodyPath": "M438 24H754Q776 24 776 46V91.6Q776 113.6 754 113.6H438Q416 113.6 416 91.6V46Q416 24 438 24Z",
+    "tailPath": "M537 107.6L550 137.6L563 107.6Z",
+    "fontSize": 24,
+    "lineHeight": 28.799999999999997,
+    "lines": [
+     {
+      "text": "He asked me to wait until",
+      "x": 596,
+      "y": 62.8
+     },
+     {
+      "text": "you were ready.",
+      "x": 596,
+      "y": 91.6
+     }
+    ],
+    "overflow": false
+   },
+   {
+    "bubbleId": "bub_mx1p88252d06089f9f",
+    "lineId": "line_mx1p88252c7dced8cc",
+    "x": 24,
+    "y": 144,
+    "w": 360,
+    "h": 60.8,
+    "bodyPath": "M46 144H362Q384 144 384 166V182.8Q384 204.8 362 204.8H46Q24 204.8 24 182.8V166Q24 144 46 144Z",
+    "tailPath": null,
+    "fontSize": 24,
+    "lineHeight": 28.799999999999997,
+    "lines": [
+     {
+      "text": "I was ready ten years ago.",
+      "x": 204,
+      "y": 182.8
+     }
+    ],
+    "overflow": false
+   }
+  ],
+  "hits": [
+   {
+    "kind": "character",
+    "id": "ci_mx1p882527858a8587",
+    "x": 130,
+    "y": 62,
+    "w": 240,
+    "h": 516
+   },
+   {
+    "kind": "character",
+    "id": "ci_mx1p882528dac19708",
+    "x": 430,
+    "y": 62,
+    "w": 240,
+    "h": 516
+   }
+  ]
+ },
+ {
+  "panelId": "panel_mx1p882e2f9b7ffb3b",
+  "width": 800,
+  "height": 480,
+  "camera": {
+   "s": 1.6,
+   "ox": 150,
+   "oy": 90
+  },
+  "images": [
+   {
+    "key": "bg",
+    "asset": "87462b04f1e93c726ba487ee38d91a22dedd73c2c95eb548149c902e1c4602ab",
+    "matrix": [
+     1.6,
+     0,
+     0,
+     1.6,
+     -240,
+     -144
+    ],
+    "width": 800,
+    "height": 600,
+    "role": "background"
+   },
+   {
+    "key": "ci_mx1p882e2g2108495f:main",
+    "asset": "7456b4d551b517cf0616983a42a644f41a63df435a92a1dbce4d287799e433f3",
+    "matrix": [
+     1.6,
+     0,
+     0,
+     1.6,
+     -32,
+     108.80000000000001
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p882e2g2108495f"
+   },
+   {
+    "key": "ci_mx1p882e2g2108495f:head",
+    "asset": "098dddc119ea0d406f4f08617de12d1229e178a13536095df48b9437a8662527",
+    "matrix": [
+     1.6,
+     0,
+     0,
+     1.6,
+     32,
+     -44.80000000000001
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p882e2g2108495f"
+   },
+   {
+    "key": "ci_mx1p882e2h632e4261:main",
+    "asset": "7adbe8e36515b0d5c6b38bcc6879186f3826ac11f08f0959504be10d4ac73fe4",
+    "matrix": [
+     -1.6,
+     0,
+     0,
+     1.6,
+     832,
+     108.80000000000001
+    ],
+    "width": 240,
+    "height": 420,
+    "role": "body",
+    "instanceId": "ci_mx1p882e2h632e4261"
+   },
+   {
+    "key": "ci_mx1p882e2h632e4261:head",
+    "asset": "c32879455b75765d1a87ac5898b450251893ee88afa7b3b749d605e74c6850a5",
+    "matrix": [
+     -1.6,
+     0,
+     0,
+     1.6,
+     768,
+     -44.80000000000001
+    ],
+    "width": 160,
+    "height": 170,
+    "role": "head",
+    "instanceId": "ci_mx1p882e2h632e4261"
+   }
+  ],
+  "missing": [],
+  "bubbles": [],
+  "hits": [
+   {
+    "kind": "character",
+    "id": "ci_mx1p882e2g2108495f",
+    "x": -32,
+    "y": -44.80000000000001,
+    "w": 384,
+    "h": 825.5999999999999
+   },
+   {
+    "kind": "character",
+    "id": "ci_mx1p882e2h632e4261",
+    "x": 448,
+    "y": -44.80000000000001,
+    "w": 384,
+    "h": 825.5999999999999
+   }
+  ]
+ }
+]
