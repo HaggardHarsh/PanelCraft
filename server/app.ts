@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync, createReadStream } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, isAbsolute, join, normalize, relative } from 'node:path';
 import { z } from 'zod';
 import type { Config } from './config.ts';
 import { Store, utcDay, type JobRow } from './db.ts';
@@ -118,7 +118,7 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
     return {
       enabled: !killed && !capped && !!provider,
       reason: killed ? 'switched off by the operator' : capped ? 'the spending cap for this deployment has been reached' : !provider ? 'no provider configured' : undefined,
-      provider: { text: cfg.text.provider === 'none' ? 'none' : cfg.text.model, image: cfg.image.provider === 'none' ? 'none' : cfg.image.model },
+      provider: { text: cfg.text.provider === 'none' ? 'none' : isTest ? 'test provider' : cfg.text.model, image: cfg.image.provider === 'none' ? 'none' : isTest ? 'test provider' : cfg.image.model },
       capabilities: {
         'script.suggest': status('script.suggest', 'text'),
         'image.generate': status('image.generate', 'image'),
@@ -392,7 +392,12 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
     if (!cfg.staticDir) return send(res, 404, { error: 'Not found.' });
     const rel = normalize(decodeURIComponent(path)).replace(/^(\.\.[/\\])+/, '');
     let file = join(cfg.staticDir, rel);
-    if (!file.startsWith(cfg.staticDir) || !existsSync(file) || statSync(file).isDirectory()) file = existsSync(join(file, 'index.html')) ? join(file, 'index.html') : join(cfg.staticDir, 'index.html');
+    const inside = (f: string) => {
+      const r = relative(cfg.staticDir!, f);
+      return !r.startsWith('..') && !isAbsolute(r);
+    };
+    if (!inside(file)) file = join(cfg.staticDir, 'index.html');
+    if (!existsSync(file) || statSync(file).isDirectory()) file = existsSync(join(file, 'index.html')) && inside(join(file, 'index.html')) ? join(file, 'index.html') : join(cfg.staticDir, 'index.html');
     if (!existsSync(file)) return send(res, 404, { error: 'Not found.' });
     const immutable = /\/assets\//.test(file);
     res.writeHead(200, {
