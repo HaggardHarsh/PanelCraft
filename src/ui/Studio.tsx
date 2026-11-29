@@ -1,0 +1,600 @@
+import { ArrowLeft, BookOpenText, Brush, Download, FileUp, Info, Moon, PanelsTopLeft, Plus, Redo2, Send, Sun, SunMoon, Undo2, Users } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { resumePending } from '../ai/runner';
+import { useEditor, type EditorStore, type Workspace } from '../app/store';
+import { newId } from '../domain/commands';
+import { findLayer, paintLayer } from '../domain/layers';
+import { evaluateContinuity, locatePanel, readingOrder } from '../domain/resolve';
+import { layerBase, type ID, type Layer } from '../domain/types';
+import { clearSelection, copyPixels, fillSelection, flipPixels, pastePixels, surfaceFor, transformPixels, type ClipboardData } from '../draw/ops';
+import { serializeProject } from '../persistence/archive';
+import { downloadBlob, safeFileName } from '../render/canvasExport';
+import type { RenderService } from '../render/service';
+import { printScript } from '../script/parse';
+import type { ThemeSetting } from '../app/theme';
+import { CastDrawer } from './CastDrawer';
+import { CharacterSheetDialog, CreateCharacterDialog, versionTargetForSelection, type CreateSource, type CreateTarget } from './characters';
+import { MessageDialog, Modal, PanelThumb } from './common';
+import { AssetDialog, ContinuityDialog, DeletePanelDialog, DeleteSceneDialog, ImportDialog, RemoveLineDialog, ResolveIssueDialog, ScenePreviewDialog, SplitDialog } from './dialogs';
+import { Inspector, type InspectorActions } from './Inspector';
+import { LayersPanel } from './LayersPanel';
+import { Publish } from './Publish';
+import { ScriptSuggestDialog } from './suggest';
+import { OptionsBar, Toolbar } from './Toolbar';
+import { DraftReview, VariationStudio, type VariationSeed } from './variation';
+import { Viewport } from './Viewport';
+import { Navigator, ScriptEditor } from './WritePane';
+import { AboutDialog } from './About';
+import { PsdDialog } from './psdDialog';
+import type { LookField } from '../domain/types';
+
+type DialogState =
+  | { kind: 'import' }
+  | { kind: 'scene'; change: { sceneId: ID; characterId: ID; field: LookField; value: string } }
+  | { kind: 'deletePanel'; panelId: ID }
+  | { kind: 'deleteScene'; sceneId: ID }
+  | { kind: 'removeLine'; lineId: ID }
+  | { kind: 'resolve'; issueId: string }
+  | { kind: 'continuity' }
+  | { kind: 'split'; lineId: ID }
+  | { kind: 'asset' }
+  | { kind: 'about' }
+  | { kind: 'create'; source: CreateSource; target: CreateTarget }
+  | { kind: 'sheet'; characterId: ID }
+  | { kind: 'variation'; seed: VariationSeed }
+  | { kind: 'draft'; draftId: ID }
+  | { kind: 'transform' }
+  | { kind: 'suggest' }
+  | { kind: 'psd' }
+  | { kind: 'message'; title: string; message: ReactNode }
+  | null;
+
+const isTextTarget = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select,[contenteditable="true"]');
+
+let clipboard: ClipboardData = { pixels: null, layers: null };
+
+export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onSaveCopy }: { store: EditorStore; renderer: RenderService; theme: ThemeSetting; setTheme: (t: ThemeSetting) => void; onExit: () => void; onReopen: () => void; onSaveCopy: () => void }) {
+  const project = useEditor(store, (s) => s.project);
+  const workspace = useEditor(store, (s) => s.workspace);
+  const panelId = useEditor(store, (s) => s.panelId);
+  const sceneId = useEditor(store, (s) => s.sceneId);
+  const history = useEditor(store, (s) => s.history);
+  const saveStatus = useEditor(store, (s) => s.saveStatus);
+  const saveError = useEditor(store, (s) => s.saveError);
+  const conflict = useEditor(store, (s) => s.conflict);
+  const toast = useEditor(store, (s) => s.toast);
+  const zoom = useEditor(store, (s) => s.zoom);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [leftTab, setLeftTab] = useState<'cast' | 'script'>('cast');
+  const [rightTab, setRightTab] = useState<'props' | 'cast'>('props');
+  const [renderMs, setRenderMs] = useState('');
+  const [toastOn, setToastOn] = useState(false);
+  const issues = useMemo(() => evaluateContinuity(project), [project]);
+  const dialogOpen = useRef(false);
+  dialogOpen.current = !!dialog;
+
+  useEffect(() => resumePending(store), [store]);
+  useEffect(() => {
+    if (!toast) return;
+    setToastOn(true);
+    const t = setTimeout(() => setToastOn(false), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const actions: InspectorActions = {
+    previewScene: (change) => setDialog({ kind: 'scene', change }),
+    deletePanel: (id) => setDialog({ kind: 'deletePanel', panelId: id }),
+    split: (lineId) => setDialog({ kind: 'split', lineId }),
+    resolveIssue: (issueId) => setDialog({ kind: 'resolve', issueId }),
+    detach: (pid, instanceId) => void detach(pid, instanceId),
+    newVariation: (characterId, opts) => setDialog({ kind: 'variation', seed: { characterId, target: opts?.panelId && opts.instanceId ? { panelId: opts.panelId, instanceId: opts.instanceId } : undefined } }),
+    createCharacter: (from) => {
+      const vt = versionTargetForSelection(store);
+      setDialog({ kind: 'create', source: from, target: vt?.target ?? { kind: 'new' } });
+    },
+  };
+  const castActions = {
+    createCharacter: (from: CreateSource) => setDialog({ kind: 'create', source: from, target: versionTargetForSelection(store)?.target ?? { kind: 'new' } }),
+    newVariation: (characterId: ID, opts?: { variantId?: ID }) => setDialog({ kind: 'variation', seed: { characterId, sourceVariantId: opts?.variantId } }),
+    openSheet: (characterId: ID) => setDialog({ kind: 'sheet', characterId }),
+    openDraft: (draftId: ID) => setDialog({ kind: 'draft', draftId }),
+  };
+
+  /** "Edit as independent copy": rasterize the linked character into a panel-only paint layer. */
+  const detach = async (pid: ID, instanceId: ID) => {
+    const { rasterizeLayer } = await import('../draw/ops');
+    const layerId = findLayer(store.project.panels[pid].layers, '')?.layer.id;
+    void layerId;
+    const charLayer = (function find(ls: Layer[]): Layer | null {
+      for (const l of ls) {
+        if (l.kind === 'character' && l.instanceId === instanceId) return l;
+        if (l.kind === 'group') {
+          const h = find(l.children);
+          if (h) return h;
+        }
+      }
+      return null;
+    })(store.project.panels[pid].layers);
+    if (!charLayer) return;
+    try {
+      const tiles = await rasterizeLayer(store.project, store.assets, pid, charLayer.id);
+      const lid = newId('ly');
+      if (store.dispatch({ type: 'detachInstance', panelId: pid, instanceId, tiles, layerId: lid }).ok) {
+        store.selectLayer(lid);
+        store.toast('This placement is now an independent paint layer. The library art is unchanged.');
+      }
+    } catch (e) {
+      store.toast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
+
+  // ---------- Selection / clipboard actions ----------
+  const activePaint = (): ID | null => {
+    const s = store.getState();
+    if (!s.panelId || s.selection?.kind !== 'layer') return null;
+    const l = findLayer(s.project.panels[s.panelId].layers, s.selection.layerId)?.layer;
+    return l?.kind === 'paint' || s.maskEdit ? l!.id : null;
+  };
+  const withSurface = async (label: string, f: (surface: Awaited<ReturnType<typeof surfaceFor>>['surface']) => void, layerId = activePaint()) => {
+    const s = store.getState();
+    if (!s.panelId) return;
+    if (!layerId) return store.toast('Select a paint layer first.', 'error');
+    const target = s.maskEdit ? 'mask' : 'pixels';
+    const sf = await surfaceFor(s.project, store.assets, s.panelId, layerId, target);
+    f(sf.surface);
+    const patch = await sf.surface.commit(store.assets, sf.previous, target === 'mask', sf.fill);
+    if (Object.keys(patch).length) store.dispatch({ type: 'patchTiles', panelId: s.panelId, layerId, target, tiles: patch });
+    else store.toast(`${label}: nothing changed.`);
+  };
+  const onSelectionAction = async (a: 'copy' | 'cut' | 'paste' | 'clear' | 'fill' | 'flipH' | 'flipV' | 'transform' | 'crop-character') => {
+    const s = store.getState();
+    if (!s.panelId) return;
+    const sel = s.pixelSelection;
+    try {
+      if (a === 'crop-character') return setDialog({ kind: 'create', source: 'crop', target: { kind: 'new' } });
+      if (a === 'transform') return setDialog({ kind: 'transform' });
+      if (a === 'fill') return withSurface('Fill', (sf) => fillSelection(sf, s.maskEdit ? '#000' : s.tool.color, sel));
+      if (a === 'clear') return withSurface('Clear', (sf) => clearSelection(sf, sel));
+      if (a === 'flipH' || a === 'flipV') return withSurface('Flip', (sf) => flipPixels(sf, sel, a === 'flipH'));
+      if (a === 'copy' || a === 'cut') {
+        const lid = activePaint();
+        if (lid) {
+          const sf = await surfaceFor(s.project, store.assets, s.panelId, lid, 'pixels');
+          clipboard = { pixels: copyPixels(sf.surface, sel), layers: null };
+          if (a === 'cut') await withSurface('Cut', (x) => clearSelection(x, sel), lid);
+          store.toast(a === 'cut' ? 'Cut pixels.' : 'Copied pixels.');
+        } else if (s.selection?.kind === 'layer') {
+          const l = findLayer(s.project.panels[s.panelId].layers, s.selection.layerId)?.layer;
+          if (l && ['image', 'shape', 'adjustment', 'group', 'paint'].includes(l.kind)) {
+            clipboard = { pixels: null, layers: [structuredClone(l)] };
+            if (a === 'cut') store.dispatch({ type: 'removeLayer', panelId: s.panelId, layerId: l.id });
+            store.toast(`${a === 'cut' ? 'Cut' : 'Copied'} layer “${l.name}”.`);
+          }
+        }
+        return;
+      }
+      if (a === 'paste') {
+        if (clipboard.layers) {
+          store.dispatch({ type: 'pasteLayers', panelId: s.panelId, layers: clipboard.layers });
+          return;
+        }
+        if (clipboard.pixels) {
+          const id = newId('ly');
+          if (!store.dispatch({ type: 'addLayer', panelId: s.panelId, layer: paintLayer(id, 'Pasted') }).ok) return;
+          store.selectLayer(id);
+          await withSurface('Paste', (sf) => pastePixels(sf, clipboard.pixels!), id);
+        }
+      }
+    } catch (e) {
+      store.toast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
+
+  // ---------- Global shortcuts ----------
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (dialogOpen.current || isTextTarget(e.target)) return;
+      const mod = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+      if (mod && k === 'z') {
+        e.preventDefault();
+        e.shiftKey ? store.redo() : store.undo();
+      } else if (mod && k === 'y') {
+        e.preventDefault();
+        store.redo();
+      } else if (mod && k === 's') {
+        e.preventDefault();
+        void store.flush().then(() => store.toast('Saved in this browser. Use “Download project” for a portable backup.'));
+      } else if (mod && (k === 'c' || k === 'x' || k === 'v') && store.getState().workspace === 'draw') {
+        e.preventDefault();
+        void onSelectionAction(k === 'c' ? 'copy' : k === 'x' ? 'cut' : 'paste');
+      } else if (mod && k === 'd') {
+        e.preventDefault();
+        store.set({ pixelSelection: null });
+      } else if (mod && k === 'j' && store.getState().workspace === 'draw') {
+        e.preventDefault();
+        void onSelectionAction('copy').then(() => onSelectionAction('paste'));
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && store.getState().workspace === 'draw') {
+        const s = store.getState();
+        if (s.pixelSelection) {
+          e.preventDefault();
+          void onSelectionAction('clear');
+        } else if (s.selection?.kind === 'layer' && s.panelId) {
+          const l = findLayer(s.project.panels[s.panelId].layers, s.selection.layerId)?.layer;
+          if (l && !['character', 'lettering', 'prop', 'background'].includes(l.kind)) {
+            e.preventDefault();
+            store.dispatch({ type: 'removeLayer', panelId: s.panelId, layerId: l.id });
+          }
+        }
+      } else if (!mod && e.key === 'Tab' && store.getState().workspace === 'draw' && e.shiftKey === false && (e.target as HTMLElement) === document.body) {
+        // leave Tab for focus navigation
+      } else if (mod && (e.key === '=' || e.key === '+' || e.key === '-' || e.key === '0')) {
+        e.preventDefault();
+        const z = store.getState().zoom;
+        const cur = z === 'fit' ? 1 : z;
+        store.set({ zoom: e.key === '0' ? 'fit' : Math.min(16, Math.max(0.1, cur * (e.key === '-' ? 1 / 1.25 : 1.25))) });
+      } else if (!mod && (e.key === 'PageDown' || e.key === 'PageUp')) {
+        const order = readingOrder(store.project);
+        const i = order.indexOf(store.getState().panelId ?? '');
+        const next = order[Math.max(0, Math.min(order.length - 1, i + (e.key === 'PageDown' ? 1 : -1)))];
+        if (next) {
+          e.preventDefault();
+          store.selectPanel(next);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store]);
+
+  const base = safeFileName(project.title);
+  const downloadProject = async () => {
+    try {
+      downloadBlob(await serializeProject(store.project, (h) => store.assets.get(h)), `${base}.panelcraft`);
+      store.toast('Downloaded a portable project file with all art, layers and the Character Library.');
+    } catch (e) {
+      setDialog({ kind: 'message', title: 'Download failed', message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  const statusText = { saved: 'Saved locally', unsaved: 'Unsaved changes', saving: 'Saving…', failed: 'Save failed' }[saveStatus];
+  const order = readingOrder(project);
+  const loc = panelId ? locatePanel(project, panelId) : null;
+  const scenePanelIds = project.scenes[sceneId]?.beatIds.map((b) => project.beats[b].panelId) ?? [];
+
+  const filmstrip = (
+    <nav className="filmstrip" aria-label="Panels in this scene">
+      {scenePanelIds.map((pid, i) => (
+        <button key={pid} className="film-item" aria-current={pid === panelId} aria-label={`Panel ${i + 1}`} onClick={() => store.selectPanel(pid)}>
+          <PanelThumb project={project} panelId={pid} renderer={renderer} width={120} alt="" />
+          <span className="num">{i + 1}</span>
+          {issues.some((x) => x.panelId === pid) && <span className="warn-dot" title="Continuity warning" />}
+        </button>
+      ))}
+      <button
+        className="film-add"
+        aria-label="Add panel"
+        title="Add panel"
+        onClick={() => {
+          const at = (loc?.sceneId === sceneId ? loc.index + 1 : scenePanelIds.length) || 0;
+          const r = store.dispatch({ type: 'insertBeat', sceneId, index: at });
+          if (r.ok) store.selectPanel(r.project.beats[r.project.scenes[sceneId].beatIds[at]].panelId);
+        }}
+      >
+        <Plus size={16} />
+      </button>
+    </nav>
+  );
+
+  const stage = (
+    <div className="center">
+      {workspace === 'draw' ? <OptionsBar store={store} onSelectionAction={onSelectionAction} /> : <div />}
+      {panelId ? (
+        <Viewport store={store} renderer={renderer} onStatus={setRenderMs} />
+      ) : (
+        <div className="viewport">
+          <div className="empty-state" style={{ maxWidth: 440 }}>
+            <p>This scene has no panels yet.</p>
+            <div className="row" style={{ justifyContent: 'center' }}>
+              <button className="btn primary" onClick={() => setDialog({ kind: 'import' })}>
+                Paste a script…
+              </button>
+              <button className="btn" onClick={() => store.dispatch({ type: 'insertBeat', sceneId, index: 0 }).ok && store.selectScene(sceneId)}>
+                Add a panel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {filmstrip}
+    </div>
+  );
+
+  const ws = (w: Workspace, icon: ReactNode, label: string) => (
+    <button role="tab" aria-selected={workspace === w} onClick={() => store.set({ workspace: w })}>
+      {icon} {label}
+    </button>
+  );
+
+  return (
+    <>
+      <div className="narrow-notice">
+        <h1>PanelCraft Studio needs a wider window</h1>
+        <p>Authoring needs at least 1024 pixels. Open the reader from the Publish tab on a larger screen, or download the project.</p>
+        <button className="btn" onClick={onExit}>
+          Back to projects
+        </button>
+      </div>
+      <div className="studio">
+        <header className="menubar">
+          <button className="btn ghost sm" onClick={onExit} aria-label="Back to projects">
+            <ArrowLeft size={14} />
+          </button>
+          <span className="brand">
+            <span className="brand-mark">P</span>
+          </span>
+          <h1 className="sr-only" tabIndex={-1}>
+            {project.title}
+          </h1>
+          <input className="title-input truncate" type="text" aria-label="Project title" title={project.title} defaultValue={project.title} key={project.id + project.title} onBlur={(e) => e.target.value !== project.title && store.dispatch({ type: 'setTitle', title: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+          <span className={`save-pill ${saveStatus}`} role="status" aria-live="polite">
+            {statusText}
+          </span>
+          <div className="ws-tabs" role="tablist" aria-label="Workspace">
+            {ws('write', <BookOpenText size={14} />, 'Write')}
+            {ws('draw', <Brush size={14} />, 'Draw')}
+            {ws('publish', <Send size={14} />, 'Publish')}
+          </div>
+          <button className="btn ghost icon" onClick={() => store.undo()} disabled={!history.past.length} title={`Undo ${history.past.at(-1)?.label ?? ''} (Ctrl/Cmd+Z)`} aria-label="Undo">
+            <Undo2 size={15} />
+          </button>
+          <button className="btn ghost icon" onClick={() => store.redo()} disabled={!history.future.length} title={`Redo ${history.future.at(-1)?.label ?? ''} (Ctrl/Cmd+Shift+Z)`} aria-label="Redo">
+            <Redo2 size={15} />
+          </button>
+          <button className="btn sm" onClick={() => setDialog({ kind: 'continuity' })}>
+            Continuity {issues.length > 0 && <span className="chip warn">{issues.length}</span>}
+          </button>
+          <Menu label="Insert" icon={<Plus size={14} />}>
+            {(close) => (
+              <>
+                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'import' }))}>
+                  Paste script…
+                </button>
+                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'asset' }))}>
+                  Artwork (image, backdrop, prop)…
+                </button>
+                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'create', source: 'import', target: { kind: 'new' } }))}>
+                  New character from image…
+                </button>
+                <hr />
+                <button role="menuitem" disabled={!panelId} onClick={() => (close(), panelId && store.dispatch({ type: 'addLayer', panelId, layer: { ...layerBase(newId('ly'), 'Panel caption box'), kind: 'shape', shape: { type: 'rect', points: [{ x: 16, y: 16 }, { x: 300, y: 70 }], fill: '#fff3c4', stroke: '#1d1a24', strokeWidth: 3, radius: 2 } } }))}>
+                  Caption box shape
+                </button>
+                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'suggest' }))}>
+                  Script suggestions (AI)…
+                </button>
+              </>
+            )}
+          </Menu>
+          <Menu label="File" icon={<FileUp size={14} />}>
+            {(close) => (
+              <>
+                <button role="menuitem" onClick={() => (close(), void downloadProject())}>
+                  <Download size={14} /> Download project (.panelcraft)
+                </button>
+                <button role="menuitem" onClick={() => (close(), downloadBlob(new Blob([printScript(project) + '\n'], { type: 'text/plain' }), `${base}-script.txt`))}>
+                  Download script (.txt)
+                </button>
+                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'psd' }))}>
+                  Photoshop (PSD) import / export…
+                </button>
+                <button role="menuitem" onClick={() => (close(), store.set({ workspace: 'publish' }))}>
+                  Export webtoon / print / PDF…
+                </button>
+                <hr />
+                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'about' }))}>
+                  <Info size={14} /> About PanelCraft
+                </button>
+              </>
+            )}
+          </Menu>
+          <button className="btn ghost icon" title={`Theme: ${theme}`} aria-label={`Theme: ${theme}. Click to change.`} onClick={() => setTheme(theme === 'system' ? 'dark' : theme === 'dark' ? 'light' : 'system')}>
+            {theme === 'dark' ? <Moon size={15} /> : theme === 'light' ? <Sun size={15} /> : <SunMoon size={15} />}
+          </button>
+        </header>
+
+        {workspace === 'write' && (
+          <div className="work write">
+            <aside className="dock" aria-label="Story navigator">
+              <div className="dock-body">
+                <Navigator store={store} onDeleteScene={(sid) => setDialog({ kind: 'deleteScene', sceneId: sid })} />
+              </div>
+            </aside>
+            <section className="script-col" aria-label="Script">
+              <ScriptEditor store={store} onImport={() => setDialog({ kind: 'import' })} onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })} />
+            </section>
+            {stage}
+            <aside className="dock right" aria-label="Properties and cast">
+              <div className="dock-tabs" role="tablist">
+                <button role="tab" aria-selected={rightTab === 'props'} onClick={() => setRightTab('props')}>
+                  <PanelsTopLeft size={13} /> Properties
+                </button>
+                <button role="tab" aria-selected={rightTab === 'cast'} onClick={() => setRightTab('cast')}>
+                  <Users size={13} /> Cast
+                </button>
+              </div>
+              <div className="dock-body">{rightTab === 'props' ? <Inspector store={store} actions={actions} /> : <CastDrawer store={store} actions={castActions} />}</div>
+            </aside>
+          </div>
+        )}
+        {workspace === 'draw' && (
+          <div className="work draw">
+            <Toolbar store={store} />
+            <aside className="dock" aria-label="Cast and script">
+              <div className="dock-tabs" role="tablist">
+                <button role="tab" aria-selected={leftTab === 'cast'} onClick={() => setLeftTab('cast')}>
+                  <Users size={13} /> Cast
+                </button>
+                <button role="tab" aria-selected={leftTab === 'script'} onClick={() => setLeftTab('script')}>
+                  <BookOpenText size={13} /> Script
+                </button>
+              </div>
+              <div className="dock-body">{leftTab === 'cast' ? <CastDrawer store={store} actions={castActions} /> : <ScriptEditor store={store} onImport={() => setDialog({ kind: 'import' })} onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })} />}</div>
+            </aside>
+            {stage}
+            <aside className="dock right" aria-label="Layers and properties">
+              <div className="dock-body" style={{ flex: '0 1 46%', borderBottom: '1px solid var(--line)' }}>
+                <div className="section-title">Layers</div>
+                <LayersPanel store={store} />
+              </div>
+              <div className="dock-body">
+                <Inspector store={store} actions={actions} />
+              </div>
+            </aside>
+          </div>
+        )}
+        {workspace === 'publish' && <Publish store={store} renderer={renderer} />}
+
+        <footer className="statusbar">
+          {loc ? (
+            <span>
+              {project.chapters[loc.chapterId].title} · {project.scenes[loc.sceneId].title} · panel {loc.index + 1}/{project.scenes[loc.sceneId].beatIds.length} · {order.length} panels total
+            </span>
+          ) : (
+            <span>{project.scenes[sceneId]?.title}</span>
+          )}
+          <span>Zoom {zoom === 'fit' ? 'fit' : `${Math.round(zoom * 100)}%`}</span>
+          {renderMs && <span>Render {renderMs}</span>}
+          <span>{Object.keys(project.characters).length} characters · {Object.keys(project.variants).length} variants</span>
+          <span className="spacer" />
+          <span>Rev {project.revision}</span>
+          <span>{history.past.length} undo steps</span>
+        </footer>
+      </div>
+
+      {conflict && (
+        <div className="toast error" role="alert" style={{ bottom: 70 }}>
+          Another tab saved a newer version. Autosave is paused here.{' '}
+          <button className="btn sm" onClick={onReopen}>
+            Reopen saved version
+          </button>{' '}
+          <button className="btn sm primary" onClick={onSaveCopy}>
+            Save mine as a copy
+          </button>
+        </div>
+      )}
+      {saveStatus === 'failed' && (
+        <div className="toast error" role="alert" style={{ bottom: 70 }}>
+          Saving failed{saveError ? ` (${saveError})` : ''}. Your work is still open.{' '}
+          <button className="btn sm primary" onClick={downloadProject}>
+            Download backup now
+          </button>{' '}
+          <button className="btn sm" onClick={() => void store.flush()}>
+            Retry
+          </button>
+        </div>
+      )}
+      {toast && toastOn && (
+        <div className={`toast ${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
+          {toast.text}
+        </div>
+      )}
+
+      {dialog?.kind === 'import' && <ImportDialog store={store} renderer={renderer} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'scene' && <ScenePreviewDialog store={store} renderer={renderer} change={dialog.change} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'deletePanel' && <DeletePanelDialog store={store} panelId={dialog.panelId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'deleteScene' && <DeleteSceneDialog store={store} sceneId={dialog.sceneId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'removeLine' && <RemoveLineDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'resolve' && <ResolveIssueDialog store={store} renderer={renderer} issueId={dialog.issueId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'continuity' && <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />}
+      {dialog?.kind === 'split' && <SplitDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'asset' && <AssetDialog store={store} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'about' && <AboutDialog onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'create' && <CreateCharacterDialog store={store} source={dialog.source} target={dialog.target} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'sheet' && (
+        <CharacterSheetDialog
+          store={store}
+          characterId={dialog.characterId}
+          onClose={() => setDialog(null)}
+          onCreate={(target, source) => setDialog({ kind: 'create', source, target })}
+          onVariation={(variantId) => setDialog({ kind: 'variation', seed: { characterId: dialog.characterId, sourceVariantId: variantId } })}
+        />
+      )}
+      {dialog?.kind === 'variation' && <VariationStudio store={store} seed={dialog.seed} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'draft' && <DraftReview store={store} renderer={renderer} draftId={dialog.draftId} onClose={() => setDialog(null)} onEditRequest={(seed) => setDialog({ kind: 'variation', seed })} />}
+      {dialog?.kind === 'transform' && <TransformDialog onClose={() => setDialog(null)} onApply={(t) => void withSurface('Transform', (sf) => transformPixels(sf, store.getState().pixelSelection, t))} />}
+      {dialog?.kind === 'suggest' && <ScriptSuggestDialog store={store} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'psd' && <PsdDialog store={store} renderer={renderer} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'message' && <MessageDialog title={dialog.title} message={dialog.message} onClose={() => setDialog(null)} />}
+    </>
+  );
+}
+
+function Menu({ label, icon, children }: { label: string; icon: ReactNode; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <span className="menu" ref={ref}>
+      <button className="btn sm" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {icon} {label}
+      </button>
+      {open && (
+        <div className="menu-pop" role="menu">
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </span>
+  );
+}
+
+function TransformDialog({ onClose, onApply }: { onClose: () => void; onApply: (t: { dx: number; dy: number; scaleX: number; scaleY: number; rotation: number }) => void }) {
+  const [t, setT] = useState({ dx: 0, dy: 0, scaleX: 1, scaleY: 1, rotation: 0 });
+  const f = (k: keyof typeof t, label: string, step = 1) => (
+    <div className="field">
+      <label htmlFor={`tf-${k}`}>{label}</label>
+      <input id={`tf-${k}`} type="number" step={step} value={t[k]} onChange={(e) => setT({ ...t, [k]: Number(e.target.value) })} />
+    </div>
+  );
+  return (
+    <Modal
+      title="Transform selection"
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary" onClick={() => (onApply(t), onClose())}>
+            Apply
+          </button>
+        </>
+      }
+    >
+      <p className="muted small">Moves, scales or rotates the selected pixels of the active paint layer (or the whole layer with no selection). Values are in raster pixels.</p>
+      {f('dx', 'Move X')}
+      {f('dy', 'Move Y')}
+      {f('scaleX', 'Scale X', 0.05)}
+      {f('scaleY', 'Scale Y', 0.05)}
+      {f('rotation', 'Rotate (°)')}
+      <div className="row">
+        <button className="btn sm" onClick={() => setT({ ...t, scaleX: -t.scaleX })}>
+          Flip horizontal
+        </button>
+        <button className="btn sm" onClick={() => setT({ ...t, scaleY: -t.scaleY })}>
+          Flip vertical
+        </button>
+      </div>
+    </Modal>
+  );
+}

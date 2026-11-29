@@ -1,12 +1,41 @@
-import type { Project } from '../domain/types';
+import { walkLayers } from '../domain/schema';
+import type { Layer, Project } from '../domain/types';
 
-/** All asset hashes the document actually references. */
+function layerBlobs(layers: Layer[], images: Set<string>, tiles: Set<string>) {
+  walkLayers(layers, (l) => {
+    if (l.kind === 'image') images.add(l.asset);
+    if (l.kind === 'paint') for (const h of Object.values(l.tiles)) tiles.add(h);
+    if (l.mask) for (const h of Object.values(l.mask.tiles)) tiles.add(h);
+  });
+}
+
+/** Image assets and raster tiles the document references (including library snapshots and drafts). */
+export function referencedBlobs(p: Project): { images: Set<string>; tiles: Set<string> } {
+  const images = new Set<string>();
+  const tiles = new Set<string>();
+  for (const loc of Object.values(p.locations)) if (loc.backgroundAsset) images.add(loc.backgroundAsset);
+  for (const pr of Object.values(p.props)) if (pr.asset) images.add(pr.asset);
+  for (const r of Object.values(p.references)) {
+    images.add(r.asset);
+    if (r.snapshot) layerBlobs(r.snapshot.layers, images, tiles);
+  }
+  for (const v of Object.values(p.variants)) {
+    if (v.art.kind === 'modular') {
+      images.add(v.art.head);
+      images.add(v.art.body);
+    } else images.add(v.art.asset);
+    if (v.snapshot) layerBlobs(v.snapshot.layers, images, tiles);
+  }
+  for (const d of Object.values(p.drafts)) {
+    if (d.resultAsset) images.add(d.resultAsset);
+    for (const h of d.inputAssets) images.add(h);
+    if (d.request.maskAsset) images.add(d.request.maskAsset);
+    if (d.request.sourceAsset) images.add(d.request.sourceAsset);
+  }
+  for (const panel of Object.values(p.panels)) layerBlobs(panel.layers, images, tiles);
+  return { images, tiles };
+}
+
 export function referencedAssets(p: Project): Set<string> {
-  const s = new Set<string>();
-  if (p.scene.backgroundAsset) s.add(p.scene.backgroundAsset);
-  if (p.scene.propAsset) s.add(p.scene.propAsset);
-  for (const c of Object.values(p.characters))
-    for (const h of [...Object.values(c.art.heads), ...Object.values(c.art.bodies), ...Object.values(c.art.complete)]) s.add(h);
-  for (const panel of Object.values(p.panels)) for (const e of panel.elements) s.add(e.asset);
-  return s;
+  return referencedBlobs(p).images;
 }

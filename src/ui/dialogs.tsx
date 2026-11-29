@@ -1,40 +1,31 @@
 import { useMemo, useState } from 'react';
-import { computeLayouts, layoutFor } from '../app/layouts';
-import { useEditor, type AssetStore, type EditorStore } from '../app/store';
-import { previewContinuityEvent, previewDeletePanel, previewSceneChange, type Command } from '../domain/commands';
-import { evaluateContinuity, panelIndex, panelOrder, type ContinuityIssue } from '../domain/resolve';
-import type { AssetMeta, AssetRole, ID, Look, LookField, Point, Project } from '../domain/types';
+import { useEditor, type EditorStore } from '../app/store';
+import { newId, previewContinuityEvent, previewDeletePanel, previewSceneChange, type Command } from '../domain/commands';
+import { layerBase, type AssetMeta, type AssetRole, type ID, type LookField, type Project } from '../domain/types';
+import { evaluateContinuity, locatePanel, type ContinuityIssue } from '../domain/resolve';
 import { validateUpload, type ValidatedImage } from '../persistence/images';
 import { autoMapSpeakers, parseScript, previewToBeats, SAMPLE_SCRIPT, unresolvedCount, type ImportPreview, type PreviewLine } from '../script/parse';
-import { Modal } from './Modal';
-import { PanelSvg } from './PanelSvg';
+import type { RenderService } from '../render/service';
+import { Modal, PanelThumb } from './common';
 
-function Thumb({ project, panelId, assets, caption }: { project: Project; panelId: ID; assets: AssetStore; caption: string }) {
-  const layout = useMemo(() => layoutFor(project, panelId), [project, panelId]);
-  return (
-    <figure className="thumb" style={{ margin: 0 }}>
-      <PanelSvg layout={layout} assets={assets} label={caption} />
-      <figcaption>{caption}</figcaption>
-    </figure>
-  );
-}
+const num = (p: Project, id: ID) => (locatePanel(p, id)?.index ?? -1) + 1;
 
-// ---------- Script import ----------
+// ---------- Paste / import script ----------
 
-export function ImportDialog({ store, onClose }: { store: EditorStore; onClose: () => void }) {
+export function ImportDialog({ store, renderer, onClose }: { store: EditorStore; renderer: RenderService; onClose: () => void }) {
   const project = useEditor(store, (s) => s.project);
-  const [text, setText] = useState(project.scene.beatIds.length ? '' : SAMPLE_SCRIPT);
+  const sceneId = useEditor(store, (s) => s.sceneId);
+  const scene = project.scenes[sceneId];
+  const [text, setText] = useState(scene.beatIds.length ? '' : SAMPLE_SCRIPT);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [map, setMap] = useState<Record<string, ID>>({});
   const [error, setError] = useState<string | null>(null);
   const chars = Object.values(project.characters);
+  void renderer;
 
   const makePreview = () => {
     const pv = parseScript(text);
-    if (!pv.beats.length) {
-      setError('No script content was found.');
-      return;
-    }
+    if (!pv.beats.length) return setError('No script content was found.');
     setError(null);
     setPreview(pv);
     setMap(autoMapSpeakers(pv, project));
@@ -44,7 +35,7 @@ export function ImportDialog({ store, onClose }: { store: EditorStore; onClose: 
     const next: ImportPreview = structuredClone(preview);
     const line = next.beats[bi].lines[li];
     if (value === 'remove') next.beats[bi].lines.splice(li, 1);
-    else if (value === 'direction') next.beats[bi].lines[li] = { kind: 'direction', text: line.text };
+    else if (value === 'direction' || value === 'caption' || value === 'sfx') next.beats[bi].lines[li] = { kind: value, text: line.text };
     else {
       const name = project.characters[value].name;
       next.beats[bi].lines[li] = { kind: 'dialogue', speaker: name, text: line.text };
@@ -57,21 +48,14 @@ export function ImportDialog({ store, onClose }: { store: EditorStore; onClose: 
   const unresolved = preview ? unresolvedCount(preview, map) : 0;
   const approve = () => {
     if (!preview) return;
-    const r = store.dispatch({ type: 'importBeats', beats: previewToBeats(preview, map), atIndex: project.scene.beatIds.length });
-    if (r.ok) {
-      const first = r.project.scene.beatIds[project.scene.beatIds.length];
-      if (first) store.selectPanel(r.project.beats[first].panelId);
-      onClose();
-    } else setError(r.error);
+    const at = scene.beatIds.length;
+    const r = store.dispatch({ type: 'importBeats', sceneId, beats: previewToBeats(preview, map), atIndex: at });
+    if (!r.ok) return setError(r.error);
+    const first = r.project.scenes[sceneId].beatIds[at];
+    if (first) store.selectPanel(r.project.beats[first].panelId);
+    onClose();
   };
   const lineView = (l: PreviewLine, bi: number, li: number) => {
-    if (l.kind === 'direction')
-      return (
-        <div className="preview-line" key={li}>
-          <span className="badge">note</span>
-          <em>[{l.text}]</em>
-        </div>
-      );
     if (l.kind === 'dialogue')
       return (
         <div className={`preview-line${map[l.speaker] ? '' : ' bad'}`} key={li}>
@@ -81,46 +65,60 @@ export function ImportDialog({ store, onClose }: { store: EditorStore; onClose: 
           <span>{l.text}</span>
         </div>
       );
-    return (
-      <div className="preview-line bad" key={li}>
-        <select aria-label={`Classify “${l.text}”`} defaultValue="" onChange={(e) => classify(bi, li, e.target.value)}>
-          <option value="" disabled>
-            Classify…
-          </option>
-          <option value="direction">Stage direction</option>
-          {chars.map((c) => (
-            <option key={c.id} value={c.id}>
-              Dialogue by {c.name}
+    if (l.kind === 'unclassified')
+      return (
+        <div className="preview-line bad" key={li}>
+          <select aria-label={`Classify “${l.text}”`} defaultValue="" onChange={(e) => classify(bi, li, e.target.value)}>
+            <option value="" disabled>
+              Classify…
             </option>
-          ))}
-          <option value="remove">Remove line</option>
-        </select>
-        <span>{l.text}</span>
+            <option value="direction">Stage direction</option>
+            <option value="caption">Caption</option>
+            <option value="sfx">Sound effect</option>
+            {chars.map((c) => (
+              <option key={c.id} value={c.id}>
+                Dialogue by {c.name}
+              </option>
+            ))}
+            <option value="remove">Remove line</option>
+          </select>
+          <span>{l.text}</span>
+        </div>
+      );
+    return (
+      <div className="preview-line" key={li}>
+        <span className="chip">{l.kind === 'direction' ? 'note' : l.kind}</span>
+        {l.kind === 'direction' ? <em>[{l.text}]</em> : <span>{l.text}</span>}
       </div>
     );
   };
-
   return (
     <Modal
-      title={preview ? 'Review proposed beats' : 'Paste a script'}
+      title={preview ? 'Review proposed panels' : `Paste a script into “${scene.title}”`}
       onClose={onClose}
-      wide
+      size="wide"
       footer={
         preview ? (
           <>
-            <button onClick={() => setPreview(null)}>Back to text</button>
+            <button className="btn" onClick={() => setPreview(null)}>
+              Back to text
+            </button>
             <span className="spacer" />
-            {unresolved > 0 && <span className="badge warn">{unresolved} line(s) need attention</span>}
-            <button onClick={onClose}>Cancel</button>
-            <button className="primary" disabled={unresolved > 0 || !preview.beats.length} onClick={approve}>
-              Add {preview.beats.length} panel{preview.beats.length === 1 ? '' : 's'}
+            {unresolved > 0 && <span className="chip warn">{unresolved} line(s) need attention</span>}
+            <button className="btn" onClick={onClose}>
+              Cancel
+            </button>
+            <button className="btn primary" disabled={unresolved > 0 || !preview.beats.length} onClick={approve}>
+              Stage {preview.beats.length} panel{preview.beats.length === 1 ? '' : 's'}
             </button>
           </>
         ) : (
           <>
-            <button onClick={onClose}>Cancel</button>
-            <button className="primary" onClick={makePreview}>
-              Preview beats
+            <button className="btn" onClick={onClose}>
+              Cancel
+            </button>
+            <button className="btn primary" onClick={makePreview}>
+              Preview panels
             </button>
           </>
         )
@@ -133,40 +131,41 @@ export function ImportDialog({ store, onClose }: { store: EditorStore; onClose: 
       )}
       {!preview ? (
         <>
-          <p className="muted">
-            Blank lines separate beats. <code>Name: text</code> is dialogue. <code>[text]</code> is a stage direction, kept as an author note.
-            Groups with more than two lines of dialogue are proposed as extra panels.
+          <p className="muted small">
+            Blank lines separate beats. <code>Name: text</code> is dialogue, <code>CAPTION: text</code> and <code>SFX: text</code> are lettered, <code>[text]</code> is a stage direction kept as an author note. More than two lines of dialogue in a beat are proposed as extra panels. Speakers are matched to your saved cast by name.
           </p>
-          <textarea aria-label="Script text" rows={14} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea aria-label="Script text" rows={16} value={text} onChange={(e) => setText(e.target.value)} style={{ fontFamily: 'ui-monospace, monospace' }} />
         </>
       ) : (
         <>
-          {preview.speakers.some((s) => !map[s]) && (
-            <div className="stack">
-              <strong>Map speakers to characters</strong>
+          {preview.speakers.length > 0 && (
+            <div className="card stack">
+              <strong>Cast</strong>
               {preview.speakers.map((s) => (
-                  <div className="row" key={s}>
-                    <span style={{ width: 140 }} className="truncate" title={s}>
-                      {s}
-                    </span>
-                    <select aria-label={`Character for speaker ${s}`} value={map[s] ?? ''} onChange={(e) => setMap({ ...map, [s]: e.target.value })}>
-                      <option value="" disabled>
-                        Choose a character…
+                <div className="row" key={s}>
+                  <span style={{ width: 140 }} className="truncate" title={s}>
+                    {s}
+                  </span>
+                  <select aria-label={`Character for speaker ${s}`} value={map[s] ?? ''} onChange={(e) => setMap({ ...map, [s]: e.target.value })}>
+                    <option value="" disabled>
+                      Choose a character…
+                    </option>
+                    {chars.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
                       </option>
-                      {chars.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
+                    ))}
+                  </select>
+                  {!map[s] && <span className="chip warn">not in the cast</span>}
+                </div>
+              ))}
+              <p className="faint small">Unknown speakers must be mapped to a saved character. Create new characters from the Cast panel first if you need them.</p>
             </div>
           )}
           {preview.beats.map((b, bi) => (
             <div className="preview-beat" key={bi}>
-              <div className="muted" style={{ marginBottom: 4 }}>
-                Panel {project.scene.beatIds.length + bi + 1}
+              <div className="faint small" style={{ marginBottom: 4 }}>
+                Panel {scene.beatIds.length + bi + 1}
                 {b.lines.every((l) => l.kind !== 'dialogue') ? ' (silent)' : ''}
               </div>
               {b.lines.map((l, li) => lineView(l, bi, li))}
@@ -178,49 +177,39 @@ export function ImportDialog({ store, onClose }: { store: EditorStore; onClose: 
   );
 }
 
-// ---------- Scene-wide change preview ----------
+// ---------- Scene-wide change ----------
 
-export function ScenePreviewDialog({
-  store,
-  change,
-  onClose,
-}: {
-  store: EditorStore;
-  change: { characterId: ID; field: LookField; value: string };
-  onClose: () => void;
-}) {
+export function ScenePreviewDialog({ store, renderer, change, onClose }: { store: EditorStore; renderer: RenderService; change: { sceneId: ID; characterId: ID; field: LookField; value: string }; onClose: () => void }) {
   const project = useEditor(store, (s) => s.project);
   const [pv, setPv] = useState(() => previewSceneChange(project, change));
   const stale = pv.baseRevision !== project.revision;
   const c = project.characters[change.characterId];
-  const apply = () => {
-    const r = store.dispatch(pv.command);
-    if (r.ok) onClose();
-  };
   return (
     <Modal
       title={`Scene default: ${c.name}'s ${change.field} → “${change.value}”`}
       onClose={onClose}
-      wide
+      size="wide"
       footer={
         <>
-          {stale && <button onClick={() => setPv(previewSceneChange(project, change))}>Refresh preview</button>}
+          {stale && (
+            <button className="btn" onClick={() => setPv(previewSceneChange(project, change))}>
+              Refresh preview
+            </button>
+          )}
           <span className="spacer" />
-          <button onClick={onClose}>Cancel</button>
-          <button className="primary" disabled={stale || pv.unavailable.length > 0 || !pv.result} onClick={apply}>
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary" disabled={stale || pv.unavailable.length > 0 || !pv.result} onClick={() => store.dispatch(pv.command).ok && onClose()}>
             Apply to {pv.changed.length} panel{pv.changed.length === 1 ? '' : 's'}
           </button>
         </>
       }
     >
-      {stale && (
-        <div className="notice" role="alert">
-          The document changed since this preview was made. Refresh it before applying.
-        </div>
-      )}
+      {stale && <div className="notice">The document changed since this preview was made. Refresh it before applying.</div>}
       {pv.unavailable.length > 0 && (
-        <div className="notice error" role="alert">
-          This change needs artwork that does not exist:
+        <div className="notice error">
+          This needs artwork that does not exist:
           <ul>
             {pv.unavailable.map((u) => (
               <li key={u.panelId}>
@@ -230,49 +219,49 @@ export function ScenePreviewDialog({
           </ul>
         </div>
       )}
-      <p>
-        Dialogue, panel order, framing and placement are not touched. Panels with their own value or a later story event keep them.
-      </p>
-      <h3>Will change ({pv.changed.length})</h3>
+      <p className="muted">Only this scene. Dialogue, order, framing, placement and paint are untouched. Panels with their own choice, panel-specific art, independent copies or a story change keep them.</p>
+      <h3 className="small">Will change ({pv.changed.length})</h3>
       <div className="thumbs">
         {pv.changed.map((id) => (
-          <Thumb key={id} project={pv.result ?? project} panelId={id} assets={store.assets} caption={`Panel ${panelIndex(project, id) + 1}`} />
+          <figure className="thumb" key={id}>
+            <PanelThumb project={pv.result ?? project} panelId={id} renderer={renderer} alt={`Panel ${num(project, id)} after`} width={128} />
+            <figcaption>Panel {num(project, id)}</figcaption>
+          </figure>
         ))}
-        {!pv.changed.length && <span className="muted">No panels inherit this value.</span>}
+        {!pv.changed.length && <span className="faint">No panels inherit this value.</span>}
       </div>
-      <h3>Preserved ({pv.preserved.length})</h3>
+      <h3 className="small">Preserved ({pv.preserved.length})</h3>
       <div className="thumbs">
         {pv.preserved.map((x) => (
-          <Thumb key={x.panelId} project={project} panelId={x.panelId} assets={store.assets} caption={`Panel ${panelIndex(project, x.panelId) + 1}: ${x.reason}`} />
+          <figure className="thumb" key={x.panelId}>
+            <PanelThumb project={project} panelId={x.panelId} renderer={renderer} alt={`Panel ${num(project, x.panelId)}`} width={128} />
+            <figcaption>
+              Panel {num(project, x.panelId)}: {x.reason}
+            </figcaption>
+          </figure>
         ))}
-        {!pv.preserved.length && <span className="muted">None.</span>}
       </div>
     </Modal>
   );
 }
 
-// ---------- Delete panel ----------
+// ---------- Deletions ----------
 
 export function DeletePanelDialog({ store, panelId, onClose }: { store: EditorStore; panelId: ID; onClose: () => void }) {
   const project = useEditor(store, (s) => s.project);
   const pv = useMemo(() => (project.panels[panelId] ? previewDeletePanel(project, panelId) : null), [project, panelId]);
   if (!pv) return null;
-  const idx = panelIndex(project, panelId);
   const speaker = (id: ID) => project.characters[id]?.name ?? '?';
   return (
     <Modal
-      title={`Delete panel ${idx + 1}?`}
+      title={`Delete panel ${num(project, panelId)}?`}
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose}>Cancel</button>
-          <button
-            className="primary"
-            onClick={() => {
-              store.dispatch({ type: 'deletePanel', panelId });
-              onClose();
-            }}
-          >
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary" onClick={() => (store.dispatch({ type: 'deletePanel', panelId }), onClose())}>
             Delete panel
           </button>
         </>
@@ -288,6 +277,16 @@ export function DeletePanelDialog({ store, panelId, onClose }: { store: EditorSt
       ) : (
         <p className="muted">None. This is a silent panel.</p>
       )}
+      <strong>Artwork removed</strong>
+      {pv.artwork.length ? (
+        <ul>
+          {pv.artwork.map((a, i) => (
+            <li key={i}>{a}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">No painted, image or shape layers.</p>
+      )}
       <strong>Story events removed</strong>
       {pv.events.length ? (
         <ul>
@@ -298,91 +297,146 @@ export function DeletePanelDialog({ store, panelId, onClose }: { store: EditorSt
       ) : (
         <p className="muted">None.</p>
       )}
-      {pv.downstream.length > 0 && (
-        <div className="notice">
-          Expected story state changes in panel{pv.downstream.length === 1 ? '' : 's'}{' '}
-          {pv.downstream.map((id) => panelIndex(project, id)).map((i) => (i > idx ? i : i + 1)).join(', ')} (numbered after deletion).
-        </div>
-      )}
-      <p className="muted">You can undo this.</p>
+      {pv.downstream.length > 0 && <div className="notice">The expected story state changes in {pv.downstream.length} later panel(s).</div>}
+      <p className="faint small">You can undo this.</p>
     </Modal>
   );
 }
 
-export function describeEvent(p: Project, e: Project['continuity'][string]) {
-  const at = `before panel ${panelIndex(p, e.panelId) + 1}`;
-  if (e.fact.kind === 'outfit') return `${p.characters[e.fact.characterId]?.name} changes into “${e.value}” ${at}${e.note ? ` — ${e.note}` : ''}`;
-  return `${p.scene.propName} passes to ${e.value ? p.characters[e.value]?.name : 'nobody'} ${at}${e.note ? ` — ${e.note}` : ''}`;
+export function RemoveLineDialog({ store, lineId, onClose }: { store: EditorStore; lineId: ID; onClose: () => void }) {
+  const project = useEditor(store, (s) => s.project);
+  const line = project.lines[lineId];
+  if (!line) return null;
+  const beat = Object.values(project.beats).find((b) => b.lineIds.includes(lineId))!;
+  const bubble = project.panels[beat.panelId].bubbles.find((b) => b.lineId === lineId);
+  return (
+    <Modal
+      title="Remove this line?"
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary" onClick={() => (store.dispatch({ type: 'removeLine', lineId }), onClose())}>
+            Remove line
+          </button>
+        </>
+      }
+    >
+      <p>“{line.text}”</p>
+      {bubble ? <div className="notice">Its lettering in panel {num(project, beat.panelId)} (position, width, style and tail) will be removed too.</div> : <p className="muted">It has no lettering.</p>}
+    </Modal>
+  );
+}
+
+export function DeleteSceneDialog({ store, sceneId, onClose }: { store: EditorStore; sceneId: ID; onClose: () => void }) {
+  const project = useEditor(store, (s) => s.project);
+  const s = project.scenes[sceneId];
+  if (!s) return null;
+  const art = s.beatIds.flatMap((b) => previewDeletePanel(project, project.beats[b].panelId).artwork);
+  return (
+    <Modal
+      title={`Delete scene “${s.title}”?`}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary" onClick={() => store.dispatch({ type: 'deleteScene', sceneId }).ok && onClose()}>
+            Delete scene
+          </button>
+        </>
+      }
+    >
+      <p>
+        {s.beatIds.length} panel{s.beatIds.length === 1 ? '' : 's'} and their script lines will be removed.
+      </p>
+      {art.length > 0 && <div className="notice">Painted, image and shape layers removed: {art.join(', ')}</div>}
+      <p className="faint small">Characters stay in the library. You can undo this.</p>
+    </Modal>
+  );
 }
 
 // ---------- Continuity ----------
 
-export function ResolveIssueDialog({ store, issue, onClose }: { store: EditorStore; issue: ContinuityIssue; onClose: () => void }) {
+export function describeEvent(p: Project, e: Project['continuity'][string]) {
+  const at = `before panel ${num(p, e.panelId)} of “${p.scenes[e.sceneId]?.title}”`;
+  if (e.fact.kind === 'outfit') return `${p.characters[e.fact.characterId]?.name} changes into “${e.value}” ${at}${e.note ? ` — ${e.note}` : ''}`;
+  return `${p.props[e.fact.propId]?.name} passes to ${e.value ? p.characters[e.value]?.name : 'nobody'} ${at}${e.note ? ` — ${e.note}` : ''}`;
+}
+
+export function ResolveIssueDialog({ store, renderer, issueId, onClose }: { store: EditorStore; renderer: RenderService; issueId: string; onClose: () => void }) {
   const project = useEditor(store, (s) => s.project);
+  const issue = evaluateContinuity(project).find((i) => i.id === issueId) as ContinuityIssue | undefined;
   const [note, setNote] = useState('');
   const [pv, setPv] = useState<ReturnType<typeof previewContinuityEvent> | null>(null);
+  if (!issue)
+    return (
+      <Modal title="Continuity" onClose={onClose} footer={<button className="btn" onClick={onClose}>Close</button>}>
+        <p>This warning has already been resolved.</p>
+      </Modal>
+    );
   const panel = project.panels[issue.panelId];
   const name = (id: ID | null) => (id ? project.characters[id]?.name : 'nobody');
+  const fact = issue.kind === 'outfit' ? { kind: 'outfit' as const, characterId: issue.characterId } : { kind: 'propHolder' as const, propId: issue.propId };
   const desc =
     issue.kind === 'outfit'
       ? `${name(issue.characterId)} wears “${issue.explicit}” in panel ${issue.index + 1}, but the story says “${issue.expected}”.`
-      : `${project.scene.propName} is held by ${name(issue.explicit)} in panel ${issue.index + 1}, but the story says ${name(issue.expected)}.`;
-  const fact = issue.kind === 'outfit' ? { kind: 'outfit' as const, characterId: issue.characterId } : { kind: 'propHolder' as const };
+      : `${project.props[issue.propId]?.name} is held by ${name(issue.explicit)} in panel ${issue.index + 1}, but the story says ${name(issue.expected)}.`;
   const stale = pv && pv.baseRevision !== project.revision;
-
   const matchStory = () => {
-    if (!panel) return;
     let cmd: Command;
     if (issue.kind === 'outfit') {
       const inst = panel.characters.find((c) => c.characterId === issue.characterId)!;
       cmd = { type: 'setLookOverride', panelId: panel.id, instanceId: inst.id, field: 'outfit', value: undefined };
-    } else cmd = { type: 'setProp', panelId: panel.id, holder: 'inherit' };
+    } else cmd = { type: 'setProp', panelId: panel.id, propId: issue.propId, holder: 'inherit' };
     if (store.dispatch(cmd).ok) onClose();
   };
-  const confirm = () => {
-    if (!pv) return;
-    const r = store.dispatch({ ...pv.command, note });
-    if (r.ok) onClose();
-  };
-
   return (
-    <Modal title="Continuity warning" onClose={onClose}>
+    <Modal title="Continuity warning" onClose={onClose} size="wide">
       <p>{desc}</p>
       {!pv ? (
         <div className="stack">
-          <button onClick={matchStory}>
-            Match the story — {issue.kind === 'outfit' ? `use “${issue.expected}” here` : `let ${name(issue.expected)} hold it here`}
+          <button className="btn" onClick={matchStory}>
+            Match the story: {issue.kind === 'outfit' ? `use “${issue.expected}” here` : `let ${name(issue.expected)} hold it here`}
           </button>
-          <button onClick={() => setPv(previewContinuityEvent(project, issue.panelId, fact, issue.explicit))}>
-            Make this change intentional — record it as a story event at panel {issue.index + 1}…
+          <button className="btn" onClick={() => setPv(previewContinuityEvent(project, issue.panelId, fact, issue.explicit))}>
+            Record intentional change at panel {issue.index + 1}…
           </button>
-          <p className="muted">Warnings are advisory. They never block export.</p>
+          <p className="faint small">Warnings come only from values you set. They never block export.</p>
         </div>
       ) : (
         <div className="stack">
           {stale && (
-            <div className="notice" role="alert">
-              The document changed. <button className="link" onClick={() => setPv(previewContinuityEvent(project, issue.panelId, fact, issue.explicit))}>Refresh preview</button>
+            <div className="notice">
+              The document changed.{' '}
+              <button className="link" onClick={() => setPv(previewContinuityEvent(project, issue.panelId, fact, issue.explicit))}>
+                Refresh preview
+              </button>
             </div>
           )}
           <p>
-            From panel {issue.index + 1} onward, the story will expect{' '}
-            {issue.kind === 'outfit' ? `“${issue.explicit}”` : name(issue.explicit as ID | null)}. Expected state changes in{' '}
-            {pv.affected.length} panel{pv.affected.length === 1 ? '' : 's'}
-            {pv.affected.length ? `: ${pv.affected.map((id) => panelIndex(project, id) + 1).join(', ')}` : ''}.
+            From panel {issue.index + 1} on, the story expects {issue.kind === 'outfit' ? `“${issue.explicit}”` : name(issue.explicit as ID | null)}. Expected state changes in {pv.affected.length} panel{pv.affected.length === 1 ? '' : 's'}.
           </p>
           <div className="thumbs">
             {pv.result &&
               pv.affected.map((id) => (
-                <Thumb key={id} project={pv.result!} panelId={id} assets={store.assets} caption={`Panel ${panelIndex(project, id) + 1} after`} />
+                <figure className="thumb" key={id}>
+                  <PanelThumb project={pv.result!} panelId={id} renderer={renderer} alt={`Panel ${num(project, id)} after`} width={128} />
+                  <figcaption>Panel {num(project, id)} after</figcaption>
+                </figure>
               ))}
           </div>
           <label htmlFor="event-note">Author note (optional)</label>
           <input id="event-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Arun hands over the letter" />
           <div className="row">
-            <button onClick={() => setPv(null)}>Back</button>
+            <button className="btn" onClick={() => setPv(null)}>
+              Back
+            </button>
             <span className="spacer" />
-            <button className="primary" disabled={!!stale} onClick={confirm}>
+            <button className="btn primary" disabled={!!stale} onClick={() => store.dispatch({ ...pv.command, note }).ok && onClose()}>
               Record story event
             </button>
           </div>
@@ -392,56 +446,69 @@ export function ResolveIssueDialog({ store, issue, onClose }: { store: EditorSto
   );
 }
 
-export function ContinuityDialog({
-  store,
-  onResolve,
-  onClose,
-}: {
-  store: EditorStore;
-  onResolve: (i: ContinuityIssue) => void;
-  onClose: () => void;
-}) {
+export function ContinuityDialog({ store, onResolve, onClose }: { store: EditorStore; onResolve: (id: string) => void; onClose: () => void }) {
   const project = useEditor(store, (s) => s.project);
+  const [propName, setPropName] = useState('');
   const issues = evaluateContinuity(project);
-  const events = Object.values(project.continuity).sort((a, b) => panelIndex(project, a.panelId) - panelIndex(project, b.panelId));
+  const events = Object.values(project.continuity);
   const name = (id: ID | null) => (id ? project.characters[id]?.name : 'nobody');
   return (
-    <Modal title="Story continuity" onClose={onClose} footer={<button onClick={onClose}>Close</button>}>
-      <p className="muted">
-        PanelCraft tracks each character's outfit and who holds the {project.scene.propName.toLowerCase()}. Warnings come only from values you set;
-        nothing is detected from the artwork.
-      </p>
-      <h3>Warnings ({issues.length})</h3>
-      {issues.length === 0 && <p className="muted">No contradictions.</p>}
-      {issues.map((i) => (
-        <div className="issue" key={i.id}>
-          Panel {i.index + 1}:{' '}
-          {i.kind === 'outfit'
-            ? `${name(i.characterId)} wears “${i.explicit}”, story says “${i.expected}”.`
-            : `held by ${name(i.explicit)}, story says ${name(i.expected)}.`}{' '}
-          <button className="small" onClick={() => onResolve(i)}>
-            Resolve…
-          </button>
+    <Modal title="Story continuity" onClose={onClose} size="wide" footer={<button className="btn" onClick={onClose}>Close</button>}>
+      <p className="muted small">PanelCraft tracks each character's outfit and who holds each named prop, scene by scene. Warnings come only from values you set; nothing is detected from the artwork.</p>
+      <div className="grid2">
+        <div>
+          <h3 className="small">Warnings ({issues.length})</h3>
+          {issues.length === 0 && <p className="faint">No contradictions.</p>}
+          {issues.map((i) => (
+            <div className="notice" key={i.id} style={{ marginBottom: 6 }}>
+              {project.scenes[i.sceneId].title}, panel {i.index + 1}: {i.kind === 'outfit' ? `${name(i.characterId)} wears “${i.explicit}”, story says “${i.expected}”.` : `${project.props[i.propId]?.name} held by ${name(i.explicit)}, story says ${name(i.expected)}.`}{' '}
+              <button className="link" onClick={() => onResolve(i.id)}>
+                Resolve…
+              </button>
+            </div>
+          ))}
+          <h3 className="small" style={{ marginTop: 12 }}>
+            Story events ({events.length})
+          </h3>
+          <ul>
+            {events.map((e) => (
+              <li key={e.id}>
+                {describeEvent(project, e)}{' '}
+                <button className="link" onClick={() => store.dispatch({ type: 'removeContinuityEvent', eventId: e.id })}>
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
-      ))}
-      <h3>Story events ({events.length})</h3>
-      {events.length === 0 && <p className="muted">None. The story uses the scene's starting values throughout.</p>}
-      <ul>
-        {events.map((e) => (
-          <li key={e.id}>
-            {describeEvent(project, e)}{' '}
-            <button className="small" onClick={() => store.dispatch({ type: 'removeContinuityEvent', eventId: e.id })}>
-              Remove
+        <div>
+          <h3 className="small">Tracked props</h3>
+          <ul>
+            {Object.values(project.props).map((p) => (
+              <li key={p.id}>{p.name}</li>
+            ))}
+          </ul>
+          <div className="row">
+            <input type="text" placeholder="New prop name" aria-label="New prop name" value={propName} onChange={(e) => setPropName(e.target.value)} />
+            <button
+              className="btn sm"
+              disabled={!propName.trim()}
+              onClick={() => {
+                store.dispatch({ type: 'addProp', name: propName, asset: null });
+                setPropName('');
+              }}
+            >
+              Add prop
             </button>
-          </li>
-        ))}
-      </ul>
-      <p className="muted">Starting state: {project.scene.propName} held by {name(project.scene.initialPropHolder)}.</p>
+          </div>
+          <p className="faint small">Give a prop art with “Add asset → Prop”, then place it from a panel's cast list.</p>
+        </div>
+      </div>
     </Modal>
   );
 }
 
-// ---------- Split dialogue ----------
+// ---------- Split ----------
 
 export function SplitDialog({ store, lineId, onClose }: { store: EditorStore; lineId: ID; onClose: () => void }) {
   const project = useEditor(store, (s) => s.project);
@@ -461,19 +528,15 @@ export function SplitDialog({ store, lineId, onClose }: { store: EditorStore; li
   const second = text.slice(at).trim();
   return (
     <Modal
-      title="Split dialogue"
+      title="Split line into two balloons"
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose}>Cancel</button>
-          <button
-            className="primary"
-            disabled={!first || !second}
-            onClick={() => {
-              if (store.dispatch({ type: 'splitLine', lineId, at }).ok) onClose();
-            }}
-          >
-            Split into two bubbles
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary" disabled={!first || !second} onClick={() => store.dispatch({ type: 'splitLine', lineId, at }).ok && onClose()}>
+            Split
           </button>
         </>
       }
@@ -482,34 +545,30 @@ export function SplitDialog({ store, lineId, onClose }: { store: EditorStore; li
       <input id="split-at" type="range" min={1} max={Math.max(1, text.length - 1)} value={at} onChange={(e) => setAt(Number(e.target.value))} />
       <div className="preview-beat">
         <p>
-          <strong>1:</strong> {first || <em className="muted">(empty)</em>}
+          <strong>1:</strong> {first || <em className="faint">(empty)</em>}
         </p>
         <p>
-          <strong>2:</strong> {second || <em className="muted">(empty)</em>}
+          <strong>2:</strong> {second || <em className="faint">(empty)</em>}
         </p>
       </div>
     </Modal>
   );
 }
 
-// ---------- Upload ----------
+// ---------- Assets (backgrounds, props, image layers) ----------
 
-type Slot = 'background' | 'prop' | 'head' | 'body' | 'complete';
-
-export function UploadDialog({ store, onClose }: { store: EditorStore; onClose: () => void }) {
+export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: () => void }) {
   const project = useEditor(store, (s) => s.project);
-  const chars = Object.values(project.characters);
+  const panelId = useEditor(store, (s) => s.panelId);
+  const sceneId = useEditor(store, (s) => s.sceneId);
   const [img, setImg] = useState<ValidatedImage | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [role, setRole] = useState<Slot>('background');
-  const [charId, setCharId] = useState(chars[0]?.id ?? '');
-  const c = project.characters[charId];
-  const [look, setLook] = useState<Look>(() => ({ ...(c?.defaultLook ?? { outfit: '', pose: '', expression: '' }) }));
+  const [role, setRole] = useState<'background' | 'prop' | 'image'>('image');
   const [name, setName] = useState('');
-  const [anchors, setAnchors] = useState<Record<string, Point>>({});
-
-  const onFile = async (f: File | undefined) => {
+  const [propId, setPropId] = useState<string>('__new');
+  const scene = project.scenes[sceneId];
+  const onFile = async (f?: File) => {
     if (!f) return;
     setError(null);
     try {
@@ -517,293 +576,88 @@ export function UploadDialog({ store, onClose }: { store: EditorStore; onClose: 
       setImg(v);
       setUrl(URL.createObjectURL(v.blob));
       setName(f.name.replace(/\.[^.]+$/, ''));
-      setAnchors({
-        feet: { x: Math.round(v.width / 2), y: v.height },
-        neck: { x: Math.round(v.width / 2), y: Math.round(v.height * (0.0)) },
-        hand: { x: Math.round(v.width * 0.75), y: Math.round(v.height * 0.55) },
-        headNeck: { x: Math.round(v.width / 2), y: v.height },
-      });
     } catch (e) {
       setImg(null);
       setError(e instanceof Error ? e.message : String(e));
     }
   };
-
-  const anchorKeys = role === 'head' ? ['headNeck'] : role === 'body' ? ['feet', 'neck', 'hand'] : role === 'complete' ? ['feet', 'hand'] : role === 'prop' ? ['hand'] : [];
-  const anchorLabel: Record<string, string> = { feet: 'Feet', neck: 'Neck (head attaches)', hand: role === 'prop' ? 'Grip point' : 'Hand (props)', headNeck: 'Neck (bottom of head)' };
-
-  const register = () => {
+  const add = () => {
     if (!img) return;
     store.assets.add(img.hash, img.blob);
-    const meta: AssetMeta = {
-      hash: img.hash,
-      role: role as AssetRole,
-      mime: img.mime,
-      width: img.width,
-      height: img.height,
-      name: name.trim() || 'Uploaded image',
-      provenance: 'Uploaded by the author',
-      facing: role === 'head' || role === 'body' || role === 'complete' ? 'right' : undefined,
-      anchors:
-        role === 'head'
-          ? { neck: anchors.headNeck }
-          : role === 'body'
-            ? { feet: anchors.feet, neck: anchors.neck, hand: anchors.hand }
-            : role === 'complete'
-              ? { feet: anchors.feet, hand: anchors.hand }
-              : role === 'prop'
-                ? { hand: anchors.hand }
-                : {},
-    };
+    const meta: AssetMeta = { hash: img.hash, role: role as AssetRole, mime: img.mime as AssetMeta['mime'], width: img.width, height: img.height, name: name.trim() || 'Image', provenance: 'Uploaded by the author', anchors: role === 'prop' ? { hand: { x: img.width / 2, y: img.height / 2 } } : {} };
     const cmds: Command[] = [{ type: 'registerAsset', meta }];
-    if (role === 'background') cmds.push({ type: 'setScene', patch: { backgroundAsset: img.hash } });
-    if (role === 'prop') cmds.push({ type: 'setScene', patch: { propAsset: img.hash } });
-    if (role === 'head') cmds.push({ type: 'setCharacterArt', characterId: charId, slot: { kind: 'head', expression: look.expression.trim() }, asset: img.hash });
-    if (role === 'body')
-      cmds.push({ type: 'setCharacterArt', characterId: charId, slot: { kind: 'body', outfit: look.outfit.trim(), pose: look.pose.trim() }, asset: img.hash });
-    if (role === 'complete')
-      cmds.push({
-        type: 'setCharacterArt',
-        characterId: charId,
-        slot: { kind: 'complete', look: { outfit: look.outfit.trim(), pose: look.pose.trim(), expression: look.expression.trim() } },
-        asset: img.hash,
-      });
+    if (role === 'background') {
+      if (scene.locationId) cmds.push({ type: 'updateLocation', locationId: scene.locationId, patch: { backgroundAsset: img.hash } });
+      else {
+        const lid = newId('loc');
+        cmds.push({ type: 'addLocation', id: lid, name: meta.name, backgroundAsset: img.hash }, { type: 'updateScene', sceneId, patch: { locationId: lid } });
+      }
+    }
+    if (role === 'prop') {
+      if (propId === '__new') cmds.push({ type: 'addProp', name: meta.name, asset: img.hash });
+      else cmds.push({ type: 'updateProp', propId, patch: { asset: img.hash } });
+    }
+    if (role === 'image' && panelId) {
+      const s = Math.min(1, 400 / img.width, 400 / img.height);
+      cmds.push({ type: 'addLayer', panelId, layer: { ...layerBase(newId('ly'), meta.name), kind: 'image', asset: img.hash, space: 'panel', x: 400, y: project.panels[panelId].height / 2, scale: +s.toFixed(3), rotation: 0, flipX: false } });
+    }
     if (store.dispatch({ type: 'batch', label: 'Add artwork', commands: cmds }).ok) onClose();
   };
-
-  const variantInput = (field: LookField, list: string[]) => (
-    <div className="field" key={field}>
-      <label htmlFor={`up-${field}`} style={{ textTransform: 'capitalize' }}>
-        {field}
-      </label>
-      <input
-        id={`up-${field}`}
-        type="text"
-        list={`up-${field}-list`}
-        value={look[field]}
-        onChange={(e) => setLook({ ...look, [field]: e.target.value })}
-      />
-      <datalist id={`up-${field}-list`}>
-        {list.map((v) => (
-          <option key={v} value={v} />
-        ))}
-      </datalist>
-    </div>
-  );
-  const needsFields = role === 'head' ? ['expression'] : role === 'body' ? ['outfit', 'pose'] : role === 'complete' ? ['outfit', 'pose', 'expression'] : [];
-  const valid = !!img && needsFields.every((f) => look[f as LookField]?.trim());
-  const scale = img ? Math.min(1, 260 / img.width, 260 / img.height) : 1;
-
   return (
     <Modal
       title="Add artwork"
       onClose={onClose}
-      wide
+      size="wide"
       footer={
         <>
-          <button onClick={onClose}>Cancel</button>
-          <button className="primary" disabled={!valid} onClick={register}>
-            Add to project
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary" disabled={!img || (role === 'image' && !panelId)} onClick={add}>
+            Add
           </button>
         </>
       }
     >
-      <p className="muted">
-        PNG, JPEG or WebP, up to 8 MiB and 4096 pixels per side. A character image is used only for the exact variant you register it as; PanelCraft
-        does not create other poses or expressions from it. Replacing artwork adds a new image and leaves the old one untouched.
-      </p>
+      <p className="muted small">PNG, JPEG or WebP, up to 8 MiB and 4096 pixels per side. Replacing art adds a new image and leaves the old one untouched. To add a character, use the Cast panel.</p>
       <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose an image file" onChange={(e) => onFile(e.target.files?.[0])} />
-      {error && (
-        <div className="notice error" role="alert">
-          {error}
-        </div>
-      )}
+      {error && <div className="notice error">{error}</div>}
       {img && url && (
-        <div className="row" style={{ alignItems: 'flex-start', gap: 16 }}>
-          <div style={{ position: 'relative', width: img.width * scale, height: img.height * scale, background: 'repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/16px 16px', border: '1px solid var(--line)' }}>
-            <img src={url} alt="Uploaded preview" style={{ width: '100%', height: '100%' }} />
-            {anchorKeys.map((k) => (
-              <span
-                key={k}
-                title={anchorLabel[k]}
-                style={{ position: 'absolute', left: anchors[k].x * scale - 6, top: anchors[k].y * scale - 6, width: 12, height: 12, borderRadius: 6, background: '#2f6fdf', border: '2px solid #fff' }}
-              />
-            ))}
+        <div className="grid2">
+          <div className="checker" style={{ borderRadius: 8, display: 'grid', placeItems: 'center', minHeight: 240 }}>
+            <img src={url} alt="Uploaded preview" style={{ maxWidth: '100%', maxHeight: 360 }} />
           </div>
-          <div style={{ flex: 1 }}>
-            <p className="muted">
+          <div>
+            <p className="faint small">
               {img.width}×{img.height}, {img.mime}
             </p>
             <div className="field">
-              <label htmlFor="up-name">Name</label>
-              <input id="up-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
+              <label htmlFor="as-name">Name</label>
+              <input id="as-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="field">
-              <label htmlFor="up-role">Use as</label>
-              <select id="up-role" value={role} onChange={(e) => setRole(e.target.value as Slot)}>
-                <option value="background">Scene background</option>
-                <option value="prop">Prop (replaces the letter art)</option>
-                <option value="head">Character head (one expression)</option>
-                <option value="body">Character body (one outfit + pose)</option>
-                <option value="complete">Complete character (one exact look)</option>
+              <label htmlFor="as-role">Use as</label>
+              <select id="as-role" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
+                <option value="image">Image layer in this panel</option>
+                <option value="background">Backdrop for this scene's location</option>
+                <option value="prop">Prop art</option>
               </select>
             </div>
-            {needsFields.length > 0 && (
+            {role === 'prop' && (
               <div className="field">
-                <label htmlFor="up-char">Character</label>
-                <select id="up-char" value={charId} onChange={(e) => setCharId(e.target.value)}>
-                  {chars.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
+                <label htmlFor="as-prop">Prop</label>
+                <select id="as-prop" value={propId} onChange={(e) => setPropId(e.target.value)}>
+                  <option value="__new">New prop</option>
+                  {Object.values(project.props).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      Replace art of {p.name}
                     </option>
                   ))}
                 </select>
               </div>
             )}
-            {c && needsFields.includes('outfit') && variantInput('outfit', c.variants.outfits)}
-            {c && needsFields.includes('pose') && variantInput('pose', c.variants.poses)}
-            {c && needsFields.includes('expression') && variantInput('expression', c.variants.expressions)}
-            {anchorKeys.length > 0 && <strong>Alignment points (image pixels; draw characters facing right)</strong>}
-            {anchorKeys.map((k) => (
-              <div className="field" key={k}>
-                <span className="label">{anchorLabel[k]}</span>
-                <div className="row">
-                  {(['x', 'y'] as const).map((axis) => (
-                    <input
-                      key={axis}
-                      type="number"
-                      aria-label={`${anchorLabel[k]} ${axis}`}
-                      value={anchors[k][axis]}
-                      min={0}
-                      max={axis === 'x' ? img.width : img.height}
-                      onChange={(e) => setAnchors({ ...anchors, [k]: { ...anchors[k], [axis]: Math.max(0, Number(e.target.value) || 0) } })}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
           </div>
         </div>
-      )}
-    </Modal>
-  );
-}
-
-// ---------- Export progress ----------
-
-export function BusyDialog({ title, message, onCancel }: { title: string; message: string; onCancel?: () => void }) {
-  return (
-    <Modal title={title} onClose={onCancel ?? (() => {})} footer={onCancel && <button onClick={onCancel}>Cancel</button>}>
-      <p role="status">{message}</p>
-    </Modal>
-  );
-}
-
-export function MessageDialog({ title, message, onClose }: { title: string; message: string; onClose: () => void }) {
-  return (
-    <Modal title={title} onClose={onClose} footer={<button className="primary" onClick={onClose}>OK</button>}>
-      <p role="alert">{message}</p>
-    </Modal>
-  );
-}
-
-// ---------- Onboarding / About ----------
-
-export function AboutContent() {
-  return (
-    <>
-      <p>
-        In 1996 Microsoft released <strong>Comic Chat</strong>, a chat client developed by David Kurlander's team at Microsoft Research, with artwork by Jim Woodring. It turned a
-        live text conversation into comic panels automatically: it chose characters, poses, expressions and balloon layouts as people typed.
-      </p>
-      <p>
-        PanelCraft brings back that idea, that typing a conversation should give you a comic straight away, and adds what Comic Chat never had: the ability to
-        revise. Every bubble, pose, outfit and prop stays an independent, editable element. Change a scene default and only the panels that inherit it change.
-        Your own panel choices are kept.
-      </p>
-      <p className="muted">
-        PanelCraft runs entirely in your browser. Projects are saved in this browser's local storage; use “Download project” for a portable backup. No account,
-        no network service, no AI.
-      </p>
-      <p className="muted">
-        Artwork: original PanelCraft vector art. Lettering font: Comic Neue (SIL Open Font License,{' '}
-        <a href="/licenses/ComicNeue-OFL.txt" target="_blank" rel="noreferrer">
-          license text
-        </a>
-        ).
-      </p>
-    </>
-  );
-}
-
-export function AboutDialog({ onClose }: { onClose: () => void }) {
-  return (
-    <Modal title="About PanelCraft" onClose={onClose} footer={<button onClick={onClose}>Close</button>}>
-      <AboutContent />
-    </Modal>
-  );
-}
-
-export function OnboardingDialog({
-  demo,
-  assets,
-  onDemo,
-  onNew,
-  onClose,
-}: {
-  demo: Project | null;
-  assets: AssetStore;
-  onDemo: () => void;
-  onNew: () => void;
-  onClose: () => void;
-}) {
-  const [step, setStep] = useState(0);
-  const first = demo ? computeLayouts(demo)[0] : null;
-  const firstPanel = demo ? panelOrder(demo)[0] : null;
-  const script = demo && firstPanel ? demo.beats[firstPanel.beatId].lineIds.map((l) => {
-    const line = demo.lines[l];
-    return line.kind === 'dialogue' ? `${demo.characters[line.speakerId].name}: ${line.text}` : `[${line.text}]`;
-  }).join('\n') : '';
-  return (
-    <Modal
-      title={step === 0 ? 'Welcome to PanelCraft' : 'Dialogue in, comic out'}
-      onClose={onClose}
-      wide
-      footer={
-        <>
-          <button onClick={onClose}>Skip</button>
-          <span className="spacer" />
-          {step === 0 ? (
-            <button className="primary" onClick={() => setStep(1)}>
-              Next
-            </button>
-          ) : (
-            <>
-              <button onClick={() => setStep(0)}>Back</button>
-              <button onClick={onNew}>Start an empty project</button>
-              <button className="primary" onClick={onDemo}>
-                Open the railway-station demo
-              </button>
-            </>
-          )}
-        </>
-      }
-    >
-      {step === 0 ? (
-        <AboutContent />
-      ) : (
-        <>
-          <div className="onboard-demo">
-            <pre aria-label="Script">{script}</pre>
-            {first && <PanelSvg layout={first} assets={assets} label="The script above rendered as a panel" />}
-          </div>
-          <ul>
-            <li>Paste or type a conversation on the left; each beat becomes a panel.</li>
-            <li>Select a character, bubble or the letter in the panel to direct it on the right.</li>
-            <li>Change an outfit for “This panel” or as the “Scene default”; panel choices survive scene changes.</li>
-            <li>Ctrl/Cmd+Z undoes any change. Work saves automatically in this browser.</li>
-          </ul>
-        </>
       )}
     </Modal>
   );

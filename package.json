@@ -15,17 +15,22 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/bangers": "^5.3.0",
     "@fontsource/comic-neue": "^5.3.0",
+    "@fontsource/patrick-hand": "^5.3.0",
+    "ag-psd": "^34.2.3",
     "dexie": "^4.4.7",
     "fflate": "^0.8.3",
     "immer": "^11.2.10",
     "lucide-react": "^1.78.0",
+    "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

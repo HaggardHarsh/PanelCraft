@@ -1,5 +1,6 @@
-import type { ResolvedPanel } from '../domain/resolve';
-import { SCENE_HEIGHT, SCENE_WIDTH, type AssetHash, type AssetMeta, type ID, type Point, type Project } from '../domain/types';
+// FROZEN: v1/v2 resolver, kept only as the migration oracle. Do not edit.
+import type { ResolvedPanel } from './resolve';
+import { SCENE_HEIGHT, SCENE_WIDTH, type AssetHash, type AssetMeta, type ID, type Point, type Project } from './types';
 
 export const PANEL_WIDTH = 800;
 export const FONT_FAMILY = '"Comic Neue"';

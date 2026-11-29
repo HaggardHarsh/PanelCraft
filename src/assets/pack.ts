@@ -2,7 +2,7 @@
 // Characters are modular: heads (per expression) and bodies (per outfit + pose)
 // share fixed anchor points so any head fits any body of the same character.
 
-import type { AssetAnchors, AssetRole, Facing } from '../domain/types';
+import type { AssetAnchors, AssetRole, Facing } from '../legacy/types';
 
 export const PROVENANCE = 'Original PanelCraft artwork (bundled, CC0)';
 

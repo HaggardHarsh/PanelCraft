@@ -1,5 +1,7 @@
-node_modules
 dist
 *.log
-test-results
+node_modules
 playwright-report
+server/data
+.smoke*.mjs
+test-results

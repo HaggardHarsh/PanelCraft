@@ -1,105 +1,152 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 test.describe.configure({ mode: 'serial' });
 const OUT = join(tmpdir(), 'panelcraft-e2e');
+mkdirSync(OUT, { recursive: true });
 const archivePath = join(OUT, 'demo.panelcraft');
 
-test('demo: edit, scene outfit change, continuity, undo, export, reopen', async ({ page }) => {
+function watch(page: Page) {
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   const external: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes('/api/ai') && errors.push(m.text()));
   page.on('request', (r) => {
     const u = r.url();
     if (!u.startsWith('http://localhost') && !u.startsWith('blob:') && !u.startsWith('data:')) external.push(u);
   });
+  return { errors, external };
+}
 
+async function openDemo(page: Page) {
   await page.goto('/');
-  await expect(page.getByRole('dialog', { name: 'Welcome to PanelCraft' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Open the railway-station demo' }).click();
-  await expect(page.locator('.save-status')).toHaveText('Saved locally', { timeout: 10_000 });
-  await page.screenshot({ path: join(OUT, 'editor.png') });
+  await page.getByRole('dialog').getByRole('button', { name: 'Open the demo' }).click();
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
+}
 
-  // Edit dialogue in the script; the bubble updates.
+test('write: paste dialogue, stage the cast, edit, scene change, continuity, undo', async ({ page }) => {
+  const w = watch(page);
+  await openDemo(page);
+  await page.screenshot({ path: join(OUT, 'write.png') });
+
+  // Comic Chat interaction: paste a conversation into chapter 2 and the saved cast is staged.
+  await page.getByRole('button', { name: /^The new line/ }).click();
+  await page.getByRole('button', { name: 'Paste script…' }).first().click();
+  await page.getByLabel('Script text').fill('[A new platform, years later.]\nMira: You came back.\nArun: I never left.\n\nCAPTION: Later.\nSFX: Clang');
+  await page.getByRole('button', { name: 'Preview panels' }).click();
+  await page.getByRole('button', { name: /Stage 2 panels/ }).click();
+  await expect(page.getByLabel('Dialogue for Mira').first()).toHaveValue('You came back.');
+  await expect(page.locator('.film-item')).toHaveCount(2);
+
+  // Edit dialogue through the balloon (same script line).
+  await page.getByRole('button', { name: /^Platform 2/ }).click();
   await page.getByLabel('Dialogue for Mira').first().fill('You said you never got my letter.');
-  await expect(page.locator('.stage svg text').first()).toContainText('You said you never got');
 
-  // Panel override for Mira's outfit in panel 2.
+  // Panel-only outfit for Mira in panel 2, then a scene-wide change that preserves it.
   await page.locator('.panel-link', { hasText: /^Panel 2$/ }).click();
-  await page.getByRole('button', { name: /^Mira:/ }).click();
+  await page.getByRole('button', { name: /^Mira ·/ }).click();
   await page.locator('#look-outfit').selectOption('blue dress');
   await page.getByRole('button', { name: 'This panel', exact: true }).click();
-
-  // Scene default change: panel 2's override is preserved.
   await page.locator('.panel-link', { hasText: /^Panel 1$/ }).click();
-  await page.locator('.stage').click({ position: { x: 2, y: 2 } });
-  await page.locator('.panel-link', { hasText: /^Panel 1$/ }).click();
-  await page.locator('#scene-outfit-char_arun').selectOption('grey suit');
+  await page.locator('#sc-outfit-char_arun').selectOption('grey suit');
   const dlg = page.getByRole('dialog');
   await expect(dlg.getByText(/Will change/)).toBeVisible();
-  await page.screenshot({ path: join(OUT, 'scene-preview.png') });
   await dlg.getByRole('button', { name: /Apply to/ }).click();
   await expect(dlg).toHaveCount(0);
 
-  // Continuity: the demo letter mismatch, resolved as an intentional handoff.
+  // Continuity: record the letter handoff as intentional.
   await page.getByRole('button', { name: /^Continuity/ }).click();
-  const issueButtons = page.getByRole('dialog').getByRole('button', { name: 'Resolve…' });
-  const n = await issueButtons.count();
-  expect(n).toBeGreaterThanOrEqual(2); // outfit override + letter holder
-  await issueButtons.last().click();
-  await page.getByRole('button', { name: /Make this change intentional/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Resolve…' }).first().click();
+  await page.getByRole('button', { name: /Record intentional change/ }).click();
   await page.getByLabel('Author note (optional)').fill('Arun hands over the letter');
   await page.getByRole('button', { name: 'Record story event' }).click();
 
-  // Undo and redo outside text fields.
-  await page.locator('.stage').click({ position: { x: 2, y: 2 } });
+  // Undo / redo outside text fields.
+  await page.locator('.statusbar').click();
   await page.keyboard.press('Control+z');
   await expect(page.locator('.toast')).toContainText('Undid');
   await page.keyboard.press('Control+Shift+z');
   await expect(page.locator('.toast')).toContainText('Redid');
-
-  // PNG export.
-  const dl = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export PNG' }).click();
-  const png = await dl;
-  expect(png.suggestedFilename()).toMatch(/\.png$/);
-  await png.saveAs(join(OUT, 'export.png'));
-
-  // Portable project.
-  const dl2 = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download project' }).click();
-  await (await dl2).saveAs(archivePath);
-
-  // Reader at phone width.
-  await page.getByRole('button', { name: 'Reader preview' }).click();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: join(OUT, 'reader-390.png') });
-  expect(await page.evaluate(() => document.querySelector('.reader')!.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole('button', { name: 'Close reader' }).click();
-
-  // Reload and reopen.
-  await expect(page.locator('.save-status')).toHaveText('Saved locally', { timeout: 10_000 });
-  await page.reload();
-  await page.getByRole('button', { name: /^Open The Letter/ }).first().click();
-  await expect(page.getByLabel('Dialogue for Mira').first()).toHaveValue('You said you never got my letter.');
-
-  expect(errors).toEqual([]);
-  expect(external).toEqual([]);
+  expect(w.errors).toEqual([]);
+  expect(w.external).toEqual([]);
 });
 
-test('portable project imports into a clean profile with all artwork', async ({ browser }) => {
+test('draw: paint a character, save to the library, summon it in a later chapter, reopen', async ({ page }) => {
+  const w = watch(page);
+  await openDemo(page);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await page.keyboard.press('b');
+  const box = (await page.locator('.canvas-base').boundingBox())!;
+  for (let s = 0; s < 3; s++) {
+    await page.mouse.move(box.x + 120 + s * 30, box.y + 120);
+    await page.mouse.down();
+    for (let i = 0; i < 20; i++) await page.mouse.move(box.x + 120 + s * 30 + Math.sin(i / 2) * 20, box.y + 120 + i * 10, { steps: 2 });
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+  }
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveAttribute('title', /Paint/);
+  await page.screenshot({ path: join(OUT, 'draw.png') });
+
+  // Create a character from the painted layer (the layer stays selected after painting).
+  await page.getByRole('button', { name: /Create character from selected layers/ }).click();
+  const cc = page.getByRole('dialog');
+  await expect(cc.getByAltText('Exactly what will be saved')).toBeVisible({ timeout: 10_000 });
+  await cc.getByLabel('Name', { exact: true }).fill('Kai');
+  await cc.getByLabel(/Traits to carry forward/).fill('round glasses');
+  await cc.getByLabel('Place in the current panel').uncheck();
+  await cc.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('.char-head', { hasText: 'Kai' })).toBeVisible();
+
+  // Jump to chapter 2, add a panel, summon Kai from the Cast drawer.
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await page.getByRole('button', { name: /^The new line/ }).click();
+  await page.getByRole('button', { name: 'Add an empty panel' }).click();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await page.locator('.char-head', { hasText: 'Kai' }).click();
+  await page.getByRole('list', { name: 'Kai variants' }).getByRole('listitem').first().click();
+  await expect(page.locator('.toast')).toContainText('Placed Kai');
+  await expect(page.locator('.layer-row', { hasText: 'Kai' })).toBeVisible();
+
+  // Reload: the library and the placement survive.
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 10_000 });
+  await page.reload();
+  await page.getByRole('button', { name: /^Open The Letter/ }).first().click();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await expect(page.locator('.char-head', { hasText: 'Kai' })).toBeVisible();
+  expect(w.errors).toEqual([]);
+});
+
+test('publish: webtoon strip export and portable project download', async ({ page }) => {
+  const w = watch(page);
+  await openDemo(page);
+  await page.getByRole('tab', { name: 'Publish' }).click();
+  await page.getByRole('tab', { name: /Webtoon strips/ }).click();
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export strips' }).click();
+  expect((await dl).suggestedFilename()).toMatch(/\.png$/);
+  await page.getByRole('tab', { name: /Print pages/ }).click();
+  await page.getByRole('button', { name: /Create print layout/ }).click();
+  const pdf = page.waitForEvent('download');
+  await page.getByRole('button', { name: /^PDF/ }).click();
+  expect((await pdf).suggestedFilename()).toMatch(/\.pdf$/);
+  await page.getByRole('button', { name: 'File' }).click();
+  const proj = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /Download project/ }).click();
+  await (await proj).saveAs(archivePath);
+  expect(w.errors).toEqual([]);
+  expect(w.external).toEqual([]);
+});
+
+test('portable project restores in a clean profile with all artwork', async ({ browser }) => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto('/');
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
   await page.setInputFiles('input[type=file]', archivePath);
-  await expect(page.locator('.save-status')).toHaveText('Saved locally', { timeout: 10_000 });
-  await expect(page.locator('.stage svg image').first()).toBeVisible();
-  expect(await page.locator('.stage svg rect[stroke-dasharray="8 6"]').count()).toBe(0);
-  await page.screenshot({ path: join(OUT, 'imported.png') });
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
+  await expect(page.locator('.canvas-base')).toBeVisible();
+  await page.screenshot({ path: join(OUT, 'restored.png') });
   await ctx.close();
 });

@@ -1,139 +1,146 @@
 import { zipSync } from 'fflate';
-import { FONT_FAMILY, type PanelRenderLayout } from './layout';
-
-export const MAX_EXPORT_HEIGHT = 8000;
-export const PANEL_BORDER = 4;
-export const INK = '#1d1a24';
-export const PAGE_COLOR = '#ffffff';
+import { compositePlan } from './compositor';
+import type { RenderPlan } from './plan';
+import type { MainThreadResources } from './service';
 
 export class ExportError extends Error {}
 
-export interface ExportInput {
-  layouts: PanelRenderLayout[];
+export interface StripOptions {
+  width: number;
+  maxHeight: number;
+  format: 'png' | 'jpeg';
+  quality: number;
+  background: string;
+  /** Allow cuts inside a panel when a single panel is taller than maxHeight. */
+  allowInPanelCuts: boolean;
+}
+
+export const DEFAULT_STRIP: StripOptions = { width: 800, maxHeight: 8000, format: 'png', quality: 0.92, background: '#ffffff', allowInPanelCuts: true };
+
+export interface StripCut {
+  /** Output-pixel y where a file ends. */
+  y: number;
+  /** True when the cut falls inside a panel. */
+  inPanel: boolean;
+  panelIndex: number;
+}
+
+export interface StripPlan {
+  scale: number;
+  totalHeight: number;
+  /** Top of each panel in output pixels. */
+  tops: number[];
+  heights: number[];
   gaps: number[];
-  getImage: (hash: string) => Promise<HTMLImageElement>;
-  signal?: AbortSignal;
+  files: { y0: number; y1: number }[];
+  inPanelCuts: StripCut[];
 }
 
-export interface ExportResult {
-  blob: Blob;
-  filename: string;
-  pages: number;
-}
-
-/** Split panels into pages no taller than the limit, only at panel boundaries. */
-export function paginate(heights: number[]): number[][] {
-  const pages: number[][] = [];
-  let cur: number[] = [];
-  let h = 0;
-  heights.forEach((ph, i) => {
-    if (cur.length && h + ph > MAX_EXPORT_HEIGHT) {
-      pages.push(cur);
-      cur = [];
-      h = 0;
+/** Lay out a vertical strip and choose file boundaries, preferring gaps between panels. */
+export function planStrip(panels: { height: number; gap: number }[], opts: Pick<StripOptions, 'width' | 'maxHeight' | 'allowInPanelCuts'>): StripPlan {
+  const scale = opts.width / 800;
+  const heights = panels.map((p) => Math.round(p.height * scale));
+  const gaps = panels.map((p) => Math.round(p.gap * scale));
+  const tops: number[] = [];
+  let y = 0;
+  for (let i = 0; i < panels.length; i++) {
+    tops.push(y);
+    y += heights[i] + gaps[i];
+  }
+  const total = y;
+  const files: { y0: number; y1: number }[] = [];
+  const inPanelCuts: StripCut[] = [];
+  let start = 0;
+  while (start < total) {
+    if (total - start <= opts.maxHeight) {
+      files.push({ y0: start, y1: total });
+      break;
     }
-    cur.push(i);
-    h += ph;
+    const limit = start + opts.maxHeight;
+    // Last panel boundary (end of a gap) that fits.
+    let cut = -1;
+    for (let i = 0; i < panels.length; i++) {
+      const end = tops[i] + heights[i] + gaps[i];
+      if (end > start && end <= limit) cut = end;
+    }
+    if (cut <= start) {
+      if (!opts.allowInPanelCuts) throw new ExportError(`A panel is taller than the ${opts.maxHeight}px strip limit. Allow in-panel cuts or raise the maximum height.`);
+      cut = limit;
+      const pi = tops.findIndex((t, i) => cut > t && cut < t + heights[i]);
+      inPanelCuts.push({ y: cut, inPanel: pi >= 0, panelIndex: pi });
+    }
+    files.push({ y0: start, y1: cut });
+    start = cut;
+  }
+  return { scale, totalHeight: total, tops, heights, gaps, files, inPanelCuts };
+}
+
+export function preflightPlans(plans: RenderPlan[]): string[] {
+  const problems: string[] = [];
+  plans.forEach((p, i) => {
+    for (const b of p.bubbles) if (b.overflow) problems.push(`Panel ${i + 1}: lettering would be clipped (${b.overflowReason})`);
+    for (const m of p.missing) problems.push(`Panel ${i + 1}: ${m.reason}`);
   });
-  if (cur.length) pages.push(cur);
-  return pages;
+  return problems;
 }
 
-export function drawPanel(ctx: CanvasRenderingContext2D, layout: PanelRenderLayout, images: Map<string, HTMLImageElement>, top: number) {
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, top);
-  ctx.beginPath();
-  ctx.rect(0, 0, layout.width, layout.height);
-  ctx.clip();
-  ctx.fillStyle = '#2a2430';
-  ctx.fillRect(0, 0, layout.width, layout.height);
-  for (const im of layout.images) {
-    const img = images.get(im.asset)!;
-    ctx.save();
-    ctx.transform(...im.matrix);
-    ctx.drawImage(img, 0, 0, im.width, im.height);
-    ctx.restore();
-  }
-  ctx.lineJoin = 'round';
-  for (const b of layout.bubbles) {
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3;
-    const tail = b.tailPath ? new Path2D(b.tailPath) : null;
-    if (tail) {
-      ctx.fill(tail);
-      ctx.stroke(tail);
-    }
-    const body = new Path2D(b.bodyPath);
-    ctx.fill(body);
-    ctx.stroke(body);
-    if (tail) ctx.fill(tail);
-    ctx.fillStyle = INK;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = `700 ${b.fontSize}px ${FONT_FAMILY}`;
-    for (const l of b.lines) ctx.fillText(l.text, l.x, l.y);
-  }
-  ctx.restore();
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, top);
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = PANEL_BORDER;
-  ctx.strokeRect(PANEL_BORDER / 2, PANEL_BORDER / 2, layout.width - PANEL_BORDER, layout.height - PANEL_BORDER);
-  ctx.restore();
+const toBlob = (c: HTMLCanvasElement | OffscreenCanvas, type: string, quality: number): Promise<Blob> =>
+  'convertToBlob' in c
+    ? c.convertToBlob({ type, quality })
+    : new Promise((res, rej) => (c as HTMLCanvasElement).toBlob((b) => (b ? res(b) : rej(new ExportError('The browser could not encode the image.'))), type, quality));
+
+export interface ExportProgress {
+  (done: number, total: number, label: string): void;
 }
 
-const toBlob = (c: HTMLCanvasElement) =>
-  new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new ExportError('The browser could not encode the PNG.'))), 'image/png'));
-
-export async function exportComicPng(input: ExportInput, baseName: string): Promise<ExportResult> {
-  const { layouts, gaps, signal } = input;
-  if (!layouts.length) throw new ExportError('Add at least one panel before exporting.');
-  const overflowing = layouts.flatMap((l, i) => (l.bubbles.some((b) => b.overflow) ? [i + 1] : []));
-  if (overflowing.length)
-    throw new ExportError(`Lettering would be clipped in panel ${overflowing.join(', ')}. Widen the bubble, make the panel taller, or split the line.`);
-  const missing = layouts.flatMap((l, i) => l.missing.map((m) => `panel ${i + 1}: ${m.reason}`));
-  if (missing.length) throw new ExportError(`Some artwork is unavailable (${missing.join('; ')}).`);
-  await document.fonts.load(`700 24px ${FONT_FAMILY}`);
-  if (!document.fonts.check(`700 24px ${FONT_FAMILY}`)) throw new ExportError('The lettering font did not load.');
-
-  const images = new Map<string, HTMLImageElement>();
-  for (const l of layouts)
-    for (const im of l.images)
-      if (!images.has(im.asset)) {
-        try {
-          images.set(im.asset, await input.getImage(im.asset));
-        } catch {
-          throw new ExportError(`Artwork ${im.asset.slice(0, 10)}… could not be loaded.`);
-        }
-      }
-
-  const heights = layouts.map((l, i) => l.height + gaps[i]);
-  const pages = paginate(heights);
-  const blobs: Blob[] = [];
-  for (const page of pages) {
+/** Render panels into strip files in bounded batches. Resources must already have the plans' blobs loaded. */
+export async function exportStrips(
+  plans: RenderPlan[],
+  gaps: number[],
+  res: MainThreadResources,
+  opts: StripOptions,
+  baseName: string,
+  progress: ExportProgress = () => {},
+  signal?: AbortSignal,
+): Promise<{ blob: Blob; filename: string; files: number }> {
+  if (!plans.length) throw new ExportError('Add at least one panel before exporting.');
+  const problems = preflightPlans(plans);
+  if (problems.length) throw new ExportError(`Fix these before exporting: ${problems.join('; ')}`);
+  for (const p of plans) await res.load(p);
+  const sp = planStrip(plans.map((p, i) => ({ height: p.height, gap: gaps[i] })), opts);
+  const mime = opts.format === 'png' ? 'image/png' : 'image/jpeg';
+  const out: Blob[] = [];
+  const panelCache = new Map<number, OffscreenCanvas | HTMLCanvasElement>();
+  for (let f = 0; f < sp.files.length; f++) {
     if (signal?.aborted) throw new ExportError('Export cancelled.');
-    const canvas = document.createElement('canvas');
-    canvas.width = 800;
-    canvas.height = page.reduce((a, i) => a + heights[i], 0);
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = PAGE_COLOR;
+    const { y0, y1 } = sp.files[f];
+    const canvas = res.createCanvas(opts.width, y1 - y0);
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    ctx.fillStyle = opts.background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    let y = 0;
-    for (const i of page) {
+    for (let i = 0; i < plans.length; i++) {
+      const top = sp.tops[i];
+      const bottom = top + sp.heights[i];
+      if (bottom <= y0 || top >= y1) continue;
       if (signal?.aborted) throw new ExportError('Export cancelled.');
-      drawPanel(ctx, layouts[i], images, y);
-      y += heights[i];
+      let pc = panelCache.get(i);
+      if (!pc) {
+        pc = res.createCanvas(opts.width, sp.heights[i]);
+        compositePlan(pc.getContext('2d') as CanvasRenderingContext2D, plans[i], res, { scale: sp.scale, paper: '#ffffff', border: true });
+        panelCache.set(i, pc);
+      }
+      ctx.drawImage(pc, 0, top - y0);
+      progress(i + 1, plans.length, `Rendering panel ${i + 1}`);
+      if (bottom <= y1) panelCache.delete(i);
       await new Promise((r) => setTimeout(r, 0));
     }
-    blobs.push(await toBlob(canvas));
+    out.push(await toBlob(canvas, mime, opts.quality));
   }
-  if (signal?.aborted) throw new ExportError('Export cancelled.');
-  if (blobs.length === 1) return { blob: blobs[0], filename: `${baseName}.png`, pages: 1 };
+  const ext = opts.format === 'png' ? 'png' : 'jpg';
+  if (out.length === 1) return { blob: out[0], filename: `${baseName}.${ext}`, files: 1 };
   const files: Record<string, Uint8Array> = {};
-  for (let i = 0; i < blobs.length; i++)
-    files[`${baseName}-${String(i + 1).padStart(2, '0')}.png`] = new Uint8Array(await blobs[i].arrayBuffer());
-  return { blob: new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: 'application/zip' }), filename: `${baseName}-pages.zip`, pages: blobs.length };
+  for (let i = 0; i < out.length; i++) files[`${baseName}-${String(i + 1).padStart(3, '0')}.${ext}`] = new Uint8Array(await out[i].arrayBuffer());
+  return { blob: new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: 'application/zip' }), filename: `${baseName}-strips.zip`, files: out.length };
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -147,4 +154,9 @@ export function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export const safeFileName = (s: string) => s.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'comic';
+export const safeFileName = (s: string) =>
+  s
+    .replace(/[^\w\- ]+/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .toLowerCase() || 'comic';

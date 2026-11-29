@@ -1,0 +1,172 @@
+import { BookOpen, FileUp, Moon, Plus, Sparkles, Sun, SunMoon, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { ThemeSetting } from '../app/theme';
+import { listProjects } from '../persistence/db';
+import { AboutContent } from './About';
+import { Modal } from './common';
+
+type Row = Awaited<ReturnType<typeof listProjects>>[number];
+
+export function Home(props: {
+  onOpen: (id: string) => void;
+  onNew: () => void;
+  onDemo: () => void;
+  onImport: (file: File) => void;
+  onDelete: (id: string) => Promise<void>;
+  error: string | null;
+  notice: string | null;
+  heroUrl: string | null;
+  theme: ThemeSetting;
+  setTheme: (t: ThemeSetting) => void;
+  firstRun: boolean;
+  onFirstRunDone: () => void;
+}) {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<Row | null>(null);
+  const [about, setAbout] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const refresh = () =>
+    listProjects()
+      .then(setRows)
+      .catch((e) => {
+        setRows([]);
+        setLoadError(`This browser's storage could not be read: ${e instanceof Error ? e.message : e}`);
+      });
+  useEffect(() => {
+    void refresh();
+  }, []);
+  const t = props.theme;
+  return (
+    <div className="home">
+      <div className="home-inner">
+        <header className="row">
+          <span className="brand">
+            <span className="brand-mark">P</span> PanelCraft Studio
+          </span>
+          <span className="spacer" />
+          <button className="btn ghost sm" onClick={() => setAbout(true)}>
+            <BookOpen size={14} /> About
+          </button>
+          <button className="btn ghost icon" aria-label={`Theme: ${t}`} title={`Theme: ${t}`} onClick={() => props.setTheme(t === 'system' ? 'dark' : t === 'dark' ? 'light' : 'system')}>
+            {t === 'dark' ? <Moon size={15} /> : t === 'light' ? <Sun size={15} /> : <SunMoon size={15} />}
+          </button>
+        </header>
+        <section className="home-hero">
+          <div className="stack" style={{ gap: 14 }}>
+            <h1 tabIndex={-1}>Draw your cast once. Tell their story in every chapter.</h1>
+            <p>Type a conversation and your characters step into panels with editable balloons, the way Microsoft Comic Chat turned chat into comics. Then paint, letter, direct and publish webtoon strips, print pages, PDF and layered PSD.</p>
+            <p>Save the characters you draw to the Character Library, summon them anywhere, and ask for new poses drafted from your own art. Nothing changes your comic until you approve it.</p>
+            <div className="row">
+              <button className="btn primary" onClick={props.onNew}>
+                <Plus size={14} /> New comic
+              </button>
+              <button className="btn" onClick={props.onDemo}>
+                <Sparkles size={14} /> Open the demo
+              </button>
+              <button className="btn" onClick={() => fileRef.current?.click()}>
+                <FileUp size={14} /> Import .panelcraft
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".panelcraft,application/zip"
+                hidden
+                aria-label="Import a PanelCraft project file"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) props.onImport(f);
+                }}
+              />
+            </div>
+          </div>
+          <div className="hero-art">{props.heroUrl ? <img src={props.heroUrl} alt="A panel from the demo comic" style={{ width: '100%', display: 'block' }} /> : <div className="checker" style={{ aspectRatio: '4 / 3' }} />}</div>
+        </section>
+        {(props.error || loadError) && (
+          <div className="notice error" role="alert" style={{ marginBottom: 16 }}>
+            {props.error ?? loadError}
+          </div>
+        )}
+        {props.notice && (
+          <div className="notice info" role="status" style={{ marginBottom: 16 }}>
+            {props.notice}
+          </div>
+        )}
+        <h2 style={{ marginBottom: 12 }}>Your comics</h2>
+        {rows === null ? (
+          <p className="muted">Loading…</p>
+        ) : rows.length === 0 ? (
+          <div className="empty-state">No comics yet. Start a new one, or open the demo to see the Character Library and the revision tools.</div>
+        ) : (
+          <ul className="project-list" aria-label="Your comics">
+            {rows.map((r) => (
+              <li key={r.id} className="project-card">
+                <h3 className="truncate" title={r.title}>
+                  {r.title}
+                </h3>
+                <span className="muted small">
+                  {r.chapterCount} chapter{r.chapterCount === 1 ? '' : 's'} · {r.panelCount} panel{r.panelCount === 1 ? '' : 's'} · {new Date(r.updatedAt).toLocaleString()}
+                </span>
+                <div className="row">
+                  <button className="btn primary sm" onClick={() => props.onOpen(r.id)} aria-label={`Open ${r.title}`}>
+                    Open
+                  </button>
+                  <button className="btn sm ghost danger" onClick={() => setConfirm(r)} aria-label={`Delete ${r.title}`}>
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="faint small" style={{ marginTop: 24 }}>
+          Comics and character libraries are stored in this browser. Browsers can clear site data, so download a .panelcraft backup from File in the editor.
+        </p>
+      </div>
+      {confirm && (
+        <Modal
+          title={`Delete “${confirm.title}”?`}
+          onClose={() => setConfirm(null)}
+          footer={
+            <>
+              <button className="btn" onClick={() => setConfirm(null)}>
+                Cancel
+              </button>
+              <button
+                className="btn primary"
+                onClick={async () => {
+                  await props.onDelete(confirm.id);
+                  setConfirm(null);
+                  void refresh();
+                }}
+              >
+                Delete permanently
+              </button>
+            </>
+          }
+        >
+          <p>This removes the comic and its character library from this browser. It cannot be undone. Download it first if you want a backup.</p>
+        </Modal>
+      )}
+      {(about || props.firstRun) && (
+        <Modal
+          title="Welcome to PanelCraft Studio"
+          onClose={() => (setAbout(false), props.onFirstRunDone())}
+          footer={
+            <>
+              <button className="btn" onClick={() => (setAbout(false), props.onFirstRunDone())}>
+                Close
+              </button>
+              <button className="btn primary" onClick={() => (setAbout(false), props.onFirstRunDone(), props.onDemo())}>
+                Open the demo
+              </button>
+            </>
+          }
+        >
+          <AboutContent />
+        </Modal>
+      )}
+    </div>
+  );
+}

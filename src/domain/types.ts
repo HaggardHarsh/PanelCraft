@@ -1,90 +1,243 @@
-// Canonical PanelCraft document types. No UI, storage, or AI dependencies.
+// Canonical PanelCraft Studio document (schema v3). No UI, storage, or AI dependencies.
 
 export type ID = string;
-/** SHA-256 hex digest of an asset's bytes. */
+/** SHA-256 hex digest of a blob's bytes. */
 export type AssetHash = string;
 
-export const SCHEMA_VERSION = 2 as const;
+export const SCHEMA_VERSION = 3 as const;
 
+/** Panel space: 800 units wide, panel.height units tall. */
+export const PANEL_WIDTH = 800;
+/** Staging space for characters, props and backgrounds; mapped into the panel by the camera. */
 export const SCENE_WIDTH = 800;
 export const SCENE_HEIGHT = 600;
-export const MAX_PANELS = 24;
-export const MAX_CHARACTERS = 2;
+export const TILE_SIZE = 256;
+export const MAX_RASTER_PX = 8192;
+export const DEFAULT_DENSITY = 2;
+
+export const MAX_PANELS_PER_SCENE = 60;
+export const MAX_PANELS = 1000;
+export const MAX_CHARACTERS = 64;
+export const MAX_INSTANCES_PER_PANEL = 12;
 export const PANEL_HEIGHT_MIN = 400;
 export const PANEL_HEIGHT_MAX = 1200;
 export const GAP_MIN = 24;
 export const GAP_MAX = 160;
 export const POSITION_MIN = -400;
-export const POSITION_MAX = 1200;
-export const SCALE_MIN = 0.25;
-export const SCALE_MAX = 3;
+export const POSITION_MAX = 1600;
+export const SCALE_MIN = 0.1;
+export const SCALE_MAX = 4;
 
 export type Framing = 'wide' | 'medium' | 'close';
 export type Facing = 'left' | 'right';
-export type LookField = 'outfit' | 'pose' | 'expression';
+export type LookField = 'outfit' | 'pose' | 'expression' | 'view';
+export const LOOK_FIELDS: LookField[] = ['outfit', 'pose', 'expression', 'view'];
 
 export interface Look {
   outfit: string;
   pose: string;
   expression: string;
+  view: string;
 }
 
 export interface Point {
   x: number;
   y: number;
 }
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
-export type AssetRole = 'background' | 'prop' | 'head' | 'body' | 'complete' | 'element';
+// ---------- Assets ----------
+
+export type AssetRole = 'background' | 'prop' | 'head' | 'body' | 'figure' | 'image' | 'reference' | 'draft' | 'mask' | 'thumbnail';
+export type AssetMime = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/svg+xml';
 
 export interface AssetAnchors {
-  /** Body/complete: point where feet touch the ground. */
   feet?: Point;
-  /** Body: where the head's neck anchor attaches. Head: the neck point. */
   neck?: Point;
-  /** Body/complete: where a held prop is placed. */
   hand?: Point;
 }
 
 export interface AssetMeta {
   hash: AssetHash;
   role: AssetRole;
-  mime: string;
+  mime: AssetMime;
   width: number;
   height: number;
   name: string;
   provenance: string;
-  /** Artwork drawn facing this direction. */
   facing?: Facing;
   anchors: AssetAnchors;
 }
 
-export interface CharacterArt {
-  /** expression -> head asset */
-  heads: Record<string, AssetHash>;
-  /** `${outfit}/${pose}` -> body asset */
-  bodies: Record<string, AssetHash>;
-  /** `${outfit}/${pose}/${expression}` -> complete character asset */
-  complete: Record<string, AssetHash>;
+// ---------- Story ----------
+
+export interface Chapter {
+  id: ID;
+  title: string;
+  sceneIds: ID[];
 }
+
+export interface Location {
+  id: ID;
+  name: string;
+  backgroundAsset: AssetHash | null;
+}
+
+export interface Prop {
+  id: ID;
+  name: string;
+  asset: AssetHash | null;
+}
+
+export interface Scene {
+  id: ID;
+  chapterId: ID;
+  title: string;
+  locationId: ID | null;
+  beatIds: ID[];
+  /** Scene-level default looks per character. */
+  defaultLooks: Record<ID, Partial<Look>>;
+  /** Expected holder of each tracked prop at the start of the scene. */
+  initialProps: Record<ID, ID | null>;
+}
+
+export type LineKind = 'dialogue' | 'direction' | 'caption' | 'sfx';
+export type ScriptLine =
+  | { id: ID; kind: 'dialogue'; speakerId: ID; text: string }
+  | { id: ID; kind: 'direction' | 'caption' | 'sfx'; text: string };
+
+export interface Beat {
+  id: ID;
+  sceneId: ID;
+  lineIds: ID[];
+  panelId: ID;
+}
+
+// ---------- Characters ----------
 
 export interface Character {
   id: ID;
   name: string;
   notes: string;
+  /** Traits to carry forward, e.g. "scar under the left eye". */
+  traits: string[];
+  swatches: string[];
   defaultLook: Look;
-  variants: { outfits: string[]; poses: string[]; expressions: string[] };
-  art: CharacterArt;
+  /** Lineage placed by default from the Cast drawer. */
+  defaultLineage: ID | null;
+  /** Reference versions in display order (current versions only). */
+  referenceIds: ID[];
+  createdAt: number;
 }
 
-export type ScriptLine =
-  | { id: ID; kind: 'dialogue'; speakerId: ID; text: string }
-  | { id: ID; kind: 'direction'; text: string };
+/** Editable copy of drawn source layers, kept alongside a rendered reference or variant. */
+export interface LayerSnapshot {
+  layers: Layer[];
+  /** Panel-unit rectangle the snapshot was cut from. */
+  bounds: Rect;
+  density: number;
+}
 
-export interface Beat {
+export interface ReferenceVersion {
   id: ID;
-  lineIds: ID[];
-  panelId: ID;
+  characterId: ID;
+  view: string;
+  name: string;
+  asset: AssetHash;
+  snapshot: LayerSnapshot | null;
+  supersedes: ID | null;
+  createdAt: number;
 }
+
+export type VariantArt =
+  | { kind: 'modular'; head: AssetHash; body: AssetHash }
+  | { kind: 'figure'; asset: AssetHash; feet: Point; hand?: Point; neck?: Point };
+
+export interface Provenance {
+  kind: 'builtin' | 'drawn' | 'uploaded' | 'ai' | 'painted-over' | 'migrated';
+  note?: string;
+  jobId?: string;
+  model?: string;
+  sourceIds?: ID[];
+}
+
+export interface VariantVersion {
+  id: ID;
+  characterId: ID;
+  /** Stable identity of the variant slot across versions. */
+  lineageId: ID;
+  version: number;
+  name: string;
+  look: Look;
+  art: VariantArt;
+  snapshot: LayerSnapshot | null;
+  provenance: Provenance;
+  /** Panel-specific versions ("Use in this panel") are hidden from the library. */
+  panelOnly: ID | null;
+  supersedes: ID | null;
+  createdAt: number;
+}
+
+export type JointName =
+  | 'head'
+  | 'neck'
+  | 'lShoulder'
+  | 'rShoulder'
+  | 'lElbow'
+  | 'rElbow'
+  | 'lWrist'
+  | 'rWrist'
+  | 'lHip'
+  | 'rHip'
+  | 'lKnee'
+  | 'rKnee'
+  | 'lAnkle'
+  | 'rAnkle';
+
+export interface PoseGuide {
+  preset: string;
+  view: string;
+  framing: Framing;
+  /** Normalized 0..1 coordinates in a 1:2 portrait frame. */
+  joints: Record<JointName, Point>;
+}
+
+export type VariationMode = 'pose' | 'feature' | 'combine' | 'generate';
+
+export interface DraftRequest {
+  mode: VariationMode;
+  prompt: string;
+  preserveTraits: string[];
+  changeTraits: string[];
+  look: Look;
+  pose: PoseGuide | null;
+  maskAsset: AssetHash | null;
+  /** The image the mask applies to (feature edits). */
+  sourceAsset: AssetHash | null;
+}
+
+export interface Draft {
+  id: ID;
+  characterId: ID | null;
+  sourceVariantId: ID | null;
+  sourceReferenceIds: ID[];
+  inputAssets: AssetHash[];
+  request: DraftRequest;
+  provider: { name: string; model: string; jobId: string; capabilityNote?: string } | null;
+  resultAsset: AssetHash | null;
+  status: 'pending' | 'ready' | 'failed' | 'discarded';
+  error: string | null;
+  /** Panel placement the draft was requested for, with a fingerprint of its state at request time. */
+  target: { panelId: ID; instanceId: ID; fingerprint: string } | null;
+  createdAt: number;
+}
+
+// ---------- Panels and layers ----------
 
 export interface CharacterInstance {
   id: ID;
@@ -94,46 +247,145 @@ export interface CharacterInstance {
   y: number;
   scale: number;
   facing: Facing;
+  /** Optional crop of the variant art, normalized 0..1. */
+  crop: Rect | null;
   overrides: Partial<Look>;
+  /** Explicit art choice for this panel; wins over look resolution. */
+  artOverride: ID | null;
+  /** Version pinned per lineage the first time this placement resolves to it. */
+  pins: Record<ID, ID>;
+  /** Paint layer that replaced this placement via "Edit as independent copy". */
+  detachedLayerId: ID | null;
 }
+
+export interface PropPlacement {
+  visible: boolean;
+  /** undefined: follow the story; null: explicitly unheld. */
+  holderOverride?: ID | null;
+  x: number;
+  y: number;
+  scale: number;
+}
+
+export type BubbleKind = 'speech' | 'thought' | 'whisper' | 'shout' | 'caption' | 'sfx';
 
 export interface Bubble {
   id: ID;
   lineId: ID;
-  /** Top-left in panel coordinates (800 wide, panel height tall). */
+  kind: BubbleKind;
+  styleId: ID | null;
+  /** Top-left in panel units. */
   x: number;
   y: number;
   width: number;
-}
-
-/** `undefined` holder means "follow the story"; `null` means explicitly unheld. */
-export interface PropPlacement {
-  visible: boolean;
-  holderOverride?: ID | null;
-  /** Position in scene coordinates when unheld. */
-  x: number;
-  y: number;
-  scale: number;
-}
-
-/** A reusable artwork element (drawn, uploaded, or AI-generated) placed in a panel. */
-export interface ElementInstance {
-  id: ID;
-  asset: AssetHash;
-  name: string;
-  /** Centre in scene coordinates. 1 asset pixel = 1 scene unit at scale 1. */
-  x: number;
-  y: number;
-  scale: number;
-  /** Degrees, clockwise. */
+  /** Manual tail tip in panel units; null = aim at the speaker. */
+  tail: Point | null;
   rotation: number;
-  flipX: boolean;
-  opacity: number;
-  hidden: boolean;
-  locked: boolean;
-  /** Drawn above characters and the prop when true, behind them otherwise. */
-  front: boolean;
 }
+
+export type BlendMode =
+  | 'normal'
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'color-dodge'
+  | 'color-burn'
+  | 'hard-light'
+  | 'soft-light'
+  | 'difference'
+  | 'exclusion'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity';
+export const BLEND_MODES: BlendMode[] = [
+  'normal',
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'color-dodge',
+  'color-burn',
+  'hard-light',
+  'soft-light',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+];
+
+export type Tiles = Record<string, AssetHash>;
+
+export interface RasterMask {
+  tiles: Tiles;
+  /** Alpha of untiled areas: 255 reveals, 0 hides. */
+  fill: 0 | 255;
+  enabled: boolean;
+}
+
+export interface Effects {
+  stroke: { enabled: boolean; size: number; color: string } | null;
+  shadow: { enabled: boolean; dx: number; dy: number; blur: number; color: string; opacity: number } | null;
+  blur: { enabled: boolean; radius: number } | null;
+}
+
+export type Adjustment =
+  | { type: 'brightnessContrast'; brightness: number; contrast: number }
+  | { type: 'levels'; inBlack: number; inWhite: number; gamma: number; outBlack: number; outWhite: number }
+  | { type: 'curves'; points: [number, number][] }
+  | { type: 'hueSaturation'; hue: number; saturation: number; lightness: number };
+
+export interface ShapeData {
+  type: 'rect' | 'ellipse' | 'line' | 'polygon';
+  /** Panel units. rect/ellipse: two corners; line: two points; polygon: vertices. */
+  points: Point[];
+  fill: string | null;
+  stroke: string | null;
+  strokeWidth: number;
+  radius: number;
+}
+
+interface LayerBase {
+  id: ID;
+  name: string;
+  visible: boolean;
+  locked: boolean;
+  alphaLock: boolean;
+  opacity: number;
+  blend: BlendMode;
+  /** Clip to the nearest non-clipping layer below in the same group. */
+  clip: boolean;
+  mask: RasterMask | null;
+  effects: Effects;
+}
+
+export type Layer =
+  | (LayerBase & { kind: 'background' })
+  | (LayerBase & { kind: 'character'; instanceId: ID })
+  | (LayerBase & { kind: 'prop'; propId: ID })
+  | (LayerBase & { kind: 'lettering'; bubbleId: ID })
+  | (LayerBase & { kind: 'paint'; tiles: Tiles; detachedFrom: ID | null })
+  | (LayerBase & {
+      kind: 'image';
+      asset: AssetHash;
+      /** 'scene' images move with the camera; 'panel' images are fixed to the panel. */
+      space: 'scene' | 'panel';
+      x: number;
+      y: number;
+      scale: number;
+      rotation: number;
+      flipX: boolean;
+    })
+  | (LayerBase & { kind: 'shape'; shape: ShapeData })
+  | (LayerBase & { kind: 'adjustment'; adjust: Adjustment })
+  | (LayerBase & { kind: 'group'; children: Layer[]; collapsed: boolean });
+
+export type LayerKind = Layer['kind'];
 
 export interface Panel {
   id: ID;
@@ -142,31 +394,67 @@ export interface Panel {
   height: number;
   gap: number;
   characters: CharacterInstance[];
-  prop: PropPlacement;
-  /** Element layers, bottom to top within their front/back group. */
-  elements: ElementInstance[];
+  props: Record<ID, PropPlacement>;
   bubbles: Bubble[];
+  /** Layer stack, bottom to top. */
+  layers: Layer[];
 }
 
-export type ContinuityFact = { kind: 'outfit'; characterId: ID } | { kind: 'propHolder' };
+// ---------- Continuity, lettering styles, print ----------
+
+export type ContinuityFact = { kind: 'outfit'; characterId: ID } | { kind: 'propHolder'; propId: ID };
 
 export interface ContinuityEvent {
   id: ID;
-  /** Event applies immediately before this panel. */
+  sceneId: ID;
+  /** Applies immediately before this panel, until superseded within the scene. */
   panelId: ID;
   fact: ContinuityFact;
-  /** Outfit name, or holder character ID / null for unheld. */
   value: string | null;
   note: string;
 }
 
-export interface Scene {
-  backgroundAsset: AssetHash | null;
-  propAsset: AssetHash | null;
-  propName: string;
-  beatIds: ID[];
-  defaultLooks: Record<ID, Partial<Look>>;
-  initialPropHolder: ID | null;
+export interface LetterStyle {
+  id: ID;
+  name: string;
+  font: string;
+  size: number;
+  weight: number;
+  italic: boolean;
+  uppercase: boolean;
+  color: string;
+  fill: string;
+  outline: string;
+}
+
+export interface PrintTemplate {
+  /** Trim size in millimetres. */
+  pageW: number;
+  pageH: number;
+  margin: number;
+  gutter: number;
+  bleed: number;
+  ppi: number;
+  cropMarks: boolean;
+}
+
+export interface PrintSlot {
+  id: ID;
+  panelId: ID;
+  /** Millimetres from the trim box's top-left. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fit: 'cover' | 'contain';
+}
+
+export interface PrintLayout {
+  id: ID;
+  name: string;
+  chapterId: ID;
+  template: PrintTemplate;
+  pages: { id: ID; slots: PrintSlot[] }[];
 }
 
 export interface Project {
@@ -174,14 +462,39 @@ export interface Project {
   id: ID;
   title: string;
   revision: number;
-  scene: Scene;
-  characters: Record<ID, Character>;
+  canvas: { density: number };
+  chapterOrder: ID[];
+  chapters: Record<ID, Chapter>;
+  scenes: Record<ID, Scene>;
   beats: Record<ID, Beat>;
   lines: Record<ID, ScriptLine>;
   panels: Record<ID, Panel>;
+  characters: Record<ID, Character>;
+  references: Record<ID, ReferenceVersion>;
+  variants: Record<ID, VariantVersion>;
+  drafts: Record<ID, Draft>;
+  props: Record<ID, Prop>;
+  locations: Record<ID, Location>;
   continuity: Record<ID, ContinuityEvent>;
+  styles: Record<ID, LetterStyle>;
+  printLayouts: Record<ID, PrintLayout>;
   assets: Record<AssetHash, AssetMeta>;
 }
 
-export const bodyKey = (outfit: string, pose: string) => `${outfit}/${pose}`;
-export const completeKey = (l: Look) => `${l.outfit}/${l.pose}/${l.expression}`;
+export const emptyEffects = (): Effects => ({ stroke: null, shadow: null, blur: null });
+
+export function layerBase(id: ID, name: string): LayerBase {
+  return { id, name, visible: true, locked: false, alphaLock: false, opacity: 1, blend: 'normal', clip: false, mask: null, effects: emptyEffects() };
+}
+
+export const lookKey = (l: Look) => `${l.outfit}|${l.pose}|${l.expression}|${l.view}`;
+export const tileKey = (tx: number, ty: number) => `${tx},${ty}`;
+export const parseTileKey = (k: string): [number, number] => {
+  const [a, b] = k.split(',');
+  return [Number(a), Number(b)];
+};
+
+/** Raster surface size in pixels for a panel. */
+export function rasterSize(p: Pick<Project, 'canvas'>, panel: Pick<Panel, 'height'>) {
+  return { w: Math.round(PANEL_WIDTH * p.canvas.density), h: Math.round(panel.height * p.canvas.density) };
+}
