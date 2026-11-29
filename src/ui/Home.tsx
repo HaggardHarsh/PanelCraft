@@ -1,26 +1,29 @@
-import { BookOpen, FileUp, Moon, Plus, Sparkles, Sun, SunMoon, Trash2 } from 'lucide-react';
+import { BookOpen, Brush, FileUp, Library, MessageSquareText, Moon, Plus, Send, Sun, SunMoon, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { AssetStore } from '../app/store';
 import type { ThemeSetting } from '../app/theme';
 import { listProjects } from '../persistence/db';
+import type { RenderService } from '../render/service';
 import { AboutContent } from './About';
 import { Modal } from './common';
+import { DemoGallery } from './DemoGallery';
 
 type Row = Awaited<ReturnType<typeof listProjects>>[number];
 
 export function Home(props: {
   onOpen: (id: string) => void;
   onNew: () => void;
-  onDemo: () => void;
+  onDemo: (key: string) => Promise<void>;
   onImport: (file: File) => void;
   onDelete: (id: string) => Promise<void>;
   error: string | null;
   notice: string | null;
-  heroUrl: string | null;
   theme: ThemeSetting;
   setTheme: (t: ThemeSetting) => void;
-  firstRun: boolean;
-  onFirstRunDone: () => void;
+  renderer: RenderService;
+  assets: AssetStore;
 }) {
+  const [gallery, setGallery] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Row | null>(null);
@@ -61,8 +64,8 @@ export function Home(props: {
               <button className="btn primary" onClick={props.onNew}>
                 <Plus size={14} /> New comic
               </button>
-              <button className="btn" onClick={props.onDemo}>
-                <Sparkles size={14} /> Open the demo
+              <button className="btn" onClick={() => setGallery(true)}>
+                <Library size={14} /> Browse demos
               </button>
               <button className="btn" onClick={() => fileRef.current?.click()}>
                 <FileUp size={14} /> Import .panelcraft
@@ -81,7 +84,26 @@ export function Home(props: {
               />
             </div>
           </div>
-          <div className="hero-art">{props.heroUrl ? <img src={props.heroUrl} alt="A panel from the demo comic" style={{ width: '100%', display: 'block' }} /> : <div className="checker" style={{ aspectRatio: '4 / 3' }} />}</div>
+          <ol className="hero-steps" aria-label="How PanelCraft works">
+            <li>
+              <MessageSquareText size={18} />
+              <span>
+                <b>Write</b> Paste a conversation. Each line becomes a panel with an editable balloon.
+              </span>
+            </li>
+            <li>
+              <Brush size={18} />
+              <span>
+                <b>Draw</b> Paint on layers, save characters to the library and drop in backdrops and effects.
+              </span>
+            </li>
+            <li>
+              <Send size={18} />
+              <span>
+                <b>Publish</b> Export webtoon strips, print pages, PDF and layered PSD.
+              </span>
+            </li>
+          </ol>
         </section>
         {(props.error || loadError) && (
           <div className="notice error" role="alert" style={{ marginBottom: 16 }}>
@@ -97,7 +119,7 @@ export function Home(props: {
         {rows === null ? (
           <p className="muted">Loading…</p>
         ) : rows.length === 0 ? (
-          <div className="empty-state">No comics yet. Start a new one, or open the demo to see the Character Library and the revision tools.</div>
+          <div className="empty-state">No comics yet. Start a new comic, import a .panelcraft file, or browse the demos to see finished examples.</div>
         ) : (
           <ul className="project-list" aria-label="Your comics">
             {rows.map((r) => (
@@ -149,24 +171,20 @@ export function Home(props: {
           <p>This removes the comic and its character library from this browser. It cannot be undone. Download it first if you want a backup.</p>
         </Modal>
       )}
-      {(about || props.firstRun) && (
+      {about && (
         <Modal
-          title="Welcome to PanelCraft Studio"
-          onClose={() => (setAbout(false), props.onFirstRunDone())}
+          title="About PanelCraft Studio"
+          onClose={() => setAbout(false)}
           footer={
-            <>
-              <button className="btn" onClick={() => (setAbout(false), props.onFirstRunDone())}>
-                Close
-              </button>
-              <button className="btn primary" onClick={() => (setAbout(false), props.onFirstRunDone(), props.onDemo())}>
-                Open the demo
-              </button>
-            </>
+            <button className="btn" onClick={() => setAbout(false)}>
+              Close
+            </button>
           }
         >
           <AboutContent />
         </Modal>
       )}
+      {gallery && <DemoGallery renderer={props.renderer} assets={props.assets} onOpen={props.onDemo} onClose={() => setGallery(false)} />}
     </div>
   );
 }

@@ -35,6 +35,9 @@ export interface EditorState {
   toast: { text: string; kind: 'info' | 'error'; at: number } | null;
 }
 
+/** 'new': write to IndexedDB ahead of the next save; 'stored': already there; 'session': memory only (previews). */
+export type BlobPersistence = 'new' | 'stored' | 'session';
+
 /** Session-scoped blob storage (images and raster tiles). Never drops blobs during a session, so undo can always restore art. */
 export class AssetStore {
   private blobs = new Map<string, Blob>();
@@ -45,19 +48,22 @@ export class AssetStore {
   /**
    * Register a blob for this session. New art (tiles, uploads, drafts) is also written to IndexedDB
    * right away, so a reload snapshot taken before the next autosave can still reference it.
-   * Pass `persist = false` for blobs that were just read from storage.
+   * Use 'stored' for blobs that were just read from storage and 'session' for previews.
    */
-  add(hash: string, blob: Blob, persist = true) {
-    if (this.blobs.has(hash)) return;
-    this.blobs.set(hash, blob);
-    if (persist) this.persist(hash, blob);
-    this.listeners.forEach((l) => l());
+  add(hash: string, blob: Blob, persist: BlobPersistence = 'new') {
+    const known = this.blobs.has(hash);
+    if (!known) this.blobs.set(hash, blob);
+    if (persist === 'stored') this.stored.add(hash);
+    else if (persist === 'new') this.persist(hash, this.blobs.get(hash)!);
+    if (!known) this.listeners.forEach((l) => l());
   }
-  addAll(m: Map<string, Blob>, persist = true) {
+  addAll(m: Map<string, Blob>, persist: BlobPersistence = 'new') {
     m.forEach((b, h) => this.add(h, b, persist));
   }
+  private stored = new Set<string>();
   private persist(hash: string, blob: Blob) {
-    if (typeof indexedDB === 'undefined') return;
+    if (typeof indexedDB === 'undefined' || this.stored.has(hash)) return;
+    this.stored.add(hash);
     this.queue.set(hash, blob);
     if (this.queued) return;
     this.queued = true;
