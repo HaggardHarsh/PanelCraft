@@ -130,9 +130,9 @@ export function printPreview(preview: ImportPreview): string {
     .join('\n\n');
 }
 
-export const SAMPLE_SCRIPT = `[Wide shot. An abandoned railway station.]
-Mira: You said you never received my letter.
-Arun: I was trying to protect you.
+export const SAMPLE_SCRIPT = `[Wide shot. A school rooftop at sunset.]
+Haneul: You came. I wasn't sure you'd read my note.
+Jiwoo: I read it. Twice.
 
 [Close-up on the letter.]
-Mira: Then why are you holding it?`;
+Haneul: Then why are you still holding it?`;

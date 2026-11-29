@@ -9,6 +9,8 @@ import type { RenderService } from '../render/service';
 import { Modal, PanelThumb } from './common';
 
 const num = (p: Project, id: ID) => (locatePanel(p, id)?.index ?? -1) + 1;
+/** Speaker mapping value meaning “create a stand-in character with this name”. */
+const NEW_CAST = 'new:';
 
 // ---------- Paste / import script ----------
 
@@ -28,7 +30,10 @@ export function ImportDialog({ store, renderer, onClose }: { store: EditorStore;
     if (!pv.beats.length) return setError('No script content was found.');
     setError(null);
     setPreview(pv);
-    setMap(autoMapSpeakers(pv, project));
+    // Unknown speakers default to a new stand-in character, so a pasted chat becomes a comic in one step.
+    const auto = autoMapSpeakers(pv, project);
+    for (const sp of pv.speakers) auto[sp] ??= NEW_CAST + sp;
+    setMap(auto);
   };
   const classify = (bi: number, li: number, value: string) => {
     if (!preview) return;
@@ -46,10 +51,33 @@ export function ImportDialog({ store, renderer, onClose }: { store: EditorStore;
     setPreview(next);
   };
   const unresolved = preview ? unresolvedCount(preview, map) : 0;
-  const approve = () => {
+  const [busy, setBusy] = useState(false);
+  const approve = async () => {
     if (!preview) return;
     const at = scene.beatIds.length;
-    const r = store.dispatch({ type: 'importBeats', sceneId, beats: previewToBeats(preview, map), atIndex: at });
+    const resolved = { ...map };
+    const cast: Command[] = [];
+    const created: string[] = [];
+    setBusy(true);
+    try {
+      const { buildCharacter } = await import('../assets/library');
+      const { standInDesign } = await import('../assets/art/cast');
+      let n = Object.keys(project.characters).length;
+      for (const [speaker, v] of Object.entries(map)) {
+        if (!v.startsWith(NEW_CAST) || !preview.speakers.includes(speaker)) continue;
+        const built = await buildCharacter(standInDesign(n++), { name: speaker, notes: 'Stand-in figure created from a pasted script. Replace the art from the Cast panel.', traits: [], outfit: 'stand-in' });
+        built.blobs.forEach((b, h) => store.assets.add(h, b));
+        cast.push(...built.commands);
+        resolved[speaker] = built.characterId;
+        created.push(speaker);
+      }
+    } catch (e) {
+      setBusy(false);
+      return setError(e instanceof Error ? e.message : String(e));
+    }
+    setBusy(false);
+    const importCmd: Command = { type: 'importBeats', sceneId, beats: previewToBeats(preview, resolved), atIndex: at };
+    const r = store.dispatch(cast.length ? { type: 'batch', label: `Stage ${preview.beats.length} panels with ${created.length} new character${created.length === 1 ? '' : 's'}`, commands: [...cast, importCmd] } : importCmd);
     if (!r.ok) return setError(r.error);
     const first = r.project.scenes[sceneId].beatIds[at];
     if (first) store.selectPanel(r.project.beats[first].panelId);
@@ -108,7 +136,7 @@ export function ImportDialog({ store, renderer, onClose }: { store: EditorStore;
             <button className="btn" onClick={onClose}>
               Cancel
             </button>
-            <button className="btn primary" disabled={unresolved > 0 || !preview.beats.length} onClick={approve}>
+            <button className="btn primary" disabled={busy || unresolved > 0 || !preview.beats.length} onClick={() => void approve()}>
               Stage {preview.beats.length} panel{preview.beats.length === 1 ? '' : 's'}
             </button>
           </>
@@ -150,16 +178,17 @@ export function ImportDialog({ store, renderer, onClose }: { store: EditorStore;
                     <option value="" disabled>
                       Choose a character…
                     </option>
+                    <option value={NEW_CAST + s}>Create “{s}” with a stand-in figure</option>
                     {chars.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
                     ))}
                   </select>
-                  {!map[s] && <span className="chip warn">not in the cast</span>}
+                  {map[s]?.startsWith(NEW_CAST) && <span className="chip">new character</span>}
                 </div>
               ))}
-              <p className="faint small">Unknown speakers must be mapped to a saved character. Create new characters from the Cast panel first if you need them.</p>
+              <p className="faint small">Speakers not in your cast get a neutral stand-in figure with expressions and poses. Replace its art later from the Cast panel, or map the speaker to a saved character instead.</p>
             </div>
           )}
           {preview.beats.map((b, bi) => (
@@ -430,7 +459,7 @@ export function ResolveIssueDialog({ store, renderer, issueId, onClose }: { stor
               ))}
           </div>
           <label htmlFor="event-note">Author note (optional)</label>
-          <input id="event-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Arun hands over the letter" />
+          <input id="event-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. She hands over the letter" />
           <div className="row">
             <button className="btn" onClick={() => setPv(null)}>
               Back

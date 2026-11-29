@@ -15,6 +15,8 @@ import type { ThemeSetting } from '../app/theme';
 import { CastDrawer } from './CastDrawer';
 import { CharacterSheetDialog, CreateCharacterDialog, versionTargetForSelection, type CreateSource, type CreateTarget } from './characters';
 import { MessageDialog, Modal, PanelThumb } from './common';
+import type { ArtKind } from '../assets/art/backdrops';
+import { ArtLibraryDialog } from './ArtLibraryDialog';
 import { AssetDialog, ContinuityDialog, DeletePanelDialog, DeleteSceneDialog, ImportDialog, RemoveLineDialog, ResolveIssueDialog, ScenePreviewDialog, SplitDialog } from './dialogs';
 import { Inspector, type InspectorActions } from './Inspector';
 import { LayersPanel } from './LayersPanel';
@@ -38,6 +40,7 @@ type DialogState =
   | { kind: 'continuity' }
   | { kind: 'split'; lineId: ID }
   | { kind: 'asset' }
+  | { kind: 'art'; initial?: ArtKind }
   | { kind: 'about' }
   | { kind: 'create'; source: CreateSource; target: CreateTarget }
   | { kind: 'sheet'; characterId: ID }
@@ -94,6 +97,7 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
     deletePanel: (id) => setDialog({ kind: 'deletePanel', panelId: id }),
     split: (lineId) => setDialog({ kind: 'split', lineId }),
     resolveIssue: (issueId) => setDialog({ kind: 'resolve', issueId }),
+    browseArt: (initial) => setDialog({ kind: 'art', initial }),
     detach: (pid, instanceId) => void detach(pid, instanceId),
     newVariation: (characterId, opts) => setDialog({ kind: 'variation', seed: { characterId, target: opts?.panelId && opts.instanceId ? { panelId: opts.panelId, instanceId: opts.instanceId } : undefined } }),
     createCharacter: (from) => {
@@ -402,8 +406,11 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
                 <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'import' }))}>
                   Paste script…
                 </button>
+                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'art' }))}>
+                  Backdrop, effect or prop from the library…
+                </button>
                 <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'asset' }))}>
-                  Artwork (image, backdrop, prop)…
+                  Upload artwork (image, backdrop, prop)…
                 </button>
                 <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'create', source: 'import', target: { kind: 'new' } }))}>
                   New character from image…
@@ -551,6 +558,7 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
       {dialog?.kind === 'continuity' && <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />}
       {dialog?.kind === 'split' && <SplitDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'asset' && <AssetDialog store={store} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'art' && <ArtLibraryDialog store={store} initialKind={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'about' && <AboutDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === 'create' && <CreateCharacterDialog store={store} source={dialog.source} target={dialog.target} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'sheet' && (

@@ -78,7 +78,11 @@ export function CastDrawer({ store, actions }: { store: EditorStore; actions: Ca
         </div>
         <NewCharacterMenu actions={actions} />
       </div>
-      {chars.length === 0 && <div className="empty-state small">No characters match. Create one from your drawing or an image.</div>}
+      {chars.length === 0 && (
+        <div className="empty-state small">
+          {Object.keys(project.characters).length ? 'No characters match.' : 'No characters yet. Paste a script in Write to create stand-in characters for each speaker, or create one from your drawing or an image.'}
+        </div>
+      )}
       {chars.map((c) => (
         <CharacterGroup
           key={c.id}

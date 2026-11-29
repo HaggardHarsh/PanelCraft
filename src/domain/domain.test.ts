@@ -109,7 +109,7 @@ describe('script', () => {
   it('parses beats, directions, captions, sfx, dialogue and unclassified text', () => {
     const pv = parseScript(`# Chapter 1\n${SAMPLE_SCRIPT}\n\nJust a note\nArun: a: b\nSFX: Bang\nCaption: Later.`);
     expect(pv.beats).toHaveLength(3);
-    expect(pv.beats[0].lines[0]).toEqual({ kind: 'direction', text: 'Wide shot. An abandoned railway station.' });
+    expect(pv.beats[0].lines[0]).toEqual({ kind: 'direction', text: 'Wide shot. A school rooftop at sunset.' });
     expect(pv.beats[2].lines.map((l) => l.kind)).toEqual(['unclassified', 'dialogue', 'sfx', 'caption']);
   });
   it('proposes extra beats beyond two dialogue lines', () => {

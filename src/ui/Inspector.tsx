@@ -35,6 +35,7 @@ export interface InspectorActions {
   detach: (panelId: ID, instanceId: ID) => void;
   newVariation: (characterId: ID, opts?: { panelId?: ID; instanceId?: ID }) => void;
   createCharacter: (from: 'layers' | 'crop' | 'import') => void;
+  browseArt: (initial?: 'backdrop' | 'effect' | 'overlay' | 'prop' | 'creature') => void;
 }
 
 const SOURCE_LABEL: Record<LookSource, string> = { override: 'this panel', continuity: 'story event', scene: 'scene default', character: 'character default' };
@@ -234,6 +235,9 @@ export function SceneProps({ store, project, sceneId, actions }: { store: Editor
           </select>
         </div>
       )}
+      <button className="btn sm" style={{ alignSelf: 'flex-start', marginBottom: 6 }} onClick={() => actions.browseArt('backdrop')}>
+        Browse backdrops…
+      </button>
       {Object.values(project.props).map((pr) => (
         <div className="field" key={pr.id}>
           <label htmlFor={`init-${pr.id}`} className="truncate" title={pr.name}>

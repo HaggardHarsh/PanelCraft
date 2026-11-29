@@ -97,7 +97,7 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
         <ul className="art-grid" aria-label={TABS.find((t) => t.kind === kind)?.label}>
           {items.map((a) => (
             <li key={a.key}>
-              <button className="art-item" aria-pressed={picked === a.key} onClick={() => setPicked(a.key)} onDoubleClick={() => (setPicked(a.key), void 0)} title={a.hint}>
+              <button className="art-item" aria-pressed={picked === a.key} onClick={() => setPicked(a.key)} title={a.hint}>
                 <span className={`art-thumb ${a.kind === 'overlay' ? 'overlay' : ''} ${a.kind === 'backdrop' || a.kind === 'effect' ? 'cover' : ''}`}>
                   <img src={thumbs.get(a.key)} alt="" />
                 </span>
