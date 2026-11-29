@@ -12,7 +12,7 @@ let dataDir: string;
 test.beforeAll(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'pc-ai-e2e-'));
   server = spawn('node', ['--no-warnings', 'server/main.ts'], {
-    env: { ...process.env, PORT: '8787', STATIC_DIR: '', AI_DATA_DIR: dataDir, AI_TEXT_PROVIDER: 'test', AI_IMAGE_PROVIDER: 'test', AI_POW_BITS: '8', AI_SECRET: 'e2e-secret', AI_IMAGE_PER_SESSION_DAY: '4' },
+    env: { ...process.env, PORT: '8787', STATIC_DIR: '', AI_DATA_DIR: dataDir, AI_TEXT_PROVIDER: 'test', AI_IMAGE_PROVIDER: 'test', AI_POW_BITS: '8', AI_SECRET: 'e2e-secret', AI_IMAGE_PER_SESSION_DAY: '4', AI_REQUESTS_PER_IP_MINUTE: '600' },
     stdio: 'ignore',
   });
   for (let i = 0; i < 50; i++) {

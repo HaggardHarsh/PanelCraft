@@ -91,7 +91,13 @@ export class AiClient {
   }
 
   async job(id: string): Promise<JobView> {
-    return json<JobView>(await fetch(`${BASE}/jobs/${encodeURIComponent(id)}`, { headers: this.headers() }));
+    let res: Response;
+    try {
+      res = await fetch(`${BASE}/jobs/${encodeURIComponent(id)}`, { headers: this.headers() });
+    } catch {
+      throw new Error('offline');
+    }
+    return json<JobView>(res);
   }
 
   async cancel(id: string): Promise<JobView> {
@@ -112,7 +118,17 @@ export class AiClient {
         await this.cancel(id).catch(() => {});
         throw new AiError('Cancelled.');
       }
-      const j = await this.job(id);
+      let j: JobView;
+      try {
+        j = await this.job(id);
+      } catch (e) {
+        // Status polls are free: back off when throttled or briefly unreachable instead of failing the draft.
+        if ((e instanceof AiError && (e.status === 429 || e.status >= 500)) || !(e instanceof AiError)) {
+          await new Promise((r) => setTimeout(r, 5000));
+          continue;
+        }
+        throw e;
+      }
       onUpdate?.(j);
       if (j.status !== 'queued' && j.status !== 'running') return j;
       await new Promise((r) => setTimeout(r, delay));
