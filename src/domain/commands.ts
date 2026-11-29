@@ -119,6 +119,8 @@ export type Command =
   | { type: 'setInstance'; panelId: ID; instanceId: ID; patch: Partial<{ x: number; y: number; scale: number; facing: Facing; crop: Rect | null }> }
   | { type: 'setLookOverride'; panelId: ID; instanceId: ID; field: LookField; value: string | undefined }
   | { type: 'setArtOverride'; panelId: ID; instanceId: ID; variantId: ID | null }
+  /** Set several look fields at once (validated once). `undefined` values remove overrides. */
+  | { type: 'setLook'; panelId: ID; instanceId: ID; look: Partial<Record<LookField, string | undefined>>; pin?: ID }
   /** Make this version the one shown whenever the placement's look matches it. */
   | { type: 'pinVariant'; panelId: ID; instanceId: ID; variantId: ID }
   | { type: 'placeCharacter'; panelId: ID; characterId: ID; variantId?: ID; x?: number; y?: number; scale?: number; instanceId?: ID }
@@ -623,6 +625,24 @@ function apply(d: D, cmd: Command): string {
       if (cmd.variantId && d.variants[cmd.variantId]?.characterId !== inst.characterId) fail('That art belongs to another character.');
       inst.artOverride = cmd.variantId;
       return cmd.variantId ? 'Use art in this panel' : 'Follow the library';
+    }
+    case 'setLook': {
+      const panel = panelOf(d, cmd.panelId);
+      const inst = instanceOf(panel, cmd.instanceId);
+      for (const [f, v] of Object.entries(cmd.look) as [LookField, string | undefined][]) {
+        if (v === undefined) delete inst.overrides[f];
+        else inst.overrides[f] = v;
+      }
+      inst.artOverride = null;
+      if (cmd.pin) {
+        const v = d.variants[cmd.pin] ?? fail('That variant no longer exists.');
+        if (v.characterId !== inst.characterId) fail('That art belongs to another character.');
+        delete inst.pins[v.lineageId];
+        inst.pins[v.lineageId] = v.id;
+      }
+      const r = resolveInstance(d as Project, inst as CharacterInstance, panel.id);
+      if (r.artwork.kind === 'unavailable') fail(r.artwork.reason);
+      return 'Change look';
     }
     case 'pinVariant': {
       const inst = instanceOf(panelOf(d, cmd.panelId), cmd.instanceId);

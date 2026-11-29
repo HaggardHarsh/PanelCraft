@@ -3,12 +3,12 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from '
 import { ai } from '../ai/client';
 import { BONES, JOINTS, POSE_PRESETS, presetGuide, removeBackground, VIEWS } from '../ai/pose';
 import type { CapabilityReport } from '../ai/protocol';
-import { cancelDraft, draftFromBlob, prepareVariation, startVariation, type PreparedRequest, type VariationInput } from '../ai/runner';
+import { cancelDraft, draftFromBlob, prepareVariation, startVariation, variantFigure, type PreparedRequest, type VariationInput } from '../ai/runner';
 import { useEditor, type EditorStore } from '../app/store';
 import { draftTargetValid, newId, replacementPlan, scopePanels, type Command } from '../domain/commands';
 import { groupLayer, paintLayer } from '../domain/layers';
 import { lineages, locatePanel, readingOrder, resolveInstance } from '../domain/resolve';
-import { layerBase, LOOK_FIELDS, type Draft, type DraftRequest, type ID, type JointName, type Look, type PoseGuide, type Project, type VariationMode, type VariantVersion } from '../domain/types';
+import { layerBase, lookKey, type Draft, type DraftRequest, type ID, type JointName, type Look, type PoseGuide, type Project, type VariationMode, type VariantVersion } from '../domain/types';
 import type { RenderService } from '../render/service';
 import { VariantArt } from './CastDrawer';
 import { AssetImg, Modal, PanelThumb } from './common';
@@ -190,29 +190,54 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
   const prev = seed.fromDraft?.request;
   const [mode, setMode] = useState<VariationMode>(prev?.mode && prev.mode !== 'generate' ? prev.mode : 'pose');
   const [source, setSource] = useState<VariantVersion | null>(startVariant);
-  const figureAsset = (v: VariantVersion | null) => (v ? (v.art.kind === 'figure' ? v.art.asset : v.art.body) : null);
+  // Reference keys: "ref:<id>" for reference versions, "var:<id>" for approved variants (modular art is composited on send).
   const refOptions = [
-    ...c.referenceIds.map((r) => ({ hash: project.references[r].asset, label: `${project.references[r].view} reference` })),
-    ...variants.filter((v) => v.art.kind === 'figure').map((v) => ({ hash: (v.art as { asset: string }).asset, label: v.name })),
+    ...c.referenceIds.map((r) => ({ key: `ref:${r}`, hash: project.references[r].asset as string | null, variant: null as VariantVersion | null, label: `${project.references[r].view} reference` })),
+    ...variants.map((v) => ({ key: `var:${v.id}`, hash: v.art.kind === 'figure' ? v.art.asset : null, variant: v, label: v.name })),
   ];
-  const [refs, setRefs] = useState<string[]>(() => (prev ? seed.fromDraft!.inputAssets : refOptions.slice(0, 2).map((r) => r.hash)));
+  const [refs, setRefs] = useState<string[]>(() => {
+    if (prev) {
+      const keys = refOptions.filter((o) => o.hash && seed.fromDraft!.inputAssets.includes(o.hash)).map((o) => o.key);
+      if (keys.length) return keys;
+    }
+    const firstRef = refOptions.find((o) => o.key.startsWith('ref:'));
+    return [...(firstRef ? [firstRef.key] : []), ...(startVariant ? [`var:${startVariant.id}`] : [])].slice(0, 2);
+  });
   const [guide, setGuide] = useState<PoseGuide>(prev?.pose ?? presetGuide('standing', 'three-quarter'));
   const [prompt, setPrompt] = useState(prev?.prompt ?? '');
   const [preserve, setPreserve] = useState<string[]>(prev?.preserveTraits ?? c.traits);
   const [changes, setChanges] = useState(prev?.changeTraits.join('\n') ?? '');
   const [look, setLook] = useState<Look>(prev?.look ?? { ...(startVariant?.look ?? c.defaultLook), pose: 'custom pose' });
   const [prepared, setPrepared] = useState<PreparedRequest | null>(null);
+  const [resolved, setResolved] = useState<{ hash: string; label: string }[]>([]);
+  const sent = useRef(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const maskRef = useRef<HTMLCanvasElement | null>(null);
-  const sourceHash = mode === 'pose' ? null : (figureAsset(source) ?? null);
+  const [sourceHash, setSourceHash] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    if (mode === 'pose' || !source) return setSourceHash(null);
+    variantFigure(store, source.id).then((h) => alive && setSourceHash(h), (e) => alive && setErr(String(e)));
+    return () => {
+      alive = false;
+    };
+  }, [mode, source, store]);
   const sourceUrl = sourceHash ? store.assets.url(sourceHash) : undefined;
-  const modular = source?.art.kind === 'modular';
   const cap: keyof CapabilityReport['capabilities'] = mode === 'feature' && !refs.length ? 'image.edit' : 'character.variation';
   const available = !!report?.enabled && !!report.capabilities[cap]?.available;
   const traitsAll = [...new Set([...c.traits, ...preserve])];
 
-  const buildInput = (): VariationInput => {
+  const resolveRefs = async () => {
+    const out: { hash: string; label: string }[] = [];
+    for (const k of refs) {
+      const o = refOptions.find((x) => x.key === k);
+      if (!o) continue;
+      out.push({ hash: o.hash ?? (await variantFigure(store, o.variant!.id)), label: o.label });
+    }
+    return out;
+  };
+  const buildInput = (referenceAssets: { hash: string; label: string }[]): VariationInput => {
     const request: DraftRequest = {
       mode,
       prompt,
@@ -226,7 +251,7 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
     return {
       characterId: c.id,
       sourceVariantId: source?.id ?? null,
-      referenceAssets: refOptions.filter((r) => refs.includes(r.hash)),
+      referenceAssets,
       request,
       maskCanvas: mode === 'feature' ? maskRef.current : null,
       target: seed.target ?? null,
@@ -238,9 +263,10 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
     setBusy(true);
     try {
       if (mode !== 'pose' && !sourceHash) throw new Error('Choose a source image to edit.');
-      if (mode === 'feature' && modular) throw new Error('Modular built-in art cannot be mask-edited directly. Save a full-figure variant first, or use “New pose or view”.');
       if (mode !== 'feature' && !refs.length) throw new Error('Select at least one reference.');
-      setPrepared(await prepareVariation(store, buildInput()));
+      const ra = await resolveRefs();
+      setResolved(ra);
+      setPrepared(await prepareVariation(store, buildInput(ra)));
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -248,14 +274,16 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
     }
   };
   const send = async () => {
-    if (!prepared) return;
+    if (!prepared || sent.current) return;
+    sent.current = true;
     setBusy(true);
     try {
-      await startVariation(store, buildInput(), prepared);
+      await startVariation(store, buildInput(resolved), prepared);
       store.toast('Draft requested. It will appear in the Draft tray.');
       onClose();
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
+      sent.current = false;
       setBusy(false);
     }
   };
@@ -330,20 +358,18 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
               <div className="cast-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))' }}>
                 {refOptions.map((r) => (
                   <button
-                    key={r.hash}
+                    key={r.key}
                     className="cast-card"
-                    aria-pressed={refs.includes(r.hash)}
-                    onClick={() => setRefs(refs.includes(r.hash) ? refs.filter((x) => x !== r.hash) : refs.length < 4 ? [...refs, r.hash] : refs)}
+                    aria-pressed={refs.includes(r.key)}
+                    onClick={() => setRefs(refs.includes(r.key) ? refs.filter((x) => x !== r.key) : refs.length < 4 ? [...refs, r.key] : refs)}
                     title={r.label}
                   >
-                    <div className="art checker">
-                      <AssetImg assets={store.assets} hash={r.hash} alt={r.label} />
-                    </div>
+                    <div className="art checker">{r.variant ? <VariantArt v={r.variant} assets={store.assets} project={project} /> : <AssetImg assets={store.assets} hash={r.hash} alt={r.label} />}</div>
                     <span className="label truncate">{r.label}</span>
                   </button>
                 ))}
               </div>
-              {!refOptions.length && <p className="faint small">This character has no full-figure references yet. Add one from the character sheet.</p>}
+              {!refOptions.length && <p className="faint small">This character has no art yet. Add a reference from the character sheet.</p>}
               {mode !== 'pose' && (
                 <>
                   <div className="section-title">Source to edit</div>
@@ -351,7 +377,6 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
                     {variants.map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.name}
-                        {v.art.kind === 'modular' ? ' (modular)' : ''}
                       </option>
                     ))}
                   </select>
@@ -408,7 +433,7 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
                 <>
                   <div className="section-title">Describe the change and paint where it goes</div>
                   <textarea rows={2} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. a suspicious expression; a torn left sleeve; a red scarf" aria-label="Change to make" />
-                  {sourceUrl && !modular ? <MaskPainter src={sourceUrl} canvasRef={maskRef} /> : <p className="faint small">Choose a full-figure source to paint a mask on.</p>}
+                  {sourceUrl ? <MaskPainter src={sourceUrl} canvasRef={maskRef} /> : <p className="faint small">Preparing the source image…</p>}
                 </>
               )}
             </div>
@@ -460,7 +485,12 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
   const c = draft?.characterId ? project.characters[draft.characterId] : null;
   const [name, setName] = useState(() => (draft ? `${draft.request.look.pose}, ${draft.request.look.expression}` : ''));
   const [look, setLook] = useState<Look | null>(draft?.request.look ?? null);
-  const [lineageId, setLineageId] = useState<string>(() => (draft?.sourceVariantId && project.variants[draft.sourceVariantId] && !project.variants[draft.sourceVariantId].panelOnly ? project.variants[draft.sourceVariantId].lineageId : '__new'));
+  // A new version keeps its lineage's look; default to a new variant whenever the requested look differs.
+  const [lineageId, setLineageId] = useState<string>(() => {
+    const sv = draft?.sourceVariantId ? project.variants[draft.sourceVariantId] : null;
+    return sv && !sv.panelOnly && draft && lookKey(sv.look) === lookKey(draft.request.look) ? sv.lineageId : '__new';
+  });
+  const lineageLook = lineageId !== '__new' ? (lineages(project, draft?.characterId ?? '').find((l) => l.lineageId === lineageId)?.head.look ?? null) : null;
   const [placeNow, setPlaceNow] = useState(true);
   const [makeDefault, setMakeDefault] = useState(false);
   const targetValid = draft ? draftTargetValid(project, draft) : false;
@@ -527,10 +557,11 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
         if (!dest) throw new Error('Choose the placement this art is for.');
         cmds.push({ type: 'addVariant', variant: { id: vid, characterId: c.id, name: `${name} (panel)`, look, art, snapshot: null, provenance, panelOnly: dest.panelId } }, { type: 'setArtOverride', panelId: dest.panelId, instanceId: dest.instanceId, variantId: vid });
       } else if (mode === 'library') {
-        cmds.push({ type: 'addVariant', variant: { id: vid, characterId: c.id, name, look, art, snapshot: null, provenance, lineageId: lineageId === '__new' ? undefined : lineageId }, makeDefault });
+        const saveLook = lineageLook ?? look;
+        cmds.push({ type: 'addVariant', variant: { id: vid, characterId: c.id, name, look: saveLook, art, snapshot: null, provenance, lineageId: lineageId === '__new' ? undefined : lineageId }, makeDefault });
         if (placeNow && currentPanel) {
           const inst = project.panels[currentPanel].characters.find((i) => i.characterId === c.id);
-          if (inst) cmds.push(...LOOK_FIELDS.map((f) => ({ type: 'setLookOverride' as const, panelId: currentPanel, instanceId: inst.id, field: f, value: look[f] })), { type: 'setArtOverride', panelId: currentPanel, instanceId: inst.id, variantId: null }, { type: 'pinVariant', panelId: currentPanel, instanceId: inst.id, variantId: vid });
+          if (inst) cmds.push({ type: 'setLook', panelId: currentPanel, instanceId: inst.id, look: { ...saveLook }, pin: vid });
           else cmds.push({ type: 'placeCharacter', panelId: currentPanel, characterId: c.id, variantId: vid });
         }
       } else {
@@ -693,11 +724,12 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
                 {(['outfit', 'pose', 'expression', 'view'] as const).map((f) => (
                   <label key={f} className="row small">
                     {f}
-                    <input type="text" value={look[f]} onChange={(e) => setLook({ ...look, [f]: e.target.value })} style={{ width: 110 }} aria-label={f} />
+                    <input type="text" value={(mode === 'library' && lineageLook ? lineageLook : look)[f]} disabled={mode === 'library' && !!lineageLook} onChange={(e) => setLook({ ...look, [f]: e.target.value })} style={{ width: 110 }} aria-label={f} />
                   </label>
                 ))}
               </div>
             )}
+            {mode === 'library' && lineageLook && <p className="faint small">A new version keeps the look of the variant it revises.</p>}
             {mode === 'panel' && (
               <>
                 <div className="field">

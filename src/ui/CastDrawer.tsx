@@ -60,7 +60,7 @@ export function CastDrawer({ store, actions }: { store: EditorStore; actions: Ca
       const r = store.dispatch(
         v.panelOnly
           ? { type: 'setArtOverride', panelId, instanceId: existing.id, variantId: v.id }
-          : { type: "batch", label: `Show ${c.name}: ${v.name}`, commands: [{ type: "setArtOverride", panelId, instanceId: existing.id, variantId: null }, ...LOOK_FIELDS.map((f) => ({ type: "setLookOverride" as const, panelId, instanceId: existing.id, field: f, value: v.look[f] })), { type: "pinVariant", panelId, instanceId: existing.id, variantId: v.id }] },
+          : { type: 'setLook', panelId, instanceId: existing.id, look: { ...v.look }, pin: v.id },
       );
       if (r.ok) store.toast(`${c.name} now shows “${v.name}” in this panel.`);
       return;
@@ -216,7 +216,8 @@ function CharacterGroup(props: {
                 key={v.id}
                 role="listitem"
                 className="cast-card"
-                title={`${lookLabel(v.look)}${props.panelId ? ' — click to place in this panel' : ''}`}
+                aria-label={`${v.name}${v.version > 1 ? ` (v${v.version})` : ''}`}
+                title={`${v.name}: ${lookLabel(v.look)}${props.panelId ? ' — click to place in this panel' : ''}`}
                 onClick={() => props.onSummon(v)}
                 draggable
                 onDragStart={(e) => e.dataTransfer.setData('application/x-panelcraft-variant', v.id)}

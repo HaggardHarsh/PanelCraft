@@ -104,6 +104,42 @@ async function registerBlob(store: EditorStore, blob: Blob, role: AssetMeta['rol
   return { hash, role, mime: (blob.type || 'image/png') as AssetMeta['mime'], width: d.width, height: d.height, name, provenance: role === 'draft' ? 'AI draft (not approved)' : 'Created in PanelCraft', anchors: {} };
 }
 
+/** A full-figure image for a variant: the figure asset itself, or a head+body composite for modular art (registered as a reference asset). */
+export async function variantFigure(store: EditorStore, variantId: ID): Promise<string> {
+  const p = store.project;
+  const v = p.variants[variantId];
+  if (!v) throw new Error('That variant no longer exists.');
+  if (v.art.kind === 'figure') return v.art.asset;
+  const body = p.assets[v.art.body];
+  const head = p.assets[v.art.head];
+  const load = async (hash: string) => {
+    const blob = store.assets.get(hash);
+    if (!blob) throw new Error('Artwork is not available.');
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+  const [bi, hi] = await Promise.all([load(body.hash), load(head.hash)]);
+  const neck = body.anchors.neck ?? { x: body.width / 2, y: 0 };
+  const hn = head.anchors.neck ?? { x: head.width / 2, y: head.height };
+  const top = Math.min(0, neck.y - hn.y);
+  const k = 2;
+  const c = new OffscreenCanvas(body.width * k, (body.height - top) * k);
+  const ctx = c.getContext('2d')!;
+  ctx.scale(k, k);
+  ctx.drawImage(bi, 0, -top, body.width, body.height);
+  ctx.drawImage(hi, neck.x - hn.x, neck.y - hn.y - top, head.width, head.height);
+  const meta = await registerBlob(store, await c.convertToBlob({ type: 'image/png' }), 'reference', `${p.characters[v.characterId]?.name ?? ''} — ${v.name} (composited)`);
+  if (!p.assets[meta.hash]) store.applySystem({ type: 'registerAsset', meta });
+  return meta.hash;
+}
+
 const running = new Map<ID, AbortController>();
 
 /** Create a pending draft and dispatch the job. The draft ID is the idempotency key, so a duplicate submit never bills twice. */

@@ -1,0 +1,282 @@
+import { z } from 'zod';
+import type { Config } from './config.ts';
+import { dataUrlToBuffer, decodePng, encodePng, pngInfo } from './png.ts';
+import { SCRIPT_SYSTEM_PROMPT, type JobRequest, type LabelledImage, type ScriptSuggestion } from '../src/ai/protocol.ts';
+
+/** Thrown when the provider definitely did not process (and did not bill) the request. */
+export class NotBilledError extends Error {}
+/** Thrown when the outcome is unknown (timeout, connection reset after sending): never retried. */
+export class AmbiguousError extends Error {}
+
+export interface ImageResult {
+  bytes: Buffer;
+  mime: string;
+  width: number;
+  height: number;
+  model: string;
+  note?: string;
+}
+export interface TextResult {
+  suggestions: ScriptSuggestion[];
+  model: string;
+}
+
+export interface Provider {
+  name: string;
+  model: string;
+  text?(req: Extract<JobRequest, { operation: 'script.suggest' }>, signal: AbortSignal): Promise<TextResult>;
+  image?(req: Exclude<JobRequest, { operation: 'script.suggest' }>, signal: AbortSignal): Promise<ImageResult>;
+}
+
+const suggestionSchema = z.object({
+  suggestions: z
+    .array(
+      z.object({
+        beat: z.number().int().min(1).max(200),
+        change: z.enum(['dialogue', 'split', 'framing', 'expression', 'spacing']),
+        line: z.number().int().min(1).max(40).optional(),
+        value: z.string().min(1).max(600),
+        explanation: z.string().max(600),
+      }),
+    )
+    .max(8),
+});
+
+export function validateSuggestions(raw: unknown, beats: number): ScriptSuggestion[] {
+  const parsed = suggestionSchema.parse(raw);
+  return parsed.suggestions.filter((s) => s.beat <= beats);
+}
+
+export function validateImage(bytes: Buffer, maxSide = 4096): { mime: string; width: number; height: number; hasAlpha: boolean } {
+  if (bytes.length > 25 * 1024 * 1024) throw new Error('The provider returned an image larger than 25 MiB.');
+  const info = pngInfo(bytes);
+  if (info) {
+    if (info.width > maxSide || info.height > maxSide || info.width < 16 || info.height < 16) throw new Error(`The provider returned an image of unexpected size (${info.width}×${info.height}).`);
+    return { mime: 'image/png', width: info.width, height: info.height, hasAlpha: info.hasAlpha };
+  }
+  if (bytes.length > 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') {
+    // VP8X carries canvas size; for simple lossy/lossless images use the VP8/VP8L headers.
+    const chunk = bytes.toString('ascii', 12, 16);
+    let width = 0;
+    let height = 0;
+    let hasAlpha = false;
+    if (chunk === 'VP8X') {
+      hasAlpha = (bytes[20] & 0x10) !== 0;
+      width = 1 + bytes.readUIntLE(24, 3);
+      height = 1 + bytes.readUIntLE(27, 3);
+    } else if (chunk === 'VP8L') {
+      const b = bytes.readUInt32LE(21);
+      width = (b & 0x3fff) + 1;
+      height = ((b >> 14) & 0x3fff) + 1;
+      hasAlpha = ((b >> 28) & 1) === 1;
+    } else if (chunk === 'VP8 ') {
+      width = bytes.readUInt16LE(26) & 0x3fff;
+      height = bytes.readUInt16LE(28) & 0x3fff;
+    }
+    if (!width || width > maxSide || height > maxSide) throw new Error('The provider returned an unreadable WebP image.');
+    return { mime: 'image/webp', width, height, hasAlpha };
+  }
+  throw new Error('The provider did not return a PNG or WebP image.');
+}
+
+function labelsPreamble(images: LabelledImage[]) {
+  return images.length ? `Input images, in order:\n${images.map((im, i) => `Image ${i + 1}: ${im.label}`).join('\n')}\n\n` : '';
+}
+
+async function call(url: string, init: RequestInit, timeoutMs: number, outer: AbortSignal): Promise<Response> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  const onAbort = () => ctrl.abort();
+  outer.addEventListener('abort', onAbort);
+  let sent = false;
+  try {
+    const p = fetch(url, { ...init, signal: ctrl.signal });
+    sent = true;
+    return await p;
+  } catch (e) {
+    if (outer.aborted) throw new AmbiguousError('Cancelled after the request was sent; it may still have been processed.');
+    // A failure before any byte reached the provider is not billable; we can't tell reliably once sent.
+    throw sent ? new AmbiguousError(`No answer from the provider (${(e as Error).message}). Not retried automatically.`) : new NotBilledError(String(e));
+  } finally {
+    clearTimeout(t);
+    outer.removeEventListener('abort', onAbort);
+  }
+}
+
+async function readError(res: Response): Promise<string> {
+  const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+  return body?.error?.message?.slice(0, 300) ?? `HTTP ${res.status}`;
+}
+
+/** OpenAI-compatible wire contract (chat completions + images generations/edits). */
+export function openAiProvider(cfg: Config): Provider {
+  const textCfg = cfg.text;
+  const imgCfg = cfg.image;
+  const p: Provider = { name: 'openai-compatible', model: `${textCfg.model} / ${imgCfg.model}` };
+  if (textCfg.provider === 'openai')
+    p.text = async (req, signal) => {
+      const res = await call(
+        `${textCfg.baseUrl}/chat/completions`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${textCfg.apiKey}` },
+          body: JSON.stringify({
+            model: textCfg.model,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: SCRIPT_SYSTEM_PROMPT },
+              { role: 'user', content: `Instruction: ${req.instruction}\n\n${req.excerpt}` },
+            ],
+          }),
+        },
+        cfg.providerTimeoutMs,
+        signal,
+      );
+      if (!res.ok) {
+        const msg = await readError(res);
+        if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 422 || res.status === 429) throw new NotBilledError(msg);
+        throw new AmbiguousError(msg);
+      }
+      const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; model?: string };
+      const content = body.choices?.[0]?.message?.content ?? '';
+      const beats = (req.excerpt.match(/^Beat \d+/gm) ?? []).length;
+      return { suggestions: validateSuggestions(JSON.parse(content), beats), model: body.model ?? textCfg.model };
+    };
+  if (imgCfg.provider === 'openai')
+    p.image = async (req, signal) => {
+      let url: string;
+      let body: Record<string, unknown>;
+      const common = { model: imgCfg.model, n: 1, output_format: 'png', background: req.background, size: imgCfg.size };
+      if (req.operation === 'image.generate') {
+        url = `${imgCfg.baseUrl}/images/generations`;
+        body = { ...common, prompt: req.prompt, size: req.size || imgCfg.size };
+      } else {
+        const images: LabelledImage[] = req.operation === 'image.edit' ? [req.image] : [...(req.source ? [req.source] : []), ...req.references, ...(req.poseGuide ? [req.poseGuide] : [])];
+        url = `${imgCfg.baseUrl}/images/edits`;
+        body = {
+          ...common,
+          prompt: labelsPreamble(images) + req.prompt,
+          images: images.map((im) => ({ image_url: im.dataUrl })),
+          ...(req.mask ? { mask: { image_url: req.mask.dataUrl } } : {}),
+        };
+      }
+      const res = await call(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${imgCfg.apiKey}` }, body: JSON.stringify(body) }, cfg.providerTimeoutMs, signal);
+      if (!res.ok) {
+        const msg = await readError(res);
+        if ([400, 401, 403, 404, 413, 415, 422, 429].includes(res.status)) throw new NotBilledError(msg);
+        throw new AmbiguousError(msg);
+      }
+      const out = (await res.json()) as { data?: { b64_json?: string }[]; background?: string };
+      const b64 = out.data?.[0]?.b64_json;
+      if (!b64) throw new AmbiguousError('The provider answered without an image.');
+      const bytes = Buffer.from(b64, 'base64');
+      const info = validateImage(bytes);
+      const note = req.background === 'transparent' && !info.hasAlpha ? 'Provider returned an opaque background; mask it out before approving.' : undefined;
+      return { bytes, mime: info.mime, width: info.width, height: info.height, model: imgCfg.model, note };
+    };
+  return p;
+}
+
+// ---------- Deterministic test provider (CI and local development). Not AI. ----------
+
+function sampleColour(img: { width: number; height: number; data: Uint8Array } | null): [number, number, number] {
+  if (!img) return [90, 110, 200];
+  let r = 0,
+    g = 0,
+    b = 0,
+    n = 0;
+  for (let i = 0; i < img.data.length; i += 16) {
+    if (img.data[i + 3] < 200) continue;
+    r += img.data[i];
+    g += img.data[i + 1];
+    b += img.data[i + 2];
+    n++;
+  }
+  return n ? [r / n, g / n, b / n].map(Math.round) as [number, number, number] : [90, 110, 200];
+}
+
+/** Draws a stick figure following the pose guide's joint markers, or tints the masked region. */
+export function testProvider(): Provider {
+  const W = 256;
+  const H = 512;
+  return {
+    name: 'test-provider',
+    model: 'deterministic-test',
+    async text(req) {
+      await new Promise((r) => setTimeout(r, 20));
+      const beats = (req.excerpt.match(/^Beat \d+/gm) ?? []).length;
+      const out: ScriptSuggestion[] = [];
+      if (beats >= 1) out.push({ beat: 1, change: 'framing', value: 'wide', explanation: 'Open on an establishing shot.' });
+      if (beats >= 2) out.push({ beat: 2, change: 'spacing', value: '96', explanation: 'A longer pause before the reply.' });
+      return { suggestions: out, model: 'deterministic-test' };
+    },
+    async image(req) {
+      await new Promise((r) => setTimeout(r, 30));
+      const decode = (im: LabelledImage | null | undefined) => {
+        const d = im ? dataUrlToBuffer(im.dataUrl) : null;
+        return d ? decodePng(d.bytes) : null;
+      };
+      if (req.operation === 'image.edit' || (req.operation === 'character.variation' && req.source && req.mask)) {
+        const src = decode(req.operation === 'image.edit' ? req.image : req.source);
+        const mask = decode(req.mask);
+        if (!src) throw new NotBilledError('The test provider needs a PNG source.');
+        const out = new Uint8Array(src.data);
+        for (let i = 0; i < out.length; i += 4) {
+          const editable = mask ? mask.data[i + 3] < 128 : true;
+          if (editable && out[i + 3] > 0) {
+            out[i] = Math.min(255, out[i] * 0.4 + 150);
+            out[i + 1] = Math.round(out[i + 1] * 0.5);
+            out[i + 2] = Math.round(out[i + 2] * 0.5);
+          }
+        }
+        return { bytes: encodePng(src.width, src.height, out), mime: 'image/png', width: src.width, height: src.height, model: 'deterministic-test' };
+      }
+      const refs = req.operation === 'character.variation' ? req.references : [];
+      const [r, g, b] = sampleColour(decode(refs[0]));
+      const guide = req.operation === 'character.variation' ? decode(req.poseGuide) : null;
+      const out = new Uint8Array(W * H * 4);
+      // Find joint markers (yellow dots) in the guide and connect them in order of the skeleton.
+      const pts: { x: number; y: number }[] = [];
+      if (guide) {
+        const seen = new Uint8Array(guide.width * guide.height);
+        for (let y = 0; y < guide.height; y += 2)
+          for (let x = 0; x < guide.width; x += 2) {
+            const i = (y * guide.width + x) * 4;
+            if (seen[y * guide.width + x] || !(guide.data[i] > 230 && guide.data[i + 1] > 190 && guide.data[i + 2] < 110)) continue;
+            let sx = 0,
+              sy = 0,
+              n = 0;
+            for (let dy = -14; dy <= 14; dy++)
+              for (let dx = -14; dx <= 14; dx++) {
+                const xx = x + dx;
+                const yy = y + dy;
+                if (xx < 0 || yy < 0 || xx >= guide.width || yy >= guide.height) continue;
+                const j = (yy * guide.width + xx) * 4;
+                if (guide.data[j] > 230 && guide.data[j + 1] > 190 && guide.data[j + 2] < 110) {
+                  seen[yy * guide.width + xx] = 1;
+                  sx += xx;
+                  sy += yy;
+                  n++;
+                }
+              }
+            if (n > 6) pts.push({ x: (sx / n / guide.width) * W, y: (sy / n / guide.height) * H });
+          }
+      }
+      const dot = (cx: number, cy: number, rad: number) => {
+        for (let y = Math.max(0, Math.floor(cy - rad)); y < Math.min(H, cy + rad); y++)
+          for (let x = Math.max(0, Math.floor(cx - rad)); x < Math.min(W, cx + rad); x++)
+            if ((x - cx) ** 2 + (y - cy) ** 2 <= rad * rad) out.set([r, g, b, 255], (y * W + x) * 4);
+      };
+      const list = pts.length ? pts : [{ x: W / 2, y: H * 0.1 }, { x: W / 2, y: H * 0.5 }, { x: W / 2, y: H * 0.9 }];
+      for (const p of list) dot(p.x, p.y, 14);
+      for (let i = 1; i < list.length; i++) {
+        const a = list[i - 1];
+        const c = list[i];
+        for (let t = 0; t <= 1; t += 0.02) dot(a.x + (c.x - a.x) * t, a.y + (c.y - a.y) * t, 7);
+      }
+      // Test hook: prompts containing OPAQUE-TEST get an opaque background, to exercise the review's background removal.
+      if (req.prompt.includes('OPAQUE-TEST')) for (let i = 0; i < out.length; i += 4) if (out[i + 3] === 0) out.set([240, 240, 235, 255], i);
+      return { bytes: encodePng(W, H, out), mime: 'image/png', width: W, height: H, model: 'deterministic-test', note: 'Test provider: deterministic placeholder, not AI.' };
+    },
+  };
+}

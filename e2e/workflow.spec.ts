@@ -104,7 +104,8 @@ test('draw: paint a character, save to the library, summon it in a later chapter
   await page.getByRole('button', { name: /^The new line/ }).click();
   await page.getByRole('button', { name: 'Add an empty panel' }).click();
   await page.getByRole('tab', { name: 'Draw' }).click();
-  await page.locator('.char-head', { hasText: 'Kai' }).click();
+  const kai = page.locator('.char-head', { hasText: 'Kai' });
+  if ((await kai.getAttribute('aria-expanded')) !== 'true') await kai.click();
   await page.getByRole('list', { name: 'Kai variants' }).getByRole('listitem').first().click();
   await expect(page.locator('.toast')).toContainText('Placed Kai');
   await expect(page.locator('.layer-row', { hasText: 'Kai' })).toBeVisible();
