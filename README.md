@@ -1,61 +1,71 @@
-# PanelCraft
+# PanelCraft Studio
 
-A local-first comic editor. You type or paste a conversation and it becomes comic panels. Each bubble, pose, outfit and prop stays separately editable. The idea comes from Microsoft Comic Chat (1996), with one addition: you can revise the comic without losing your earlier choices.
+A comic and webtoon editor for independent creators. You write, stage, draw, letter, revise and publish multi-chapter comics in the browser, and your comics and character libraries stay on your device.
+
+**Draw your cast once. Tell their story in every chapter.** Draw a character in chapter one, save the original art and its layers to the Character Library, and summon that character in chapter eight. You can ask for a new pose or a changed feature drafted from your own references, then inspect it, paint over it, and decide whether it is used once, saved for later, or rolled out to selected panels.
+
+**The resurrection.** In 1996 [Microsoft Comic Chat](https://github.com/microsoft/comic-chat) turned typed conversation into composed comic panels. PanelCraft brings that interaction back: paste dialogue and your saved cast is staged in panels with editable balloons. The difference is that everything stays revisable afterwards.
 
 ## Run
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev                      # http://localhost:5173 (no AI)
+# or, with the AI service:
+npm run build && AI_SECRET=dev npm run server   # http://localhost:8787
 ```
 
-Other commands:
+Requires Node 22 (`.nvmrc`). Authoring targets desktop Chrome and Edge with mouse and pen input; the reader works on phones. Light and dark themes follow the system and can be switched from the menu bar.
 
-| Command | Purpose |
+| Command | |
 |---|---|
-| `npm run build` | Type-check and produce the static build in `dist/` |
-| `npm run preview` | Serve the built app locally |
-| `npm test` | Domain unit tests (Vitest) |
-| `npm run e2e` | Browser workflow tests (Playwright, Chromium; run `npm run build` first) |
+| `npm run typecheck` | Browser and server type checks |
+| `npm test` | Domain, migration-oracle and AI-service unit tests (Vitest) |
+| `npm run build` | Static build in `dist/` (includes the offline service worker) |
+| `npm run e2e` | Browser workflows (Playwright). First run `npx vite preview --port 4173` |
+| `npm run perf` | Performance measurement run → `docs/performance-results.json` |
+| `npm run server` | AI service + static hosting (see [docs/ai-service.md](docs/ai-service.md)) |
+| `npm run ai:smoke` / `ai:approve` | Provider qualification and artist approval |
 
-The app needs Node 22 (see `.nvmrc`). It is built for desktop Chrome or Edge with a window at least 1024 px wide. The reader view works at phone widths.
+## Workspaces
 
-## Structure
+- **Write:** chapter and scene navigator, structured script rows (dialogue, directions, captions, SFX) and paste with speaker mapping to your saved cast. Also storyboard templates, manual beat splitting, panel order and framing, and silent panels. Deleting a line or panel first shows which artwork goes with it.
+- **Draw:** zoom, pan, guides and a layer tree. Pressure brushes (pencil, ink, soft, textured, eraser) with presets, plus fill, gradients, screentones and shapes. Selections: rectangle, ellipse, lasso and magic wand, with add/subtract, invert, feather, clipboard and transform. Layers support raster masks, clipping, 16 blend modes, adjustment layers (brightness/contrast, levels, curves, hue/saturation) and effects (stroke, shadow, blur). Lettering comes as speech, thought, whisper, shout, caption and SFX balloons with tails and reusable styles. The Cast drawer and the context inspector sit alongside.
+- **Publish:** a vertical reader. Webtoon PNG/JPEG strips split between panels, with a preview of any in-panel cut. Print layouts with templates, margins, gutters, trim, bleed and crop marks. Paged PNG/JPEG and RGB PDF (TrimBox/BleedBox) with effective-PPI preflight. Layered 8-bit RGB PSD export and import.
+
+## Character Library
+
+- **Create** a character from selected layers (the editable layer snapshot is kept with the reference), a crop of the panel, or a PNG/JPEG/WebP file. Each character has a stable ID, immutable reference versions with named views, a sheet with traits to carry forward, and swatches.
+- **Summon** from the Cast drawer: search, filter by pose, view, outfit and expression, and see the default and recent variants first. A placement is linked: moving, scaling, flipping or cropping it is panel-local, and it keeps the version it was placed with. "Edit as independent copy" turns it into a panel-only paint layer.
+- **Vary** in the Variation Studio. *New pose or view* uses your references, a pose preset and a 2D mannequin (head, shoulders, elbows, wrists, hips, knees, ankles). *Change a feature* uses a painted mask, and pixels outside the mask are kept. *Combine* does both. The studio shows exactly what will be sent before sending.
+- **Review** drafts next to the original and the guides, on a checkerboard and inside the panel. Options: retry, edit the mask or guide, paint over, remove a flat background, or discard. Approve as **Use in this panel**, **Save to Character Library** (new variant or new version, optionally placed now or made default), or **Replace in linked panels** for selected panels, a scene, a chapter or the whole project. Replacement shows what changes and what is kept, flags paint that may not line up, and undoes in one step.
+
+## Architecture
 
 ```
-src/
-  domain/       Document types, Zod schema + reference checks, commands, inheritance,
-                continuity, undo history. No UI, storage or AI dependencies.
-  script/       Plain-text script parser, speaker mapping, script printer.
-  assets/       Original modular artwork (SVG): 2 characters × 4 heads + 4 bodies,
-                station background, letter. Demo project built from domain commands.
-  render/       Shared PanelRenderLayout (camera, transforms, wrapped lettering,
-                bubble paths, overflow); Canvas PNG export.
-  persistence/  IndexedDB via Dexie (autosave, tab-conflict tokens, error log),
-                upload validation, .panelcraft ZIP archives.
-  app/          Editor store (commands → history → autosave queue), layouts hook, App shell.
-  ui/           Library, Editor (script | panel | inspector), dialogs, reader, SVG renderer.
-e2e/            Playwright end-to-end workflow.
+src/domain/      Schema v3 types, Zod schema + reference checks, commands, resolver, migration (v1/v2 → v3)
+src/legacy/      Frozen v1/v2 resolver and layout: the migration oracle (fixtures/*.layout.json)
+src/render/      buildRenderPlan (the only layout path), worker compositor, tiles, exports
+src/draw/        Brush engine, selections, raster operations
+src/ai/          Wire protocol, client, pose guides, masked compositing, draft runner
+src/publish/     Print layout, paged export, PDF
+src/interchange/ PSD adapter (ag-psd)
+src/persistence/ IndexedDB (Dexie), .panelcraft archives, upload validation
+src/ui/          Studio shell, workspaces, Cast drawer, Variation Studio, dialogs
+server/          Same-origin AI service (node:sqlite), providers, qualification script
+.kiro/           Steering (domain invariants, rendering, compatibility) and the Studio spec
 ```
 
-All edits go through `executeCommand(project, command)`. Each command is validated, advances the revision by one, and records one undo step. Consecutive typing in one field is merged into a single undo step if the pauses are under 1 s. The SVG editor, the reader and the PNG export all draw from the same `PanelRenderLayout`.
+Every document change is a validated command that advances the revision by exactly one and is one undo step. Strokes commit on pointer-up. Undo restores content but advances the revision, so stale previews and stale AI targets are refused rather than misapplied. Raster art is stored as sparse 256 × 256 content-hashed tiles (copy-on-write). The editor, thumbnails, reader, strips, print, PDF and PSD all draw from the same render plan.
 
-## Values chosen for the spec's open questions
+## Documentation
 
-| Question | Value |
-|---|---|
-| Typing group interval | 1000 ms |
-| Minimum lettering size | 18 px (tries 24 → 18 before reporting overflow) |
-| Position bounds | −400…1200 scene units |
-| Scale bounds | 0.25…3 |
-| Arrow-key nudge | 10 units; Shift+arrow: 1 |
-| Duplicating a panel | Does not copy its continuity events |
-| "Crowded" | Two bubbles overlap |
-| Redo | Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y |
-| Deleting the last panel | Allowed (the editor shows its empty state) |
+- [docs/ai-service.md](docs/ai-service.md): configuration, quotas, safety rules, provider qualification
+- [docs/psd-compatibility.md](docs/psd-compatibility.md): PSD matrix verified with psd-tools
+- [docs/performance.md](docs/performance.md): measured results and hardware
+- [docs/demo.md](docs/demo.md): submission demo script
+- [docs/kiro.md](docs/kiro.md): how Kiro was used
 
-## Known deviations from the requirements
+## Licences
 
-- Character instances and bubbles are stored as ID-keyed arrays inside each panel, not as top-level entity maps.
-- There is one prop slot per panel, so the "duplicate visible letter" warning can never trigger and is not implemented.
-- Built-in artwork is SVG. Uploads accept only PNG, JPEG and WebP. Portable files may contain SVG so that the built-in art travels with the project.
+Built-in character, background and prop art is original PanelCraft artwork. Fonts: Comic Neue, Bangers and Patrick Hand (SIL Open Font License, see `public/licenses/`).

@@ -1,0 +1,80 @@
+# AI service
+
+AI features run through a **same-origin Node TypeScript service** in `server/`. The browser never holds provider credentials. The service has no external dependencies beyond Node 22 (`node:sqlite`) and `zod`.
+
+## Run it
+
+```bash
+npm run build                                   # static app → dist/
+AI_SECRET=$(openssl rand -hex 32) npm run server # serves dist/ and /api/ai on :8787
+```
+
+During development, `npm run dev` (port 5173) and `vite preview` (port 4173) proxy `/api` to `localhost:8787`.
+
+### Docker (single image, persistent SQLite volume)
+
+```bash
+AI_SECRET=… AI_IMAGE_PROVIDER=openai AI_TEXT_PROVIDER=openai AI_IMAGE_API_KEY=… AI_TEXT_API_KEY=… docker compose up --build
+```
+
+## Configuration
+
+Text and image endpoints and models are configured independently.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AI_TEXT_PROVIDER` / `AI_IMAGE_PROVIDER` | `none` | `openai` (OpenAI-compatible wire contract), `test` (deterministic placeholder, CI only), or `none` |
+| `AI_TEXT_BASE_URL` / `AI_IMAGE_BASE_URL` | `https://api.openai.com/v1` | Any compatible gateway |
+| `AI_TEXT_MODEL` / `AI_IMAGE_MODEL` | `gpt-5-mini` / `gpt-image-2.5-sunburst` | Model names |
+| `AI_TEXT_API_KEY` / `AI_IMAGE_API_KEY` | `OPENAI_API_KEY` | Credentials, server side only |
+| `AI_SECRET` | random per start | Signs session tokens. Set it, or sessions reset on restart |
+| `AI_TEXT_PER_SESSION_DAY` / `AI_IMAGE_PER_SESSION_DAY` | 5 / 2 | Per anonymous session per UTC day |
+| `AI_SESSIONS_PER_IP_DAY` / `AI_REQUESTS_PER_IP_MINUTE` | 6 / 60 | Secondary IP throttling (IPs are stored only as keyed hashes) |
+| `AI_TEXT_MAX_COST_CENTS` / `AI_IMAGE_MAX_COST_CENTS` | 2 / 30 | Maximum cost reserved per request |
+| `AI_DAILY_CAP_CENTS` / `AI_LIFETIME_CAP_CENTS` | 2000 / 20000 | Global caps |
+| `AI_MAX_CONCURRENCY` | 2 | Provider calls in flight |
+| `AI_MAX_REQUEST_BYTES` / `AI_MAX_IMAGES` | 16 MiB / 6 | Request bounds |
+| `AI_JOB_TTL_HOURS` | 24 (max 24) | Results are deleted when they expire |
+| `AI_POW_BITS` | 18 | Proof-of-work abuse challenge difficulty |
+| `AI_DISABLED=1` or `AI_ADMIN_TOKEN` + `POST /api/ai/admin/kill-switch {"on":true}` | | Kill switch |
+| `AI_TRUST_PROXY=1` | | Use `X-Forwarded-For` behind a reverse proxy |
+
+## Endpoints
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/ai/capabilities` | What is enabled and verified, plus the caller's remaining quota |
+| `POST /api/ai/session/challenge` → `POST /api/ai/session` | Solve the proof-of-work challenge, get a signed anonymous session |
+| `POST /api/ai/jobs` (requires `Idempotency-Key`) | Create a job; a duplicate key returns the existing job |
+| `GET /api/ai/jobs/:id`, `POST /api/ai/jobs/:id/cancel`, `GET /api/ai/jobs/:id/result` | Status, cancel, image bytes (owner session only) |
+
+## Safety rules the service enforces
+
+- Quotas, the cost reservation and the daily and lifetime caps are checked and reserved in one SQLite `BEGIN IMMEDIATE` transaction. Concurrent submits cannot overspend; `server/app.test.ts` covers this.
+- A failure the provider definitely refused (4xx) releases the reservation and the quota. An ambiguous failure (timeout, reset after sending, cancel while running) stays counted and is **never retried automatically**.
+- Output is validated against the operation: suggestions against a strict schema and the beats that were sent, images by format, size and alpha.
+- Logs contain event names, job IDs, operation types, counts and timings only. They never contain prompts, script text or images.
+- On restart, jobs that were in flight are marked failed (ambiguous) and are not resent.
+
+## Provider qualification
+
+A capability is offered to users only after it is verified against the configured provider and models:
+
+```bash
+AI_IMAGE_PROVIDER=openai AI_TEXT_PROVIDER=openai OPENAI_API_KEY=… npm run ai:smoke
+```
+
+The smoke test uses original test art (a procedurally drawn character, "Tessa", with round red glasses, a green scarf and a blue coat) and runs:
+
+1. A script suggestion request (schema-validated).
+2. Image generation with a transparent background.
+3. A masked localized edit (scarf colour): checks the masked area changed. PanelCraft then keeps source pixels outside the mask by compositing.
+4. The **character evaluation set**: two requested poses (running, seated) and one changed viewing angle (profile). Each sends the reference and a **separate labelled pose-guide image**, because the OpenAI-compatible Images API has no dedicated pose conditioning. The script compares silhouette proportions against the reference and looks for the distinctive trait colours.
+
+It writes `server/data/capabilities.json` and an HTML report at `server/data/evaluation/index.html`. **Character variation stays unavailable** until an artist has inspected the report and run `npm run ai:approve`. Changing a model or base URL invalidates the verification.
+
+The checks are heuristics. A successful request does not prove character consistency, which is why every result is a draft the artist reviews.
+
+### Status of this build
+
+The test provider passes the transport, masking and transparency checks. As expected, it does **not** pass the character evaluation, because it is a deterministic placeholder and not a model. No live provider credentials were available during this build, so no real model has been qualified yet. Until `ai:smoke` and `ai:approve` pass on your deployment, the app reports character variation as unavailable, and manual drawing and the library keep working.

@@ -151,3 +151,21 @@ test('portable project restores in a clean profile with all artwork', async ({ b
   await page.screenshot({ path: join(OUT, 'restored.png') });
   await ctx.close();
 });
+
+test('reopens offline after the first visit (service worker cache)', async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await page.getByRole('dialog').getByRole('button', { name: 'Open the demo' }).click();
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
+  await page.waitForFunction(() => navigator.serviceWorker?.controller !== null || navigator.serviceWorker.ready.then(() => true), null, { timeout: 15_000 });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await ctx.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Draw your cast once/ })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: /^Open The Letter/ }).first().click();
+  await expect(page.locator('.canvas-base')).toBeVisible();
+  await ctx.close();
+});

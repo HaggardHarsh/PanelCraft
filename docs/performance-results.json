@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-11-29T12:54:27.255Z",
+  "measuredAt": "2026-11-29T12:56:25.095Z",
   "browser": "chromium 159.0.8154.6",
   "hardware": {
     "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
@@ -9,24 +9,24 @@
   "hundredPanelProject": {
     "panels": 100,
     "typingToFrameMs": {
-      "median": 20.399999976158142,
-      "p95": 25.400000035762787
+      "median": 20.80000001192093,
+      "p95": 25.80000001192093
     },
-    "webtoonExportMs": 1937
+    "webtoonExportMs": 1736
   },
   "paintedPanel": {
     "rasterWidthPx": 4096,
     "strokeCommitMs": [
-      5255,
-      5067,
-      5017,
-      5168,
-      5087,
-      5122,
-      5169,
-      5103
+      1778,
+      1606,
+      1629,
+      1613,
+      1600,
+      1559,
+      1544,
+      1558
     ],
-    "medianStrokeCommitMs": 5122
+    "medianStrokeCommitMs": 1606
   },
   "note": "Stroke time includes pointer input replay at Playwright speed plus tile encoding and commit. Measured headless; real-pen feedback is drawn on a live canvas before commit."
 }

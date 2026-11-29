@@ -193,5 +193,3 @@ export class BrushStroke {
     return { x: Math.floor(b.x0), y: Math.floor(b.y0), w: Math.ceil(b.x1 - b.x0) + 1, h: Math.ceil(b.y1 - b.y0) + 1 };
   }
 }
-
-}
