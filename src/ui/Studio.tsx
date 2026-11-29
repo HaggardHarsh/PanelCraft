@@ -74,6 +74,14 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
   dialogOpen.current = !!dialog;
 
   useEffect(() => resumePending(store), [store]);
+  // Diagnostics hook for measurement runs (performance tests). Goes through the normal command path.
+  useEffect(() => {
+    (window as unknown as { __pc?: unknown }).__pc = {
+      dispatch: (c: Parameters<EditorStore['dispatch']>[0]) => store.dispatch(c),
+      raster: () => Math.round(800 * store.project.canvas.density),
+      panels: () => Object.keys(store.project.panels).length,
+    };
+  }, [store]);
   useEffect(() => {
     if (!toast) return;
     setToastOn(true);

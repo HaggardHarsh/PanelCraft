@@ -68,6 +68,7 @@ export class BrushStroke {
   private smoothed: StrokePoint | null = null;
   private carry = 0;
   bounds = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  private dirty = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
 
   constructor(
     width: number,
@@ -101,6 +102,11 @@ export class BrushStroke {
     }
     this.ctx.drawImage(tip, ox, oy);
     const r = w / 2 + 1;
+    const dd = this.dirty;
+    dd.x0 = Math.min(dd.x0, x - r);
+    dd.y0 = Math.min(dd.y0, y - r);
+    dd.x1 = Math.max(dd.x1, x + r);
+    dd.y1 = Math.max(dd.y1, y + r);
     const b = this.bounds;
     b.x0 = Math.min(b.x0, x - r);
     b.y0 = Math.min(b.y0, y - r);
@@ -153,25 +159,39 @@ export class BrushStroke {
   applyTo(target: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, color: string, opts: { erase?: boolean; alphaLock?: boolean; selection?: CanvasImageSource | null }) {
     const r = this.rect;
     if (!r) return;
-    const w = this.buffer.width;
-    const h = this.buffer.height;
+    // Work only inside the stroke's bounding rectangle.
+    const x = Math.max(0, r.x);
+    const y = Math.max(0, r.y);
+    const w = Math.min(this.buffer.width, r.x + r.w) - x;
+    const h = Math.min(this.buffer.height, r.y + r.h) - y;
+    if (w <= 0 || h <= 0) return;
     const tint = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
     const tc = tint.getContext('2d') as CanvasRenderingContext2D;
     tc.globalAlpha = this.settings.opacity;
-    tc.drawImage(this.buffer, 0, 0);
+    tc.drawImage(this.buffer, x, y, w, h, 0, 0, w, h);
     tc.globalAlpha = 1;
     if (opts.selection) {
       tc.globalCompositeOperation = 'destination-in';
-      tc.drawImage(opts.selection, 0, 0, w, h);
+      tc.drawImage(opts.selection, x, y, w, h, 0, 0, w, h);
     }
     if (!opts.erase) {
       tc.globalCompositeOperation = 'source-in';
       tc.fillStyle = color;
-      tc.fillRect(r.x, r.y, r.w, r.h);
+      tc.fillRect(0, 0, w, h);
     }
     target.save();
     target.globalCompositeOperation = opts.erase ? 'destination-out' : opts.alphaLock ? 'source-atop' : 'source-over';
-    target.drawImage(tint, 0, 0);
+    target.drawImage(tint, x, y);
     target.restore();
   }
+
+  /** Dirty region since the last call (for incremental live previews). */
+  takeDirty(): { x: number; y: number; w: number; h: number } | null {
+    const b = this.dirty;
+    this.dirty = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    if (!Number.isFinite(b.x0)) return null;
+    return { x: Math.floor(b.x0), y: Math.floor(b.y0), w: Math.ceil(b.x1 - b.x0) + 1, h: Math.ceil(b.y1 - b.y0) + 1 };
+  }
+}
+
 }

@@ -15,7 +15,8 @@
     "e2e": "playwright test",
     "server": "node --no-warnings server/main.ts",
     "ai:smoke": "node --no-warnings server/smoke.ts",
-    "ai:approve": "node --no-warnings server/smoke.ts --approve"
+    "ai:approve": "node --no-warnings server/smoke.ts --approve",
+    "perf": "PERF=1 playwright test e2e/perf.spec.ts --reporter=line"
   },
   "dependencies": {
     "@fontsource/bangers": "^5.3.0",

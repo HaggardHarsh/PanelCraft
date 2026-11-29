@@ -19,7 +19,7 @@ interface Props {
 
 type Gesture =
   | { kind: 'pan'; sx: number; sy: number; ox: number; oy: number }
-  | { kind: 'stroke'; stroke: BrushStroke; layerId: ID; target: 'pixels' | 'mask'; erase: boolean; surfacePromise: ReturnType<typeof surfaceFor>; last: Point }
+  | { kind: 'stroke'; stroke: BrushStroke; layerId: ID; target: 'pixels' | 'mask'; erase: boolean; surfacePromise: ReturnType<typeof surfaceFor>; last: Point; liveStarted?: boolean }
   | { kind: 'move'; hit: HitBox; start: Point; cur: Point }
   | { kind: 'tail'; bubbleId: ID; cur: Point }
   | { kind: 'marquee'; start: Point; cur: Point; ellipse: boolean }
@@ -266,28 +266,36 @@ export function Viewport({ store, renderer, onStatus }: Props) {
     } else setGesture({ ...g, cur: p } as Gesture);
   };
 
+  /** Incremental live preview: only the region the stroke touched since the last frame is redrawn. */
   const drawLive = (g: Gesture) => {
     const c = liveRef.current;
-    if (!c || !plan) return;
+    if (!c || !plan || g.kind !== 'stroke') return;
+    const ctx = c.getContext('2d')!;
     if (c.width !== raster.w || c.height !== raster.h) {
       c.width = raster.w;
       c.height = raster.h;
+    } else if (!g.liveStarted) ctx.clearRect(0, 0, c.width, c.height);
+    g.liveStarted = true;
+    const d = g.stroke.takeDirty();
+    if (!d) return;
+    const x = Math.max(0, d.x);
+    const y = Math.max(0, d.y);
+    const w = Math.min(c.width, d.x + d.w) - x;
+    const h = Math.min(c.height, d.y + d.h) - y;
+    if (w <= 0 || h <= 0) return;
+    ctx.save();
+    ctx.clearRect(x, y, w, h);
+    ctx.globalAlpha = g.erase ? 0.85 : g.stroke.settings.opacity;
+    ctx.drawImage(g.stroke.buffer, x, y, w, h, x, y, w, h);
+    ctx.globalAlpha = 1;
+    if (selCanvas && !g.erase) {
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(selCanvas, x, y, w, h, x, y, w, h);
     }
-    const ctx = c.getContext('2d')!;
-    ctx.clearRect(0, 0, c.width, c.height);
-    if (g.kind !== 'stroke') return;
-    const tmp = document.createElement('canvas');
-    tmp.width = raster.w;
-    tmp.height = raster.h;
-    const tc = tmp.getContext('2d')!;
-    if (g.erase) {
-      tc.fillStyle = 'rgba(255,255,255,0.85)';
-      tc.fillRect(0, 0, raster.w, raster.h);
-      tc.globalCompositeOperation = 'destination-in';
-      tc.globalAlpha = 1;
-      tc.drawImage(g.stroke.buffer, 0, 0);
-    } else g.stroke.applyTo(tc, g.target === 'mask' ? 'rgba(220,40,60,0.6)' : tool.color, { selection: selCanvas });
-    ctx.drawImage(tmp, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = g.erase ? '#ffffff' : g.target === 'mask' ? 'rgba(220,40,60,0.6)' : tool.color;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
   };
 
   const onPointerUp = async (e: RPE<HTMLDivElement>) => {
