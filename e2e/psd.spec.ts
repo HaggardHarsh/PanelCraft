@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { openDemo } from './helpers';
 
 const OUT = join(tmpdir(), 'panelcraft-e2e');
 mkdirSync(OUT, { recursive: true });
@@ -10,9 +11,7 @@ const PY = process.env.PSD_READER_PYTHON ?? '/tmp/psdvenv/bin/python';
 
 test('layered PSD export is readable by psd-tools and re-imports into PanelCraft', async ({ page }) => {
   test.skip(!existsSync(PY), 'Independent PSD reader (psd-tools) not installed');
-  await page.goto('/');
-  await page.getByRole('dialog').getByRole('button', { name: 'Open the demo' }).click();
-  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
+  await openDemo(page);
   await page.getByRole('tab', { name: 'Draw' }).click();
 
   // Paint layer with multiply blend, 60% opacity, a mask, inside a group; a clipped layer above it; a hidden layer.
@@ -29,6 +28,9 @@ test('layered PSD export is readable by psd-tools and re-imports into PanelCraft
   await page.getByRole('slider', { name: 'Opacity', exact: true }).fill('60');
   await page.getByRole('button', { name: 'Add mask' }).click();
   await page.getByRole('button', { name: 'Group selected layers' }).click();
+  // A mask on the group itself (regression: group masks were dropped).
+  await page.locator('.layer-row', { hasText: /^Group/ }).first().click();
+  await page.getByRole('button', { name: 'Add mask' }).click();
   await page.locator('.layer-row', { hasText: 'Ink wash' }).click();
   await page.getByRole('button', { name: 'New paint layer' }).click();
   await page.getByLabel('Clip to layer below').check();
@@ -62,9 +64,10 @@ print(json.dumps({"mode": str(psd.color_mode), "depth": psd.depth, "size": psd.s
   writeFileSync(join(OUT, 'psd-reader.json'), JSON.stringify(info, null, 2));
   expect(info.depth).toBe(8);
   expect(['3', 'RGB', 'ColorMode.RGB']).toContain(String(info.mode));
-  expect(info.size).toEqual([1600, 1200]);
+  expect(info.size).toEqual([1600, 1800]);
   const by = (n: string) => info.layers.find((l: { name: string }) => l.name === n);
   expect(by('Group').kind).toBe('group');
+  expect(by('Group').mask).toBe(true);
   expect(by('Ink wash').depth).toBe(1);
   expect(by('Ink wash').blend.toUpperCase()).toBe('MULTIPLY');
   expect(by('Ink wash').opacity).toBeGreaterThan(145);
@@ -72,10 +75,10 @@ print(json.dumps({"mode": str(psd.color_mode), "depth": psd.depth, "size": psd.s
   expect(by('Ink wash').mask).toBe(true);
   expect(info.layers.some((l: { clipping: boolean }) => l.clipping)).toBe(true);
   expect(info.layers.some((l: { visible: boolean }) => !l.visible)).toBe(true);
-  for (const n of ['Mira', 'Arun', 'Background', 'Balloon 1', 'Caption']) expect(by(n), n).toBeTruthy();
+  for (const n of ['Haneul', 'Jiwoo', 'Background', 'Caption', 'Falling petals']) expect(by(n), n).toBeTruthy();
   // The letter is hidden in panel 1, so it has no pixels and is not exported.
-  expect(by('Letter')).toBeUndefined();
-  expect(info.composite).toEqual([1600, 1200]);
+  expect(by('Love letter')).toBeUndefined();
+  expect(info.composite).toEqual([1600, 1800]);
 
   // Re-import the PSD into a new panel.
   await page.getByRole('dialog').getByLabel('Choose a PSD file').setInputFiles(psdPath);
@@ -84,4 +87,42 @@ print(json.dumps({"mode": str(psd.color_mode), "depth": psd.depth, "size": psd.s
   await expect(page.locator('.toast')).toContainText('Imported');
   await expect(page.locator('.layer-row', { hasText: 'Ink wash' })).toBeVisible();
   await expect(page.locator('.layer-row', { hasText: 'Ink wash' }).locator('.mask-chip')).toBeVisible();
+});
+
+test('print-page PSD matches the print page size and carries crop marks', async ({ page }) => {
+  test.skip(!existsSync(PY), 'Independent PSD reader (psd-tools) not installed');
+  await openDemo(page);
+  await page.getByRole('tab', { name: 'Publish' }).click();
+  await page.getByRole('tab', { name: /Print pages/ }).click();
+  await page.getByRole('button', { name: /Create print layout/ }).click();
+  const png = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Pages as PNG' }).click();
+  const pngPath = join(OUT, 'page-png.zip');
+  await (await png).saveAs(pngPath);
+  await page.getByRole('button', { name: 'File' }).click();
+  await page.getByRole('menuitem', { name: /Photoshop/ }).click();
+  await expect(page.getByRole('dialog').getByText(/Episode 1: The Note/)).toBeVisible();
+  const dl = page.waitForEvent('download');
+  await page.getByRole('dialog').getByRole('button', { name: /^Export \d+ pages?/ }).click();
+  const zipPath = join(OUT, 'pages-psd.zip');
+  await (await dl).saveAs(zipPath);
+  const script = `
+import json, sys, zipfile, io
+from psd_tools import PSDImage
+from PIL import Image
+def first(path, ext):
+    z = zipfile.ZipFile(path) if zipfile.is_zipfile(path) else None
+    if z is None: return open(path, 'rb').read()
+    name = sorted(n for n in z.namelist() if n.endswith(ext))[0]
+    return z.read(name)
+psd = PSDImage.open(io.BytesIO(first(sys.argv[1], '.psd')))
+png = Image.open(io.BytesIO(first(sys.argv[2], '.png')))
+print(json.dumps({"size": psd.size, "png": png.size, "names": [l.name for l in psd]}))
+`;
+  const scriptPath = join(OUT, 'read_pages.py');
+  writeFileSync(scriptPath, script);
+  const info = JSON.parse(execFileSync(PY, [scriptPath, zipPath, pngPath], { encoding: 'utf8' }));
+  expect(info.names).toContain('Crop marks');
+  expect(info.names.some((n: string) => /^Panel \d+$/.test(n))).toBe(true);
+  expect(info.size).toEqual(info.png);
 });

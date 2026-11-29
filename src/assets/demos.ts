@@ -103,8 +103,8 @@ const DEMO_SPECS: DemoSpec[] = [
         height: 820,
         framing: 'medium',
         cast: [
-          { who: 'haneul', x: 250, facing: 'right' },
-          { who: 'jiwoo', x: 520, facing: 'left', expression: 'surprised' },
+          { who: 'haneul', x: 310, facing: 'right' },
+          { who: 'jiwoo', x: 500, facing: 'left', expression: 'surprised' },
         ],
         lines: [{ who: 'jiwoo', text: 'This letter… you wrote it? For me?', at: [330, 30, 300] }],
       },
@@ -125,8 +125,8 @@ const DEMO_SPECS: DemoSpec[] = [
         height: 820,
         framing: 'medium',
         cast: [
-          { who: 'haneul', x: 260, facing: 'right', expression: 'angry', pose: 'action' },
-          { who: 'jiwoo', x: 540, facing: 'left', expression: 'blush' },
+          { who: 'haneul', x: 300, facing: 'right', expression: 'angry', pose: 'action' },
+          { who: 'jiwoo', x: 510, facing: 'left', expression: 'blush' },
         ],
         prop: { holder: 'haneul' },
         lines: [{ who: 'haneul', kind: 'shout', text: 'Then give it back if you don’t want it!', at: [360, 26, 320] }],
@@ -197,9 +197,9 @@ const DEMO_SPECS: DemoSpec[] = [
       {
         height: 1000,
         framing: 'wide',
-        creature: { x: 560, y: 360, scale: 1 },
+        creature: { x: 390, y: 330, scale: 0.85 },
         overlays: [{ key: 'ov-lightning', blend: 'screen', opacity: 0.8 }],
-        cast: [{ who: 'rhen', x: 240, facing: 'right', scale: 0.8, pose: 'action', expression: 'angry' }],
+        cast: [{ who: 'rhen', x: 150, facing: 'right', scale: 0.8, pose: 'action', expression: 'angry' }],
         lines: [{ sfx: 'GRRRAAAH', style: 'style_sfx_red', at: [250, 40, 520], rot: -6 }],
       },
       {
@@ -218,7 +218,7 @@ const DEMO_SPECS: DemoSpec[] = [
         height: 1100,
         framing: 'wide',
         bg: 'fx-impact',
-        creature: { x: 600, y: 330, scale: 0.9 },
+        creature: { x: 450, y: 320, scale: 0.8 },
         overlays: [{ key: 'ov-energy-slash', blend: 'screen' }],
         cast: [{ who: 'rhen', x: 300, facing: 'right', scale: 0.86, pose: 'action', expression: 'powered' }],
         lines: [{ sfx: 'KRAAANG!', style: 'style_sfx_cyan', at: [240, 40, 520], rot: -8 }],
@@ -283,8 +283,8 @@ const DEMO_SPECS: DemoSpec[] = [
         height: 860,
         framing: 'medium',
         cast: [
-          { who: 'elara', x: 250, facing: 'right', expression: 'neutral' },
-          { who: 'kael', x: 540, facing: 'left', expression: 'smile' },
+          { who: 'elara', x: 300, facing: 'right', expression: 'neutral' },
+          { who: 'kael', x: 505, facing: 'left', expression: 'smile' },
         ],
         lines: [{ who: 'kael', text: 'Lady Elara. You dropped this.', at: [300, 30, 280] }],
       },
@@ -456,7 +456,7 @@ const DEMO_SPECS: DemoSpec[] = [
       {
         height: 1100,
         framing: 'wide',
-        bg: 'fx-speed-horizontal',
+        bg: 'fx-speed-neon',
         overlays: [{ key: 'ov-energy-slash', blend: 'screen' }, 'ov-rain'],
         cast: [{ who: 'vex', x: 330, facing: 'right', scale: 0.9, pose: 'action', expression: 'powered' }],
         prop: { visible: false },

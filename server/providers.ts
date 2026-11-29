@@ -211,7 +211,8 @@ export function testProvider(): Provider {
       return { suggestions: out, model: 'deterministic-test' };
     },
     async image(req) {
-      await new Promise((r) => setTimeout(r, 30));
+      // Test hook: prompts containing SLOW-TEST take a few seconds, to exercise leaving the editor mid-job.
+      await new Promise((r) => setTimeout(r, req.prompt.includes('SLOW-TEST') ? 3000 : 30));
       const decode = (im: LabelledImage | null | undefined) => {
         const d = im ? dataUrlToBuffer(im.dataUrl) : null;
         return d ? decodePng(d.bytes) : null;

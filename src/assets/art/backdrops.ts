@@ -250,6 +250,20 @@ function speedHorizontal(): string {
   return svgDoc(FW, FH, `<rect width="${FW}" height="${FH}" fill="url(#sh-bg)"/>${lines}`, defs);
 }
 
+function speedNeon(): string {
+  const r = rng(69);
+  const defs = lin('sn-bg', [[0, '#140a30'], [0.5, '#3a1270'], [1, '#0a1838']], 1, 0);
+  let lines = '';
+  for (let i = 0; i < 150; i++) {
+    const y = r() * FH;
+    const x = r() * FW * 0.6;
+    const len = 200 + r() * 600;
+    const t = 1 + r() * 4;
+    lines += `<path d="M${n(x)} ${n(y)} L${n(x + len)} ${n(y - t / 2)} L${n(x + len)} ${n(y + t / 2)} Z" fill="${['#ff3fd2', '#3ff0e0', '#ffffff', '#8a5cff'][i % 4]}" opacity="${n(0.4 + r() * 0.6)}"/>`;
+  }
+  return svgDoc(FW, FH, `<rect width="${FW}" height="${FH}" fill="url(#sn-bg)"/>${lines}`, defs);
+}
+
 function shoujoBokeh(): string {
   const r = rng(71);
   const defs = lin('sb-bg', [[0, '#ffd1e8'], [0.5, '#ffe9f3'], [1, '#e8d6ff']]) + blur('sb-b', 3);
@@ -477,6 +491,7 @@ export const ART: ArtPiece[] = [
   { key: 'neon-alley', kind: 'backdrop', name: 'Neon alley', hint: 'Rain-wet street under neon signs', width: W, height: H, svg: neonAlley() },
   { key: 'fx-speed-radial', kind: 'effect', name: 'Focus lines', hint: 'Radial speed lines for a big moment', width: FW, height: FH, svg: speedRadial() },
   { key: 'fx-speed-horizontal', kind: 'effect', name: 'Speed lines', hint: 'Horizontal motion streaks', width: FW, height: FH, svg: speedHorizontal() },
+  { key: 'fx-speed-neon', kind: 'effect', name: 'Neon speed lines', hint: 'Magenta and cyan streaks at night', width: FW, height: FH, svg: speedNeon() },
   { key: 'fx-shoujo-bokeh', kind: 'effect', name: 'Romance bokeh', hint: 'Soft pink light, sparkles and petals', width: FW, height: FH, svg: shoujoBokeh() },
   { key: 'fx-dramatic', kind: 'effect', name: 'Dramatic light', hint: 'Dark flashback tone with light beams', width: FW, height: FH, svg: dramatic() },
   { key: 'fx-golden-glow', kind: 'effect', name: 'Golden glow', hint: 'Radiant rays for a reveal', width: FW, height: FH, svg: goldenGlow() },

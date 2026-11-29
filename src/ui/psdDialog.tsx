@@ -80,7 +80,9 @@ export function PsdDialog({ store, renderer, onClose }: { store: EditorStore; re
           </button>
           {layouts.map((l) => (
             <div className="row" key={l.id}>
-              <span className="small">{l.name}</span>
+              <span className="small">
+                {l.name} · {project.chapters[l.chapterId]?.title ?? 'deleted chapter'}
+              </span>
               <button
                 className="btn sm"
                 disabled={busy}

@@ -7,12 +7,11 @@ import { join } from 'node:path';
 test('performance: 100-panel project and a painted 4096 px panel', async ({ page, browserName }) => {
   test.setTimeout(300_000);
   await page.goto('/');
-  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'New comic' }).click();
   await expect(page.locator('.save-pill')).toHaveText(/Saved locally|Unsaved changes|Saving/, { timeout: 15_000 });
 
   // 100 panels across 2 scenes via paste (beats of two lines each).
-  const beats = (n: number, off: number) => Array.from({ length: n }, (_, i) => `[Beat ${i + off}]\nMira: Line ${i + off} for the long chapter.\nArun: Reply ${i + off}.`).join('\n\n');
+  const beats = (n: number, off: number) => Array.from({ length: n }, (_, i) => `[Beat ${i + off}]\nKai: Line ${i + off} for the long chapter.\nMina: Reply ${i + off}.`).join('\n\n');
   for (const [n, off] of [
     [50, 1],
     [50, 51],

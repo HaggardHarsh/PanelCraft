@@ -1,0 +1,27 @@
+import { expect, type Page } from '@playwright/test';
+
+export function watch(page: Page) {
+  const errors: string[] = [];
+  const external: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes('/api/ai') && errors.push(m.text()));
+  page.on('request', (r) => {
+    const u = r.url();
+    if (!u.startsWith('http://localhost') && !u.startsWith('blob:') && !u.startsWith('data:')) external.push(u);
+  });
+  return { errors, external };
+}
+
+/** Open a demo comic from the gallery (demos are never shown unless asked for). */
+export async function openDemo(page: Page, title = 'Petals on the Rooftop') {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Browse demos' }).click();
+  await page.getByRole('button', { name: `Open demo ${title}` }).click();
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 20_000 });
+}
+
+export async function newComic(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New comic' }).click();
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
+}
