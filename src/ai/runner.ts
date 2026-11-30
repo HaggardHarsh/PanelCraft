@@ -141,7 +141,7 @@ export async function variantFigure(store: EditorStore, variantId: ID): Promise<
   return meta.hash;
 }
 
-const running = new Map<ID, AbortController>();
+const running = new Map<ID, { ctrl: AbortController; projectId: ID }>();
 
 /** Create a pending draft and dispatch the job. The draft ID is the idempotency key, so a duplicate submit never bills twice. */
 export async function startVariation(store: EditorStore, input: VariationInput, prepared: PreparedRequest): Promise<ID> {
@@ -175,16 +175,22 @@ const knownJobIds = new Map<ID, string>();
 
 async function runJob(origin: EditorStore, draftId: ID, prepared: PreparedRequest, existingJobId?: string) {
   const ctrl = new AbortController();
-  running.set(draftId, ctrl);
   const projectId = origin.project.id;
+  running.set(draftId, { ctrl, projectId });
   // The author may leave and reopen the project while the job runs: always apply to the newest store.
   const store = () => liveStore(projectId) ?? origin;
+  /** A discarded draft or a deleted comic is never updated again. */
+  const gone = () => {
+    const s = store();
+    return s.getState().deleted || !s.project.drafts[draftId] || s.project.drafts[draftId].status === 'discarded';
+  };
   const apply = (cmd: Parameters<EditorStore['applySystem']>[0]) => {
     const r = store().applySystem(cmd);
     if (!r.ok) throw new Error(r.error);
     return r;
   };
   const fail = (msg: string) => {
+    if (gone()) return;
     const r = store().applySystem({ type: 'updateDraft', draftId, patch: { status: 'failed', error: msg.slice(0, 900) } });
     if (!r.ok) void logError(`Draft ${draftId} could not be marked failed: ${r.error}`);
   };
@@ -194,6 +200,7 @@ async function runJob(origin: EditorStore, draftId: ID, prepared: PreparedReques
       const job = await ai.createJob(prepared.job, draftId, ctrl.signal);
       jobId = job.id;
       knownJobIds.set(draftId, jobId);
+      if (gone()) return;
       apply({ type: 'updateDraft', draftId, patch: { provider: { name: 'panelcraft-ai', model: '', jobId } } });
     }
     const done = await ai.wait(jobId, ctrl.signal);
@@ -203,8 +210,8 @@ async function runJob(origin: EditorStore, draftId: ID, prepared: PreparedReques
     }
     let blob = await ai.result(jobId);
     // Keep source pixels outside the mask for localized edits.
+    if (gone()) return; // Discarded or deleted while the job ran.
     const d = store().project.drafts[draftId];
-    if (!d) return; // The draft was discarded while the job ran.
     if (d.request.mode === 'feature' && !prepared.sourcePng && d.request.sourceAsset) {
       const src = store().assets.get(d.request.sourceAsset);
       if (src) prepared.sourcePng = (await toPng(src, 1024)).blob;
@@ -222,7 +229,9 @@ async function runJob(origin: EditorStore, draftId: ID, prepared: PreparedReques
         blob = await compositePatch(prepared.sourcePng, blob, painted);
       }
     }
+    if (gone()) return;
     const meta = await registerBlob(store(), blob, 'draft', `Draft ${draftId.slice(-6)}`);
+    if (gone()) return;
     apply({
       type: 'batch',
       label: 'Draft ready',
@@ -241,7 +250,23 @@ async function runJob(origin: EditorStore, draftId: ID, prepared: PreparedReques
 }
 
 export function cancelDraft(draftId: ID) {
-  running.get(draftId)?.abort();
+  running.get(draftId)?.ctrl.abort();
+}
+
+/** Discard a draft: stop its job and mark it discarded, so a late result cannot bring it back. */
+export function discardDraft(store: EditorStore, draftId: ID) {
+  cancelDraft(draftId);
+  knownJobIds.delete(draftId);
+  return store.applySystem({ type: 'updateDraft', draftId, patch: { status: 'discarded' } });
+}
+
+/** Stop every job for a comic (it is being deleted). */
+export function cancelProjectJobs(projectId: ID) {
+  for (const [draftId, r] of running)
+    if (r.projectId === projectId) {
+      r.ctrl.abort();
+      knownJobIds.delete(draftId);
+    }
 }
 
 /** After reopening a project, keep waiting for jobs that were still running. Never resubmits. */

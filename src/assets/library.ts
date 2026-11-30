@@ -101,15 +101,11 @@ export function defaultMode(a: ArtPiece): InsertMode {
 }
 
 /** Commands that place library art. The caller registers the asset blob in the session store first. */
-export function insertArtCommands(project: Project, a: ArtPiece, meta: AssetMeta, target: { sceneId: ID; panelId: ID | null }, mode: InsertMode = defaultMode(a), opts: { layerId?: ID; blend?: BlendMode; opacity?: number; propId?: ID; holder?: ID | null } = {}): { label: string; commands: Command[] } {
+export function insertArtCommands(project: Project, a: ArtPiece, meta: AssetMeta, target: { sceneId: ID; panelId: ID | null }, mode: InsertMode = defaultMode(a), opts: { layerId?: ID; blend?: BlendMode; opacity?: number; propId?: ID; holder?: ID | null; scope?: 'scene' | 'location' } = {}): { label: string; commands: Command[] } {
   const reg: Command[] = project.assets[meta.hash] ? [] : [{ type: 'registerAsset', meta }];
   const scene = project.scenes[target.sceneId];
-  if (mode === 'scene-backdrop') {
-    const loc = scene.locationId ? project.locations[scene.locationId] : null;
-    if (loc) return { label: `Backdrop: ${a.name}`, commands: [...reg, { type: 'updateLocation', locationId: loc.id, patch: { backgroundAsset: meta.hash } }] };
-    const locationId = newId('loc');
-    return { label: `Backdrop: ${a.name}`, commands: [...reg, { type: 'addLocation', id: locationId, name: a.name, backgroundAsset: meta.hash }, { type: 'updateScene', sceneId: scene.id, patch: { locationId } }] };
-  }
+  if (mode === 'scene-backdrop')
+    return { label: `Backdrop: ${a.name}`, commands: [...reg, { type: 'setSceneBackdrop', sceneId: scene.id, backgroundAsset: meta.hash, scope: opts.scope ?? 'scene', name: scene.locationId ? undefined : a.name }] };
   if (mode === 'prop') {
     const propId = opts.propId ?? newId('prop');
     const cmds: Command[] = [...reg, { type: 'addProp', id: propId, name: a.name, asset: meta.hash }];

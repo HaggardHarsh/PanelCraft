@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createBlankProject } from '../assets/blank';
 import { validateProject } from '../domain/schema';
-import { db, loadProject } from '../persistence/db';
+import { db, deleteProject, loadProject, recoverUnsavedProjects } from '../persistence/db';
+import { sha256Hex } from '../persistence/hash';
 import { readRecovery } from '../persistence/recovery';
 
 // Minimal synchronous localStorage for the reload snapshot.
@@ -26,6 +27,7 @@ beforeEach(async () => {
   mem.clear();
   await db.projects.clear();
   await db.blobs.clear();
+  await db.tombstones.clear();
 });
 
 describe('saving', () => {
@@ -114,5 +116,76 @@ describe('saving', () => {
     a.applySystem({ type: 'setTitle', title: 'Ghost' });
     await a.flush();
     expect((await stored(a.project.id))?.title).toBe('Arrived later');
+  });
+
+  it('keeps the snapshot when an earlier save finishes during the reload', async () => {
+    const s = new EditorStore(createBlankProject(), null, new AssetStore());
+    await s.saveNow();
+    s.dispatch({ type: 'setTitle', title: 'First edit' });
+    const inFlight = s.flush(); // Still running when the page goes away.
+    for (let i = 0; i < 20 && s.getState().saveStatus !== 'saving'; i++) await Promise.resolve();
+    expect(s.getState().saveStatus).toBe('saving');
+    s.dispatch({ type: 'setTitle', title: 'Second edit' });
+    expect(s.snapshotForUnload()).toBe(true);
+    s.supersede(); // Page gone: no further saves start.
+    await inFlight; // ...but the one already running completes.
+    expect((await stored(s.project.id))?.title).toBe('First edit');
+    const loaded = await loadProject(s.project.id);
+    expect(loaded.recovered).toBe(true);
+    expect(loaded.project.title).toBe('Second edit');
+  });
+
+  it('keeps artwork that was still queued for storage when the page went away', async () => {
+    // Blob writes never complete: the page died before IndexedDB committed them.
+    const assets = new AssetStore({ write: () => new Promise(() => {}) });
+    const s = new EditorStore(createBlankProject(), null, assets);
+    await s.saveNow();
+    const bytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>');
+    const hash = await sha256Hex(bytes);
+    assets.add(hash, new Blob([bytes], { type: 'image/svg+xml' }), 'new', bytes);
+    s.dispatch({ type: 'registerAsset', meta: { hash, role: 'image', mime: 'image/svg+xml', width: 10, height: 10, name: 'New art', provenance: 'test', anchors: {} } });
+    expect(s.snapshotForUnload()).toBe(true);
+    s.supersede();
+    const loaded = await loadProject(s.project.id);
+    expect(loaded.recovered).toBe(true);
+    expect(loaded.project.assets[hash]?.name).toBe('New art');
+    expect(await (loaded.blobs.get(hash) ?? new Blob()).text()).toContain('<svg');
+  });
+
+  it('does not report a kept snapshot when artwork bytes are not readable yet', async () => {
+    const assets = new AssetStore({ write: () => new Promise(() => {}) });
+    const s = new EditorStore(createBlankProject(), null, assets);
+    await s.saveNow();
+    const bytes = new TextEncoder().encode('x');
+    const hash = await sha256Hex(bytes);
+    assets.add(hash, new Blob([bytes], { type: 'image/png' })); // No bytes passed: read asynchronously.
+    s.dispatch({ type: 'registerAsset', meta: { hash, role: 'image', mime: 'image/png', width: 1, height: 1, name: 'x', provenance: 'test', anchors: {} } });
+    expect(s.snapshotForUnload()).toBe(false);
+  });
+
+  it('a late result never recreates a deleted comic', async () => {
+    const s = new EditorStore(createBlankProject(), null, new AssetStore());
+    await s.saveNow();
+    s.dispose(); // Author went back to Home...
+    await deleteProject(s.project.id); // ...and deleted it (or another tab did).
+    s.applySystem({ type: 'setTitle', title: 'Late result' });
+    await s.flush();
+    expect(await stored(s.project.id)).toBeUndefined();
+    expect(s.getState().deleted).toBe(true);
+    expect((await s.saveNow()).ok).toBe(false);
+    // A fresh store for the same ID cannot recreate it either.
+    const again = new EditorStore({ ...s.project, revision: s.project.revision + 1 }, null, new AssetStore());
+    await again.flush();
+    expect(await stored(s.project.id)).toBeUndefined();
+  });
+
+  it('a reload snapshot never recreates a deleted comic', async () => {
+    const s = new EditorStore(createBlankProject(), null, new AssetStore());
+    s.snapshotForUnload();
+    s.supersede();
+    await deleteProject(s.project.id);
+    await recoverUnsavedProjects();
+    expect(await stored(s.project.id)).toBeUndefined();
+    await expect(loadProject(s.project.id)).rejects.toThrow();
   });
 });

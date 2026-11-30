@@ -7,7 +7,7 @@ import { deleteProject, loadProject, logError, recoverUnsavedProjects, saveProje
 import { RenderService } from '../render/service';
 import { Home } from '../ui/Home';
 import { Studio } from '../ui/Studio';
-import { AssetStore, EditorStore } from './store';
+import { AssetStore, EditorStore, liveStore } from './store';
 import { useTheme } from './theme';
 
 const OPEN_KEY = 'panelcraft.open';
@@ -160,7 +160,13 @@ export function App() {
         assets.addAll(blobs);
         openStore(project, null);
       }}
-      onDelete={deleteProject}
+      onDelete={async (id) => {
+        // Stop the comic's open store and AI jobs first, so nothing can write it back.
+        liveStore(id)?.markDeleted();
+        const { cancelProjectJobs } = await import('../ai/runner');
+        cancelProjectJobs(id);
+        await deleteProject(id);
+      }}
       onImport={async (file) => {
         try {
           const r = await validateProjectArchive(file);

@@ -204,6 +204,8 @@ function PanelProps({ store, project, panelId, actions }: { store: EditorStore; 
 export function SceneProps({ store, project, sceneId, actions }: { store: EditorStore; project: Project; sceneId: ID; actions: InspectorActions }) {
   const scene = project.scenes[sceneId];
   const backgrounds = Object.values(project.assets).filter((a) => a.role === 'background');
+  const sharedWith = scene.locationId ? Object.values(project.scenes).filter((x) => x.id !== sceneId && x.locationId === scene.locationId).length : 0;
+  const [allAtLocation, setAllAtLocation] = useState(false);
   return (
     <div className="section">
       <div className="section-title">Scene: {scene.title}</div>
@@ -224,7 +226,7 @@ export function SceneProps({ store, project, sceneId, actions }: { store: Editor
           <select
             id="scene-bg"
             value={project.locations[scene.locationId]?.backgroundAsset ?? ''}
-            onChange={(e) => store.dispatch({ type: 'updateLocation', locationId: scene.locationId!, patch: { backgroundAsset: e.target.value || null } })}
+            onChange={(e) => store.dispatch({ type: 'setSceneBackdrop', sceneId, backgroundAsset: e.target.value || null, scope: allAtLocation ? 'location' : 'scene' })}
           >
             <option value="">None</option>
             {backgrounds.map((a) => (
@@ -234,6 +236,11 @@ export function SceneProps({ store, project, sceneId, actions }: { store: Editor
             ))}
           </select>
         </div>
+      )}
+      {sharedWith > 0 && (
+        <label className="small muted" style={{ display: 'block', marginBottom: 6 }}>
+          <input type="checkbox" checked={allAtLocation} onChange={(e) => setAllAtLocation(e.target.checked)} /> Backdrop changes apply to all {sharedWith + 1} scenes at this location
+        </label>
       )}
       <button className="btn sm" style={{ alignSelf: 'flex-start', marginBottom: 6 }} onClick={() => actions.browseArt('backdrop')}>
         Browse backdrops…

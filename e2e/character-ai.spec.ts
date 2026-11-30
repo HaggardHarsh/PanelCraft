@@ -140,3 +140,33 @@ test('a draft that finishes after leaving and reopening the comic still becomes 
   await page.getByRole('tab', { name: 'Draw' }).click();
   await expect(page.getByRole('button', { name: /Draft for Haneul: ready/ })).toBeVisible({ timeout: 10_000 });
 });
+
+test('deleting a comic while its draft is running does not bring the comic back', async ({ page, context }) => {
+  await openDemoDraw(page);
+  await requestPose(page, 'Standing', 'SLOW-TEST');
+  await page.getByRole('button', { name: 'Back to projects' }).click();
+  await page.getByRole('button', { name: 'Delete Petals on the Rooftop' }).click();
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByRole('button', { name: 'Open Petals on the Rooftop' })).toHaveCount(0);
+  await page.waitForTimeout(4500); // The test provider finishes the job after 3 s.
+  const fresh = await context.newPage();
+  await fresh.goto('/');
+  await expect(fresh.getByText(/No comics yet/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/No comics yet/)).toBeVisible();
+});
+
+test('a discarded pending draft stays discarded when its job finishes', async ({ page }) => {
+  await openDemoDraw(page);
+  await requestPose(page, 'Standing', 'SLOW-TEST');
+  await page.getByRole('button', { name: /Draft for Haneul: pending/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByRole('button', { name: /Draft for Haneul/ })).toHaveCount(0);
+  await page.waitForTimeout(4500);
+  await expect(page.getByRole('button', { name: /Draft for Haneul/ })).toHaveCount(0);
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 10_000 });
+  await page.reload();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await expect(page.locator('.char-head', { hasText: 'Haneul' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Draft for Haneul/ })).toHaveCount(0);
+});

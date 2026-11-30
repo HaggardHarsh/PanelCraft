@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { validateProject } from '../domain/schema';
 import type { Project } from '../domain/types';
-import { clearRecovery, readRecovery, recoveryIds } from './recovery';
+import { clearRecovery, fromBase64, readRecovery, recoveryIds, tokenSession } from './recovery';
 import { referencedBlobs } from './refs';
 
 export interface StoredProject {
@@ -35,10 +35,13 @@ class PanelCraftDB extends Dexie {
   blobs!: Table<StoredBlob, string>;
   errors!: Table<{ id?: number; at: number; message: string }, number>;
   backups!: Table<StoredBackup, number>;
+  /** Permanently deleted project IDs. No save, recovery snapshot or late AI result may recreate them. */
+  tombstones!: Table<{ id: string; at: number }, string>;
   constructor() {
     super('panelcraft');
     this.version(1).stores({ projects: 'id, updatedAt', blobs: 'hash', errors: '++id, at' });
     this.version(2).stores({ projects: 'id, updatedAt', blobs: 'hash', errors: '++id, at', backups: '++id, projectId' });
+    this.version(3).stores({ projects: 'id, updatedAt', blobs: 'hash', errors: '++id, at', backups: '++id, projectId', tombstones: 'id' });
   }
 }
 
@@ -50,7 +53,16 @@ export class SaveConflictError extends Error {
   }
 }
 
+export class ProjectDeletedError extends Error {
+  constructor() {
+    super('This comic was deleted, so changes to it are no longer saved.');
+  }
+}
+
 const token = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+/** A new editing-session ID. Saves from one session use tokens `${session}.${n}` (see tokenSession). */
+export const newSession = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 export function blobHashes(project: Project): string[] {
   return [...new Set([...Object.keys(project.assets), ...referencedBlobs(project).tiles])];
@@ -58,12 +70,16 @@ export function blobHashes(project: Project): string[] {
 
 /**
  * Write the project and any missing blobs in one transaction.
- * Fails with SaveConflictError when the stored token differs from the one this tab last saw.
+ * Fails with SaveConflictError when the stored token differs from the one this tab last saw, and with
+ * ProjectDeletedError when the project was deleted (it is never recreated by a save).
  */
-export async function saveProject(project: Project, getBlob: (hash: string) => Blob | undefined, expectedToken: string | null): Promise<string> {
-  const next = token();
-  await db.transaction('rw', db.projects, db.blobs, async () => {
+export async function saveProject(project: Project, getBlob: (hash: string) => Blob | undefined, expectedToken: string | null, nextToken: string = token()): Promise<string> {
+  const next = nextToken;
+  await db.transaction('rw', db.projects, db.blobs, db.tombstones, async () => {
+    if (await db.tombstones.get(project.id)) throw new ProjectDeletedError();
     const existing = await db.projects.get(project.id);
+    // A row that was saved before and is now gone was deleted (possibly by an older version without tombstones).
+    if (!existing && expectedToken !== null) throw new ProjectDeletedError();
     if (existing && existing.saveToken !== expectedToken) throw new SaveConflictError();
     const hashes = blobHashes(project);
     const have = await db.blobs.bulkGet(hashes);
@@ -103,27 +119,39 @@ export interface LoadedProject {
   recovered: boolean;
 }
 
-async function allBlobsStored(project: Project): Promise<boolean> {
-  const hashes = blobHashes(project);
-  const keys = await db.blobs.where('hash').anyOf(hashes).primaryKeys();
-  return new Set(keys).size === hashes.length;
-}
-
 /**
- * Apply a reload snapshot when it builds on the stored version (same token), is newer, validates,
- * and every blob it references is already stored. Otherwise the snapshot is discarded.
+ * Apply a reload snapshot when it builds on the stored version and is newer. It builds on it when it
+ * was taken on top of the stored token, or when the stored version was written later by the same
+ * editing session (a save that finished while the page was reloading). Artwork the snapshot carries
+ * is written first; any other missing artwork means the snapshot cannot be applied.
  */
 async function applyRecovery(id: string, stored: StoredProject | undefined): Promise<boolean> {
   const rec = readRecovery(id);
   if (!rec) return false;
-  const base = stored ? stored.saveToken : null;
-  const newer = stored ? rec.revision > stored.revision : true;
-  const v = rec.token === base && newer ? validateProject(rec.doc) : null;
-  if (!v?.ok || v.project.id !== id || !(await allBlobsStored(v.project))) {
+  const discard = (why: string) => {
     clearRecovery(id);
+    void logError(`Reload snapshot for ${id} discarded: ${why}`);
     return false;
+  };
+  if (await db.tombstones.get(id)) return discard('the comic was deleted');
+  if (stored) {
+    const sameBase = rec.token === stored.saveToken;
+    const sameSession = tokenSession(stored.saveToken) === rec.session;
+    if (!sameBase && !sameSession) return discard('another tab saved a different version');
+    if (rec.revision <= stored.revision) {
+      clearRecovery(id); // Already saved: nothing to restore.
+      return false;
+    }
   }
-  await saveProject(v.project, () => undefined, base);
+  const v = validateProject(rec.doc);
+  if (!v.ok) return discard(v.errors[0]);
+  if (v.project.id !== id) return discard('the snapshot belongs to another comic');
+  const carried = new Map(Object.entries(rec.blobs).map(([h, b]) => [h, new Blob([fromBase64(b.data) as BlobPart], { type: b.mime })]));
+  const hashes = blobHashes(v.project);
+  const have = await db.blobs.bulkGet(hashes);
+  const lost = hashes.filter((h, i) => !have[i] && !carried.has(h));
+  if (lost.length) return discard(`${lost.length} artwork file(s) were not stored`);
+  await saveProject(v.project, (h) => carried.get(h), stored?.saveToken ?? null);
   clearRecovery(id);
   return true;
 }
@@ -133,8 +161,9 @@ export async function recoverUnsavedProjects(): Promise<void> {
   for (const id of recoveryIds()) {
     try {
       if (!(await db.projects.get(id))) await applyRecovery(id, undefined);
-    } catch {
+    } catch (e) {
       clearRecovery(id);
+      void logError(`Reload snapshot for ${id} discarded: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 }
@@ -149,7 +178,7 @@ export async function loadProject(id: string): Promise<LoadedProject> {
     recovered = await applyRecovery(id, await db.projects.get(id));
   } catch (e) {
     clearRecovery(id);
-    void logError(`Reload snapshot discarded: ${e instanceof Error ? e.message : String(e)}`);
+    void logError(`Reload snapshot for ${id} discarded: ${e instanceof Error ? e.message : String(e)}`);
   }
   const stored = await db.projects.get(id);
   if (!stored) throw new Error('This project is no longer stored in this browser.');
@@ -185,8 +214,17 @@ export async function storedToken(id: string): Promise<string | null> {
   return (await db.projects.get(id))?.saveToken ?? null;
 }
 
+/** Permanently delete a project. The tombstone stops late saves and reload snapshots from recreating it. */
 export async function deleteProject(id: string) {
-  await db.projects.delete(id);
+  await db.transaction('rw', db.projects, db.tombstones, async () => {
+    await db.tombstones.put({ id, at: Date.now() });
+    await db.projects.delete(id);
+  });
+  clearRecovery(id);
+}
+
+export async function isDeleted(id: string): Promise<boolean> {
+  return !!(await db.tombstones.get(id));
 }
 
 export async function logError(message: string) {

@@ -5,7 +5,7 @@ import { sha256Hex } from '../persistence/hash';
 
 export interface TileStoreLike {
   get(hash: string): Blob | undefined;
-  add(hash: string, blob: Blob): void;
+  add(hash: string, blob: Blob, persist?: 'new', bytes?: Uint8Array): void;
 }
 
 /** Decoded-tile cache shared by editors (bounded). */
@@ -99,7 +99,7 @@ export class RasterSurface {
       const bytes = encodeTile(px);
       const hash = await sha256Hex(bytes);
       if (previous[k] === hash) continue;
-      store.add(hash, new Blob([bytes as BlobPart], { type: 'application/x-panelcraft-tile' }));
+      store.add(hash, new Blob([bytes as BlobPart], { type: 'application/x-panelcraft-tile' }), 'new', bytes);
       decoded.set(hash, new Uint8ClampedArray(px));
       patch[k] = hash;
     }

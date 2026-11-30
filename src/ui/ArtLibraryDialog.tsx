@@ -30,6 +30,10 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
   const [art, setArt] = useState<ArtPiece[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [scope, setScope] = useState<'scene' | 'location'>('scene');
+  const scene = project.scenes[sceneId];
+  const location = scene?.locationId ? project.locations[scene.locationId] : null;
+  const sharedWith = location ? Object.values(project.scenes).filter((x) => x.id !== sceneId && x.locationId === location.id) : [];
   useEffect(() => {
     void Promise.all([import('../assets/library'), import('../assets/art/backdrops')]).then(([l, b]) => {
       setLib(l);
@@ -49,7 +53,7 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
     try {
       const a = await lib.artAsset(piece.key);
       store.assets.add(a.meta.hash, a.blob);
-      const { label, commands } = lib.insertArtCommands(project, piece, a.meta, { sceneId, panelId });
+      const { label, commands } = lib.insertArtCommands(project, piece, a.meta, { sceneId, panelId }, undefined, { scope });
       const r = store.dispatch({ type: 'batch', label, commands });
       if (r.ok) {
         store.toast(`${label}.`);
@@ -86,6 +90,17 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
           </button>
         ))}
       </div>
+      {mode === 'scene-backdrop' && location && sharedWith.length > 0 && (
+        <fieldset className="card row" style={{ gap: 14 }} aria-label="Backdrop scope">
+          <span className="small">“{location.name}” is also used by {sharedWith.map((x) => x.title).join(', ')}.</span>
+          <label className="small">
+            <input type="radio" name="bd-scope" checked={scope === 'scene'} onChange={() => setScope('scene')} /> Only “{scene.title}”
+          </label>
+          <label className="small">
+            <input type="radio" name="bd-scope" checked={scope === 'location'} onChange={() => setScope('location')} /> All {sharedWith.length + 1} scenes at this location
+          </label>
+        </fieldset>
+      )}
       {error && (
         <div className="notice error" role="alert">
           {error}

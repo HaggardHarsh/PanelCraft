@@ -88,3 +88,37 @@ describe('demo comics', () => {
     for (const other of DEMOS.filter((d) => d.key !== 'rooftop')) expect(evaluateContinuity((await buildDemo(other.key)).project), other.key).toEqual([]);
   });
 });
+
+describe('scoped changes', () => {
+  const run = (p: ReturnType<typeof createBlankProject>, c: Parameters<typeof executeCommand>[1]) => {
+    const r = executeCommand(p, c);
+    if (!r.ok) throw new Error(r.error);
+    return r.project;
+  };
+  it('a scene backdrop changes only that scene unless the whole location is chosen', async () => {
+    const neon = (await artAsset('neon-alley')).meta;
+    const roof = (await artAsset('rooftop-sunset')).meta;
+    let p = createBlankProject();
+    p = run(p, { type: 'batch', label: 'reg', commands: [{ type: 'registerAsset', meta: neon }, { type: 'registerAsset', meta: roof }] });
+    p = run(p, { type: 'setSceneBackdrop', sceneId: 'sc_1', backgroundAsset: neon.hash, scope: 'scene', name: 'Neon alley' });
+    p = run(p, { type: 'addScene', chapterId: 'ch_1', title: 'Scene 2', sceneId: 'sc_2' });
+    const bg = (q: typeof p, sid: string) => q.locations[q.scenes[sid].locationId!]?.backgroundAsset;
+    expect(p.scenes.sc_2.locationId).toBe(p.scenes.sc_1.locationId); // New scenes share the location.
+    const scoped = run(p, { type: 'setSceneBackdrop', sceneId: 'sc_2', backgroundAsset: roof.hash, scope: 'scene' });
+    expect(bg(scoped, 'sc_2')).toBe(roof.hash);
+    expect(bg(scoped, 'sc_1')).toBe(neon.hash);
+    expect(scoped.revision).toBe(p.revision + 1);
+    const everywhere = run(p, { type: 'setSceneBackdrop', sceneId: 'sc_2', backgroundAsset: roof.hash, scope: 'location' });
+    expect(bg(everywhere, 'sc_1')).toBe(roof.hash);
+    expect(bg(everywhere, 'sc_2')).toBe(roof.hash);
+    expect(validateProject(scoped).ok).toBe(true);
+  });
+
+  it('a discarded draft cannot be revived by a late result', () => {
+    let p = createBlankProject();
+    const draft = { id: 'draft_x', characterId: null, sourceVariantId: null, sourceReferenceIds: [], inputAssets: [], request: { mode: 'generate', prompt: 'x', look: { outfit: 'a', pose: 'b', expression: 'c', view: 'front' }, pose: null, preserveTraits: [], changeTraits: [], maskAsset: null, sourceAsset: null }, provider: null, resultAsset: null, status: 'pending', error: null, target: null, createdAt: 0 } as unknown as import('../domain/types').Draft;
+    p = run(p, { type: 'addDraft', draft });
+    p = run(p, { type: 'updateDraft', draftId: 'draft_x', patch: { status: 'discarded' } });
+    expect(executeCommand(p, { type: 'updateDraft', draftId: 'draft_x', patch: { status: 'ready' } }).ok).toBe(false);
+  });
+});

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from '
 import { ai } from '../ai/client';
 import { BONES, JOINTS, POSE_PRESETS, presetGuide, removeBackground, VIEWS } from '../ai/pose';
 import type { CapabilityReport } from '../ai/protocol';
-import { cancelDraft, draftFromBlob, prepareVariation, startVariation, variantFigure, type PreparedRequest, type VariationInput } from '../ai/runner';
+import { cancelDraft, discardDraft, draftFromBlob, prepareVariation, startVariation, variantFigure, type PreparedRequest, type VariationInput } from '../ai/runner';
 import { useEditor, type EditorStore } from '../app/store';
 import { draftTargetValid, newId, replacementPlan, scopePanels, type Command } from '../domain/commands';
 import { groupLayer, paintLayer } from '../domain/layers';
@@ -695,7 +695,7 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
                 Remove flat background
               </button>
             )}
-            <button className="btn sm danger" onClick={() => (store.applySystem({ type: 'updateDraft', draftId: draft.id, patch: { status: 'discarded' } }), onClose())}>
+            <button className="btn sm danger" onClick={() => (discardDraft(store, draft.id), onClose())}>
               Discard
             </button>
           </div>

@@ -65,6 +65,7 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
   const saveStatus = useEditor(store, (s) => s.saveStatus);
   const saveError = useEditor(store, (s) => s.saveError);
   const conflict = useEditor(store, (s) => s.conflict);
+  const deleted = useEditor(store, (s) => s.deleted);
   const toast = useEditor(store, (s) => s.toast);
   const zoom = useEditor(store, (s) => s.zoom);
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -521,6 +522,14 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
         </footer>
       </div>
 
+      {deleted && (
+        <div className="toast error" role="alert" style={{ bottom: 70 }}>
+          This comic was deleted, so changes here are not saved.{' '}
+          <button className="btn sm primary" onClick={onSaveCopy}>
+            Save as a new comic
+          </button>
+        </div>
+      )}
       {conflict && (
         <div className="toast error" role="alert" style={{ bottom: 70 }}>
           Another tab saved a newer version. Autosave is paused here.{' '}

@@ -4,8 +4,8 @@ import { closeGroup, emptyHistory, record, redo, undo, type History } from '../d
 import { findLayer } from '../domain/layers';
 import { locatePanel } from '../domain/resolve';
 import type { ID, Project } from '../domain/types';
-import { logError, saveProject, SaveConflictError, storeBlobs } from '../persistence/db';
-import { clearRecovery, writeRecovery } from '../persistence/recovery';
+import { blobHashes, logError, newSession, ProjectDeletedError, saveProject, SaveConflictError, storeBlobs } from '../persistence/db';
+import { clearRecovery, toBase64, writeRecovery } from '../persistence/recovery';
 import { DEFAULT_TOOLS, type ToolState } from '../draw/tools';
 import type { PixelSelection } from '../draw/selection';
 
@@ -32,6 +32,8 @@ export interface EditorState {
   saveStatus: SaveStatus;
   saveError: string | null;
   conflict: boolean;
+  /** The comic was deleted (here or in another tab). Nothing is saved any more. */
+  deleted: boolean;
   toast: { text: string; kind: 'info' | 'error'; at: number } | null;
 }
 
@@ -45,25 +47,57 @@ export class AssetStore {
   private listeners = new Set<() => void>();
   private queue = new Map<string, Blob>();
   private queued = false;
+  /** Hashes queued for, or already in, IndexedDB (never queued twice). */
+  private requested = new Set<string>();
+  /** Hashes IndexedDB has confirmed storing. Only these may be referenced by a snapshot without their bytes. */
+  private confirmed = new Set<string>();
+  /** Bytes of blobs that are not confirmed yet, so an unload snapshot can embed them synchronously. */
+  private pendingBytes = new Map<string, Uint8Array>();
+  private readonly write: (entries: [string, Blob][]) => Promise<void>;
+
+  constructor(opts: { write?: (entries: [string, Blob][]) => Promise<void> } = {}) {
+    this.write = opts.write ?? storeBlobs;
+  }
+
   /**
    * Register a blob for this session. New art (tiles, uploads, drafts) is also written to IndexedDB
-   * right away, so a reload snapshot taken before the next autosave can still reference it.
+   * right away. Pass `bytes` when the caller has them, so an unload snapshot never has to wait.
    * Use 'stored' for blobs that were just read from storage and 'session' for previews.
    */
-  add(hash: string, blob: Blob, persist: BlobPersistence = 'new') {
+  add(hash: string, blob: Blob, persist: BlobPersistence = 'new', bytes?: Uint8Array) {
     const known = this.blobs.has(hash);
     if (!known) this.blobs.set(hash, blob);
-    if (persist === 'stored') this.stored.add(hash);
-    else if (persist === 'new') this.persist(hash, this.blobs.get(hash)!);
+    if (persist === 'stored') this.markStored([hash]);
+    else if (persist === 'new') this.persist(hash, this.blobs.get(hash)!, bytes);
     if (!known) this.listeners.forEach((l) => l());
   }
   addAll(m: Map<string, Blob>, persist: BlobPersistence = 'new') {
     m.forEach((b, h) => this.add(h, b, persist));
   }
-  private stored = new Set<string>();
-  private persist(hash: string, blob: Blob) {
-    if (typeof indexedDB === 'undefined' || this.stored.has(hash)) return;
-    this.stored.add(hash);
+  /** Record that storage holds these blobs (read from it, or written by a successful project save). */
+  markStored(hashes: Iterable<string>) {
+    for (const h of hashes) {
+      this.requested.add(h);
+      this.confirmed.add(h);
+      this.pendingBytes.delete(h);
+    }
+  }
+  isStored(hash: string) {
+    return this.confirmed.has(hash);
+  }
+  /** Bytes for a blob that storage has not confirmed yet (undefined while still being read). */
+  unstoredBytes(hash: string): Uint8Array | undefined {
+    return this.pendingBytes.get(hash);
+  }
+  private persist(hash: string, blob: Blob, bytes?: Uint8Array) {
+    if (this.requested.has(hash)) return;
+    this.requested.add(hash);
+    if (bytes) this.pendingBytes.set(hash, bytes);
+    else
+      void blob.arrayBuffer().then((buf) => {
+        if (!this.confirmed.has(hash)) this.pendingBytes.set(hash, new Uint8Array(buf));
+      });
+    if (typeof indexedDB === 'undefined') return;
     this.queue.set(hash, blob);
     if (this.queued) return;
     this.queued = true;
@@ -71,7 +105,14 @@ export class AssetStore {
       const batch = [...this.queue];
       this.queue.clear();
       this.queued = false;
-      storeBlobs(batch).catch((e) => void logError(`Storing artwork failed: ${e instanceof Error ? e.message : String(e)}`));
+      this.write(batch).then(
+        () => this.markStored(batch.map(([h]) => h)),
+        (e) => {
+          // Let a later save write them instead.
+          for (const [h] of batch) this.requested.delete(h);
+          void logError(`Storing artwork failed: ${e instanceof Error ? e.message : String(e)}`);
+        },
+      );
     }, 0);
   }
   get(hash: string) {
@@ -117,6 +158,9 @@ export class EditorStore {
   private disposed = false;
   /** A newer store opened the same project; this one never writes again. */
   private superseded = false;
+  /** Saves from this store use tokens `${session}.${n}`, so a reload snapshot can tell its own later saves apart from another tab's. */
+  private readonly session = newSession();
+  private seq = 0;
 
   constructor(
     project: Project,
@@ -144,6 +188,7 @@ export class EditorStore {
       saveStatus: token ? 'saved' : 'unsaved',
       saveError: null,
       conflict: false,
+      deleted: false,
       toast: null,
     };
     if (!token) this.scheduleSave();
@@ -275,8 +320,12 @@ export class EditorStore {
     return this.savedRevision !== this.state.project.revision;
   }
 
+  private get halted() {
+    return this.state.conflict || this.state.deleted || this.superseded;
+  }
+
   private scheduleSave() {
-    if (this.state.conflict || this.superseded) return;
+    if (this.halted) return;
     if (this.timer) clearTimeout(this.timer);
     // After the author left the editor, late results (AI drafts) are written at once.
     if (this.disposed) void this.flush();
@@ -292,7 +341,7 @@ export class EditorStore {
   }
 
   private async writeOnce(): Promise<void> {
-    if (this.state.conflict || this.superseded) return;
+    if (this.halted) return;
     const snapshot = this.state.project;
     if (this.savedRevision === snapshot.revision && this.token) {
       if (this.state.saveStatus !== 'saved') this.set({ saveStatus: 'saved', saveError: null });
@@ -300,8 +349,10 @@ export class EditorStore {
     }
     if (this.state.saveStatus !== 'failed') this.set({ saveStatus: 'saving' });
     try {
-      this.token = await saveProject(snapshot, (h) => this.assets.get(h), this.token);
+      this.token = await saveProject(snapshot, (h) => this.assets.get(h), this.token, `${this.session}.${++this.seq}`);
       this.savedRevision = snapshot.revision;
+      // The transaction stored every blob the document references.
+      this.assets.markStored(blobHashes(snapshot));
       if (this.state.project.revision === snapshot.revision) {
         this.set({ saveStatus: 'saved', saveError: null });
         clearRecovery(snapshot.id);
@@ -311,6 +362,7 @@ export class EditorStore {
       }
     } catch (e) {
       if (e instanceof SaveConflictError) this.set({ conflict: true, saveStatus: 'unsaved' });
+      else if (e instanceof ProjectDeletedError) this.markDeleted();
       else {
         const msg = e instanceof Error ? e.message : String(e);
         void logError(`Save failed: ${msg}`);
@@ -325,7 +377,8 @@ export class EditorStore {
    */
   async saveNow(): Promise<SaveResult> {
     if (this.superseded) return { ok: false, message: 'This project was opened again elsewhere in this tab.' };
-    for (let i = 0; i < 3 && this.hasUnsavedChanges && !this.state.conflict && this.state.saveStatus !== 'failed'; i++) await this.flush();
+    for (let i = 0; i < 3 && this.hasUnsavedChanges && !this.halted && this.state.saveStatus !== 'failed'; i++) await this.flush();
+    if (this.state.deleted) return { ok: false, message: 'This comic was deleted, so it can no longer be saved. Use “Save as a new comic” to keep this version.' };
     if (this.state.saveStatus === 'failed' && this.hasUnsavedChanges) {
       await this.flush(); // One retry: the earlier failure may have been transient.
     }
@@ -336,14 +389,33 @@ export class EditorStore {
   }
 
   /**
-   * Synchronous safety net for page unload: keep the unsaved document in localStorage.
-   * Returns false when there are unsaved changes that could not be kept.
+   * Synchronous safety net for page unload: keep the unsaved document in localStorage, with the bytes
+   * of any artwork IndexedDB has not confirmed yet. Returns false when unsaved changes could not be kept.
    */
   snapshotForUnload(): boolean {
-    if (this.superseded || this.state.conflict || !this.hasUnsavedChanges) return !this.state.conflict;
-    const ok = writeRecovery(this.state.project, this.token);
+    if (this.superseded) return true;
+    if (this.state.conflict || this.state.deleted) return !this.hasUnsavedChanges;
+    if (!this.hasUnsavedChanges) return true;
+    const project = this.state.project;
+    const blobs: Record<string, { mime: string; data: string }> = {};
+    for (const h of blobHashes(project)) {
+      if (this.assets.isStored(h)) continue;
+      const bytes = this.assets.unstoredBytes(h);
+      const blob = this.assets.get(h);
+      if (!bytes || !blob) return false; // Not readable synchronously yet: ask before leaving.
+      blobs[h] = { mime: blob.type, data: toBase64(bytes) };
+    }
+    const ok = writeRecovery({ token: this.token, session: this.session, revision: project.revision, doc: project, blobs });
     void this.flush();
     return ok && this.state.saveStatus !== 'failed';
+  }
+
+  /** The comic was deleted: stop saving, and stop receiving async results. */
+  markDeleted() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (live.get(this.state.project.id) === this) live.delete(this.state.project.id);
+    if (!this.state.deleted) this.set({ deleted: true, saveStatus: 'unsaved', saveError: null });
   }
 
   supersede() {

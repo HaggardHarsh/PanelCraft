@@ -157,6 +157,11 @@ export type Command =
   | { type: 'updateProp'; propId: ID; patch: Partial<{ name: string; asset: string | null }> }
   | { type: 'addLocation'; name: string; backgroundAsset: string | null; id?: ID }
   | { type: 'updateLocation'; locationId: ID; patch: Partial<{ name: string; backgroundAsset: string | null }> }
+  /**
+   * Change a scene's backdrop. 'scene' never changes other scenes: a location shared with other scenes
+   * is split off into a copy for this scene. 'location' changes every scene at the scene's location.
+   */
+  | { type: 'setSceneBackdrop'; sceneId: ID; backgroundAsset: string | null; scope: 'scene' | 'location'; newLocationId?: ID; name?: string }
   | { type: 'upsertStyle'; style: LetterStyle }
   // Continuity
   | { type: 'addContinuityEvent'; panelId: ID; fact: ContinuityFact; value: string | null; note: string; baseRevision?: number }
@@ -936,6 +941,8 @@ function apply(d: D, cmd: Command): string {
       return 'Add draft';
     case 'updateDraft': {
       const dr = d.drafts[cmd.draftId] ?? fail('That draft no longer exists.');
+      // Discarding is final: a late job result must not bring the draft back.
+      if (dr.status === 'discarded') fail('That draft was discarded.');
       Object.assign(dr, clone(cmd.patch));
       return 'Update draft';
     }
@@ -957,6 +964,22 @@ function apply(d: D, cmd: Command): string {
       const id = cmd.id ?? newId('loc');
       d.locations[id] = { id, name: cmd.name.trim() || 'Location', backgroundAsset: cmd.backgroundAsset };
       return 'Add location';
+    }
+    case 'setSceneBackdrop': {
+      const scene = sceneOf(d, cmd.sceneId);
+      if (cmd.backgroundAsset !== null && !d.assets[cmd.backgroundAsset]) fail('Register the backdrop image first.');
+      const loc = scene.locationId ? d.locations[scene.locationId] : null;
+      const shared = loc ? Object.values(d.scenes).some((x) => x.id !== scene.id && x.locationId === loc.id) : false;
+      if (loc && (cmd.scope === 'location' || !shared)) {
+        loc.backgroundAsset = cmd.backgroundAsset;
+        return shared ? `Change backdrop of ${loc.name}` : 'Change backdrop';
+      }
+      const id = cmd.newLocationId ?? newId('loc');
+      if (d.locations[id]) fail('That location already exists.');
+      const name = (cmd.name?.trim() || (loc ? `${loc.name} (${scene.title})` : scene.title)).slice(0, 120);
+      d.locations[id] = { id, name, backgroundAsset: cmd.backgroundAsset };
+      scene.locationId = id;
+      return 'Change backdrop for this scene';
     }
     case 'updateLocation': {
       const loc = d.locations[cmd.locationId] ?? fail('Unknown location.');

@@ -89,3 +89,30 @@ test('undo moves adjustment sliders back', async ({ page }) => {
   await page.keyboard.press('Control+Shift+z');
   await expect(slider).toHaveValue('40');
 });
+
+test('a scene backdrop changes only the selected scene when the location is shared', async ({ page }) => {
+  await newComic(page);
+  const backdrop = async (name: string) => {
+    await page.getByRole('button', { name: 'Insert' }).click();
+    await page.getByRole('menuitem', { name: /from the library/ }).click();
+    const d = page.getByRole('dialog', { name: 'Art library' });
+    await d.getByRole('button', { name: new RegExp(name) }).click();
+    await d.getByRole('button', { name: 'Use as scene backdrop' }).click();
+    await expect(d).toHaveCount(0);
+  };
+  await page.getByRole('button', { name: 'Add an empty panel' }).click();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await backdrop('Neon alley');
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await page.locator('.nav-scenes').first().getByRole('button', { name: 'Scene', exact: true }).click();
+  await page.getByRole('button', { name: 'Add an empty panel' }).click();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  // Scene 2 inherited the location, so it shows Neon alley too.
+  await expect(page.locator('#scene-bg option:checked')).toHaveText('Neon alley');
+  await backdrop('School rooftop');
+  await expect(page.locator('#scene-bg option:checked')).toHaveText('School rooftop at sunset');
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await page.getByRole('button', { name: /^Scene 1/ }).click();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await expect(page.locator('#scene-bg option:checked')).toHaveText('Neon alley');
+});
