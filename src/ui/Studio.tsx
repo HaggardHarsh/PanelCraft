@@ -398,7 +398,6 @@ export function Studio({
           {issues.some((x) => x.panelId === pid) && <span className="warn-dot" title="Continuity warning" />}
         </button>
       ))}
-      {panelId && <button className="btn sm" onClick={() => actions.deletePanel(panelId)} aria-label="Delete selected panel">Delete panel…</button>}
       <button
         className="film-add"
         aria-label="Add panel"
