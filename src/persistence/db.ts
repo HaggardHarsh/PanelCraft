@@ -221,6 +221,13 @@ export async function deleteProject(id: string) {
     await db.projects.delete(id);
   });
   clearRecovery(id);
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('panelcraft.novel.' + id + '.')) localStorage.removeItem(key);
+    }
+  } catch {
+    // Browser storage can be disabled independently of IndexedDB.
+  }
 }
 
 export async function isDeleted(id: string): Promise<boolean> {

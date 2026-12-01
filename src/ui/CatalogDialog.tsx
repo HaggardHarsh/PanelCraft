@@ -27,12 +27,13 @@ const LICENSE_LABEL: Record<string, string> = { 'CC0-1.0': 'CC0 1.0', 'CC-BY-3.0
 /** Open artwork catalog: human-made art under CC0, CC BY, CC BY-SA or public domain, with its licence record. */
 export function CatalogDialog({
   store,
-  initial,
+  initial, initialQuery, castTarget,
   keepOpen,
   backdropScope,
   onClose,
 }: {
   store: EditorStore;
+  initialQuery?: string; castTarget?: { characterId: string; instanceId: string };
   initial?: CatalogCategory | 'all';
   keepOpen?: boolean;
   backdropScope?: 'scene' | 'panel' | 'layer';
@@ -40,19 +41,19 @@ export function CatalogDialog({
 }) {
   const panelId = useEditor(store, (s) => s.panelId);
   const sceneId = useEditor(store, (s) => s.sceneId);
-  return <CatalogBrowser initial={initial} onClose={onClose} editor={{ store, sceneId, panelId, keepOpen, backdropScope }} />;
+  return <CatalogBrowser initialQuery={initialQuery} initial={initial} onClose={onClose} editor={{ store, sceneId, panelId, keepOpen, backdropScope, castTarget }} />;
 }
 
 export function CatalogBrowser({
   initial,
-  initialEntry,
+  initialEntry, initialQuery,
   onClose,
   editor,
 }: {
   initial?: CatalogCategory | 'all';
-  initialEntry?: string;
+  initialEntry?: string; initialQuery?: string;
   onClose: () => void;
-  editor?: { store: EditorStore; sceneId: string; panelId: string | null; backdropScope?: 'scene' | 'panel' | 'layer'; keepOpen?: boolean };
+  editor?: { castTarget?: { characterId: string; instanceId: string }; store: EditorStore; sceneId: string; panelId: string | null; backdropScope?: 'scene' | 'panel' | 'layer'; keepOpen?: boolean };
 }) {
   const panelId = editor?.panelId;
   const resultsId = useId();
@@ -92,7 +93,7 @@ export function CatalogBrowser({
   const shown = useMemo(() => {
     if (!m) return [];
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return m.entries.filter((e) => {
+    const matches = m.entries.filter((e) => {
       if (cat === 'favorites' ? !favs.has(e.id) : cat !== 'all' && e.category !== cat) return false;
       if (pack !== 'all' && e.pack !== pack) return false;
       if (color !== 'any' && e.color !== color) return false;
@@ -104,7 +105,13 @@ export function CatalogBrowser({
         .toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [m, q, cat, pack, color, genre, style, favs, license]);
+    if (!initialQuery || q.trim()) return matches;
+    const terms = new Set(initialQuery.toLowerCase().match(/[\p{L}\p{N}]+/gu));
+    const relevance = (e: CatalogEntry) => [e.name, ...e.tags].join(' ').toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 2 && terms.has(word)).length;
+    return matches.map(entry => ({ entry, score: relevance(entry) }))
+      .sort((a, b) => b.score - a.score).map(item => item.entry);
+  }, [m, q, cat, pack, color, genre, style, favs, license, initialQuery]);
 
   useEffect(() => {
     if (picked && !shown.some((entry) => entry.id === picked.id)) {
@@ -123,7 +130,7 @@ export function CatalogBrowser({
       const v: CatalogKitVariant | undefined = picked.kit?.variants[variant];
       const assets = asImageLayer ? [v?.art ?? picked.art ?? picked.kit!.variants[0].art] : entryArts(picked);
       for (const a of assets) if (!store.assets.has(a.sha256)) store.assets.add(a.sha256, await fetchArt(a));
-      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope, asImageLayer }, v);
+      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope, asImageLayer, castTarget: editor.castTarget }, v);
       if (store.dispatch({ type: 'batch', label, commands }).ok) {
         if (picked.category === 'background' && scope === 'panel' && panelId) store.selectBackground(panelId);
         if (asImageLayer || (picked.category === 'background' && scope === 'layer')) {
@@ -173,7 +180,7 @@ export function CatalogBrowser({
               onClick={() => void insert()}
               title={needsPanel && !panelId ? 'Select a panel first' : undefined}
             >
-              {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} {asImageLayer ? 'Add image layer' : 'Insert'}
+              {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} {editor.castTarget ? 'Use for this character' : asImageLayer ? 'Add image layer' : 'Insert'}
             </button>
           )}
         </>
@@ -232,9 +239,9 @@ export function CatalogBrowser({
               <option value="mono">Monochrome</option>
             </select>
           </div>
-          <ChoiceTabs label="Category" panelId={resultsId} choices={categoryChoices} selected={cat} onSelect={setCat} />
+          <ChoiceTabs label="Category" panelId={resultsId} choices={editor?.castTarget ? categoryChoices.filter(c => c.value === 'character') : categoryChoices} selected={cat} onSelect={setCat} />
           <p className="catalog-count small muted" role="status">
-            {shown.length} of {m.entries.length} entries
+            {initialQuery && !q.trim() && <>Setting: {initialQuery} · </>}{shown.length} of {m.entries.length} entries
           </p>
           <details className="offline-packs">
             <summary>Offline packs</summary>

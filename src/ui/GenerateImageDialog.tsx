@@ -12,13 +12,14 @@ interface Props {
   store: EditorStore;
   panelId: ID | null;
   sceneId: ID;
+  initialPrompt?: string;
   onClose: () => void;
 }
 
-export function GenerateImageDialog({ store, panelId, sceneId, onClose }: Props) {
+export function GenerateImageDialog({ store, panelId, sceneId, initialPrompt, onClose }: Props) {
   const { report, error: serviceError } = useCapabilities();
   const [role, setRole] = useState<'background' | 'image'>('background');
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState(initialPrompt ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState<{ image: ValidatedImage; url: string; model: string } | null>(null);

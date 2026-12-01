@@ -1,7 +1,7 @@
 // Open artwork catalog client: manifest, verified downloads, offline packs, insertion and credits.
 import { newId, type Command } from '../domain/commands';
 import { artInsertIndex, findLayerWhere, panelImageLayer } from '../domain/layers';
-import { layerBase, SCENE_HEIGHT, SCENE_WIDTH, type AssetLicense, type AssetMeta, type ID, type Project } from '../domain/types';
+import { layerBase, lookKey, SCENE_HEIGHT, SCENE_WIDTH, type AssetLicense, type AssetMeta, type ID, type Project } from '../domain/types';
 import { sha256Hex } from '../persistence/hash';
 import type { CatalogArt, CatalogEntry, CatalogKitVariant, CatalogManifest } from './types';
 
@@ -109,6 +109,7 @@ function assetMeta(m: CatalogManifest, e: CatalogEntry, art: CatalogArt, role: A
 const reg = (p: Project, meta: AssetMeta): Command[] => (p.assets[meta.hash] ? [] : [{ type: 'registerAsset', meta }]);
 
 export interface InsertTarget {
+  castTarget?: { characterId: ID; instanceId: ID };
   asImageLayer?: boolean;
   backdropScope?: 'panel' | 'scene' | 'layer';
   sceneId: ID;
@@ -124,6 +125,7 @@ const FIGURE_HEIGHT = 470;
  */
 export function catalogInsertCommands(p: Project, m: CatalogManifest, e: CatalogEntry, t: InsertTarget, variant?: CatalogKitVariant): { label: string; commands: Command[] } {
   const scene = p.scenes[t.sceneId];
+  if (t.castTarget && (e.category !== 'character' || t.asImageLayer)) throw new Error('Choose a character kit for this cast member.');
   if (t.asImageLayer || (e.category === 'background' && t.backdropScope === 'layer')) {
     if (!t.panelId) throw new Error('Select a panel first.');
     const panel = p.panels[t.panelId];
@@ -154,6 +156,26 @@ export function catalogInsertCommands(p: Project, m: CatalogManifest, e: Catalog
     const look = (v: CatalogKitVariant) => ({ outfit: v.outfit, pose: v.pose, expression: v.expression, view: 'front' });
     const art = (meta: AssetMeta) => ({ kind: 'figure' as const, asset: meta.hash, feet: meta.anchors.feet ?? { x: meta.width / 2, y: meta.height } });
     const provenance = { kind: 'uploaded' as const, note: `Catalog ${e.id} (${m.sources[e.sourceId].license})` };
+    if (t.castTarget && t.panelId) {
+      const { characterId, instanceId } = t.castTarget;
+      const selected = variant ?? kit.variants[0];
+      const commands: Command[] = metas.flatMap(meta => reg(p, meta));
+      const panelId = t.panelId;
+      const known = Object.values(p.variants).filter(v => v.characterId === characterId && !v.panelOnly);
+      const versionIds = kit.variants.map((v, i) => {
+        const kitLook = look(v);
+        const previous = known.find(item => item.art.kind === 'figure' && item.art.asset === metas[i].hash && lookKey(item.look) === lookKey(kitLook));
+        const id = previous?.id ?? newId('var');
+        if (!previous) commands.push({
+          type: 'addVariant',
+          variant: { id, characterId, name: v.name, look: kitLook, art: art(metas[i]), snapshot: null, provenance },
+        });
+        commands.push({ type: 'pinVariant', panelId, instanceId, variantId: id });
+        return id;
+      });
+      commands.push({ type: 'setLook', panelId, instanceId, look: look(selected), pin: versionIds[kit.variants.indexOf(selected)] });
+      return { label: 'Use ' + e.name + ' for ' + p.characters[characterId].name, commands };
+    }
     const cmds: Command[] = [
       ...metas.flatMap((meta) => reg(p, meta)),
       {

@@ -27,13 +27,16 @@ export function CapabilityBanner({ report, error, need }: { report: CapabilityRe
   if (!report) return <div className="notice info">Checking the AI service…</div>;
   if (!report.enabled) return <div className="notice">AI is switched off on this deployment{report.reason ? `: ${report.reason}` : ''}. Manual drawing and the library keep working.</div>;
   const c = report.capabilities[need];
+  if (!c) return <div className="notice">Update the local AI service to enable this feature.</div>;
+  const quotaKind = need === 'novel.adapt' || need === 'script.suggest' ? 'text' : 'image';
+  const quota = report.quota?.[quotaKind];
   return (
     <div className={`notice ${c.available ? 'ok' : ''}`}>
       {c.available ? <Check size={12} /> : <X size={12} />} {c.note}
-      {report.quota && (
+      {quota && (
         <span className="faint">
           {' '}
-          · Today: {report.quota.image.limit - report.quota.image.used} of {report.quota.image.limit} image requests left
+          · Today: {quota.limit - quota.used} of {quota.limit} {quotaKind} requests left
         </span>
       )}
     </div>
@@ -100,7 +103,7 @@ export function Mannequin({ guide, onChange }: { guide: PoseGuide; onChange: (g:
 
 // ---------- Mask painter ----------
 
-function MaskPainter({ src, canvasRef }: { src: string; canvasRef: React.MutableRefObject<HTMLCanvasElement | null> }) {
+export function MaskPainter({ src, canvasRef }: { src: string; canvasRef: React.MutableRefObject<HTMLCanvasElement | null> }) {
   const [size, setSize] = useState(36);
   const [erase, setErase] = useState(false);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
@@ -144,7 +147,7 @@ function MaskPainter({ src, canvasRef }: { src: string; canvasRef: React.Mutable
           Clear
         </button>
       </div>
-      <div className="checker" style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', aspectRatio: dims ? `${dims.w}/${dims.h}` : '3/4', maxHeight: 440 }}>
+      <div className="checker" style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', aspectRatio: dims ? `${dims.w}/${dims.h}` : '3/4', width: dims ? 'min(100%, ' + (440 * dims.w / dims.h) + 'px)' : '100%', alignSelf: 'center' }}>
         <img src={src} alt="Source" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
         <canvas
           ref={canvasRef}
@@ -167,6 +170,7 @@ function MaskPainter({ src, canvasRef }: { src: string; canvasRef: React.Mutable
 // ---------- Variation studio ----------
 
 export interface VariationSeed {
+  direction?: string;
   characterId: ID;
   sourceVariantId?: ID;
   target?: { panelId: ID; instanceId: ID };
@@ -204,7 +208,7 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
     return [...(firstRef ? [firstRef.key] : []), ...(startVariant ? [`var:${startVariant.id}`] : [])].slice(0, 2);
   });
   const [guide, setGuide] = useState<PoseGuide>(prev?.pose ?? presetGuide('standing', 'three-quarter'));
-  const [prompt, setPrompt] = useState(prev?.prompt ?? '');
+  const [prompt, setPrompt] = useState(prev?.prompt ?? seed.direction ?? '');
   const [preserve, setPreserve] = useState<string[]>(prev?.preserveTraits ?? c.traits);
   const [changes, setChanges] = useState(prev?.changeTraits.join('\n') ?? '');
   const [look, setLook] = useState<Look>(prev?.look ?? { ...(startVariant?.look ?? c.defaultLook), pose: 'custom pose' });
@@ -479,7 +483,7 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
   const project = useEditor(store, (s) => s.project);
   const currentPanel = useEditor(store, (s) => s.panelId);
   const draft = project.drafts[draftId];
-  const [mode, setMode] = useState<ApproveMode>('library');
+  const [mode, setMode] = useState<ApproveMode>(draft?.target && project.beats[project.panels[draft.target.panelId]?.beatId]?.adaptation ? 'panel' : 'library');
   const [checked, setChecked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const c = draft?.characterId ? project.characters[draft.characterId] : null;

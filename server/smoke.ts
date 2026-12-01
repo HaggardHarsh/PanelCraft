@@ -148,6 +148,18 @@ async function main() {
   const refImg: LabelledImage = { label: 'REFERENCE 1: Tessa, front view', dataUrl: ref.url() };
   const traits = 'round red glasses; green scarf; blue coat';
 
+  if (provider.adapt) {
+    try {
+      const excerpt = 'Mira reached the hilltop at dusk. “You came back,” she whispered. Jun looked away. “I never left.”';
+      const result = await provider.adapt({ operation: 'novel.adapt', excerpt, cast: [] }, signal);
+      const lines = result.panels.flatMap(panel => panel.dialogue);
+      if (!lines.some(line => line.speaker === 'Mira' && line.text.includes('You came back')) ||
+          !lines.some(line => line.speaker === 'Jun' && line.text.includes('I never left'))) throw new Error('The speaker or dialogue fidelity check failed.');
+      results['novel.adapt'] = { ok: true, note: 'Verified prose adaptation and speaker attribution.' };
+    } catch (e) {
+      results['novel.adapt'] = { ok: false, note: (e as Error).message.slice(0, 300) };
+    }
+  }
   if (provider.text) {
     try {
       const r = await provider.text({ operation: 'script.suggest', instruction: 'Tighten the dialogue.', excerpt: 'Beat 1 (wide shot)\nMira: I think that maybe we should probably go now.\nArun: Yes.\n\nBeat 2 (wide shot)\nMira: Okay.' }, signal);

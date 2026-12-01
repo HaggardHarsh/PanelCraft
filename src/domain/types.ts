@@ -111,6 +111,7 @@ export interface Prop {
 }
 
 export interface Scene {
+  excerpts?: Record<ID, string>;
   id: ID;
   chapterId: ID;
   title: string;
@@ -128,6 +129,7 @@ export type ScriptLine =
   | { id: ID; kind: 'direction' | 'caption' | 'sfx'; text: string };
 
 export interface Beat {
+  adaptation?: { excerptId: ID; source: string; setting: string; direction: string };
   id: ID;
   sceneId: ID;
   lineIds: ID[];

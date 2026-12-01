@@ -16,11 +16,11 @@ export function NewComicDialog({
 }: {
   initialPreset?: string;
   initialLayout?: string;
-  onCreate: (presetId: string, layoutId: string | null, custom?: CustomSize) => void;
+  onCreate: (presetId: string, layoutId: string | null, custom?: CustomSize, entry?: 'novel' | 'import') => void;
   onClose: () => void;
 }) {
   const panelId = useId();
-  const first = PRESETS.find((p) => p.id === initialPreset) ?? PRESETS[0];
+  const first = PRESETS.find((p) => p.id === initialPreset) ?? PRESETS.find(p => p.id === 'vertical-webtoon')!;
   const [family, setFamily] = useState<(typeof FAMILIES)[number]>(first.family);
   const [picked, setPicked] = useState(first.id);
   const preset = PRESETS.find((p) => p.id === picked)!;
@@ -62,16 +62,22 @@ export function NewComicDialog({
       onClose={onClose}
       footer={
         <>
+
+          <button className="btn" disabled={!valid} onClick={() => onCreate(picked, null, preset.custom ? custom : undefined, 'import')}>Paste a formatted script</button>
           <span className="spacer" />
           <button className="btn" disabled={!valid} onClick={() => onCreate(picked, null, preset.custom ? custom : undefined)}>
             Start blank
           </button>
-          <button className="btn primary" disabled={!valid} onClick={() => onCreate(picked, layout, preset.custom ? custom : undefined)}>
+          <button className="btn" disabled={!valid} onClick={() => onCreate(picked, layout, preset.custom ? custom : undefined)}>
             Start from sample
           </button>
         </>
       }
     >
+      <section className="novel-entry">
+        <div><strong>Start with your story</strong><p>Paste a passage to draft panels, dialogue and visual directions.</p></div>
+          <button className="btn primary" disabled={!valid} onClick={() => onCreate(picked, null, preset.custom ? custom : undefined, 'novel')}>Adapt a novel excerpt</button>
+      </section>
       <ChoiceTabs
         label="Comic family"
         panelId={panelId}

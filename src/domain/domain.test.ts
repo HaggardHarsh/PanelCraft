@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createDemoProject, createEmptyProject, loadBuiltins, type Builtins } from '../assets/builtin';
+import { createBlankProject } from '../assets/blank';
+import { serializeProject, validateProjectArchive } from '../persistence/archive';
 import { buildPack } from '../assets/pack';
 import { FIXTURE_METRICS } from '../fixtures/metrics';
 import type { PanelRenderLayout } from '../legacy/layout';
@@ -341,4 +343,21 @@ describe('continuity', () => {
     expect(dp.downstream.length).toBeGreaterThan(0);
     expect(dp.artwork).toContain('Shading');
   });
+});
+
+it('keeps an adapted passage with a duplicated panel moved to another scene and reopened from an archive', async () => {
+  const excerpt = 'The sun rose. Jun waited.';
+  let p = run(createBlankProject(), {
+    type: 'stageStoryboard', sceneId: 'sc_1', excerpt,
+    panels: [{ source: 'The sun rose.', setting: 'Hilltop', direction: 'Look east', stage: [], framing: 'wide', lines: [] }],
+  });
+  const first = p.beats[p.scenes.sc_1.beatIds[0]];
+  p = run(p, { type: 'duplicatePanel', panelId: first.panelId });
+  const copy = p.beats[p.scenes.sc_1.beatIds[1]];
+  p = run(p, { type: 'addScene', chapterId: 'ch_1', title: 'Later', sceneId: 'sc_2' });
+  p = run(p, { type: 'movePanel', panelId: copy.panelId, sceneId: 'sc_2', toIndex: 0 });
+  const archive = await serializeProject(p, () => undefined);
+  const reopened = (await validateProjectArchive(archive)).project;
+  expect(reopened.beats[copy.id].adaptation).toEqual(first.adaptation);
+  expect(reopened.scenes.sc_2.excerpts?.[first.adaptation!.excerptId]).toBe(excerpt);
 });

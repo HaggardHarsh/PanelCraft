@@ -23,6 +23,7 @@ export function App() {
   const [store, setStore] = useState<EditorStore | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [entry, setEntry] = useState<{ project: string; kind: 'novel' | 'import' } | null>(null);
   const current = useRef<EditorStore | null>(null);
 
   useEffect(() => {
@@ -116,6 +117,7 @@ export function App() {
   }, [store]);
 
   const exit = async () => {
+    setEntry(null);
     if (store) {
       const r = await store.saveNow();
       if (!r.ok && !window.confirm(`The latest changes could not be saved: ${r.message}\n\nLeave the editor anyway?`)) return;
@@ -146,6 +148,7 @@ export function App() {
       <Studio
         key={store.getState().project.id}
         store={store}
+        initialEntry={entry?.project === store.project.id ? entry.kind : undefined}
         renderer={renderer}
         theme={theme}
         setTheme={setTheme}
@@ -167,7 +170,11 @@ export function App() {
       renderer={renderer}
       assets={assets}
       onOpen={open}
-      onNew={(preset, layout, custom) => openStore(createFromPreset(preset, layout, { custom }), null).set({ workspace: 'draw' })}
+      onNew={(preset, layout, custom, entryKind) => {
+        const project = createFromPreset(preset, layout, { custom });
+        setEntry(entryKind ? { project: project.id, kind: entryKind } : null);
+        openStore(project, null).set({ workspace: 'draw' });
+      }}
       onFeatured={async (index, lines) => {
         const { project, blobs } = await buildFeatured(lines);
         assets.addAll(blobs);

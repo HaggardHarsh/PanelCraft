@@ -17,6 +17,7 @@ import {
   LOOK_FIELDS,
   MAX_PANELS,
   MAX_PANELS_PER_SCENE,
+  MAX_INSTANCES_PER_PANEL,
   SCENE_HEIGHT,
   type AssetMeta,
   type Bubble,
@@ -110,6 +111,8 @@ export type Command =
   | { type: 'addLine'; beatId: ID; line: NewLine; index?: number }
   | { type: 'removeLine'; lineId: ID }
   | { type: 'splitLine'; lineId: ID; at: number }
+  | { type: 'stageStoryboard'; sceneId: ID; excerpt: string; panels: { source: string; setting: string; direction: string; stage: ID[]; framing: Framing; lines: NewLine[] }[] }
+  | { type: 'reviseArtwork'; panelId: ID; layerId: ID; asset: string }
   | { type: 'importBeats'; sceneId: ID; beats: NewLine[][]; atIndex: number }
   | { type: 'insertBeat'; sceneId: ID; index: number; framing?: Framing; height?: number; stage?: ID[]; panelId?: ID; beatId?: ID }
   | { type: 'splitBeat'; beatId: ID; atLine: number }
@@ -499,6 +502,28 @@ function apply(d: D, cmd: Command): string {
       }
       return 'Split dialogue';
     }
+    case 'reviseArtwork': {
+      const { layer } = layerIn(panelOf(d, cmd.panelId), cmd.layerId);
+      if (layer.locked || (layer.kind !== 'background' && layer.kind !== 'image') || !d.assets[cmd.asset]) fail('Select editable artwork.');
+      else layer.asset = cmd.asset;
+      return 'Revise artwork';
+    }
+    case 'stageStoryboard': {
+      const scene = sceneOf(d, cmd.sceneId);
+      if (!cmd.excerpt.trim() || cmd.excerpt.length > 20000 || !cmd.panels.length || cmd.panels.length > 48) fail('Supply an excerpt and between 1 and 48 panels.');
+      const excerptId = newId('excerpt');
+      (scene.excerpts ??= {})[excerptId] = cmd.excerpt;
+      for (const panel of cmd.panels) {
+        if (!panel.source || !cmd.excerpt.includes(panel.source)) fail('The panel source must come from the excerpt.');
+        if ([panel.setting, panel.direction, ...panel.lines.map(l => l.text)].some(text => text.length > 4000)) fail('Shorten the panel text or split this panel before staging.');
+        if (panel.stage.some(id => !d.characters[id])) fail('Choose a character from the current cast.');
+        if (panel.stage.length > MAX_INSTANCES_PER_PANEL) fail('Split this panel or remove characters to fit the panel cast limit.');
+        if (panel.lines.length > 40) fail('Split panels with more than 40 lines.');
+        const id = createBeat(d, scene.id, scene.beatIds.length, panel.lines, panel.stage, { framing: panel.framing });
+        d.beats[d.panels[id].beatId].adaptation = { excerptId, source: panel.source, setting: panel.setting, direction: panel.direction };
+      }
+      return 'Stage adapted excerpt';
+    }
     case 'importBeats': {
       const scene = sceneOf(d, cmd.sceneId);
       if (scene.beatIds.length + cmd.beats.length > MAX_PANELS_PER_SCENE)
@@ -533,6 +558,7 @@ function apply(d: D, cmd: Command): string {
       const nb = d.beats[target.beatId];
       beat.lineIds = beat.lineIds.slice(0, cmd.atLine);
       nb.lineIds = moving;
+      if (beat.adaptation) nb.adaptation = { ...beat.adaptation };
       for (const lid of moving) {
         const b = src.bubbles.find((x) => x.lineId === lid);
         if (b) {
@@ -585,6 +611,7 @@ function apply(d: D, cmd: Command): string {
       copy.characters = copy.characters.map((c) => ({ ...c, detachedLayerId: c.detachedLayerId ? (layerMap.get(c.detachedLayerId) ?? null) : null }));
       d.panels[panelId] = copy as ImmerDraft<Panel>;
       d.beats[beatId] = { id: beatId, sceneId: scene.id, lineIds, panelId };
+      if (beat.adaptation) d.beats[beatId].adaptation = { ...beat.adaptation };
       scene.beatIds.splice(scene.beatIds.indexOf(src.beatId) + 1, 0, beatId);
       return 'Duplicate panel';
     }
@@ -600,6 +627,10 @@ function apply(d: D, cmd: Command): string {
       if (to.id === from.id && fromIdx === cmd.toIndex) fail('The panel is already there.');
       if (to.id !== from.id) {
         if (to.beatIds.length >= MAX_PANELS_PER_SCENE) fail(`A scene can hold at most ${MAX_PANELS_PER_SCENE} panels.`);
+        if (beat.adaptation) {
+          const { excerptId } = beat.adaptation;
+          (to.excerpts ??= {})[excerptId] = from.excerpts![excerptId];
+        }
         for (const e of Object.values(d.continuity)) if (e.panelId === panel.id) e.sceneId = to.id;
       }
       from.beatIds.splice(fromIdx, 1);

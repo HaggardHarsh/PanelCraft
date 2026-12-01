@@ -842,3 +842,22 @@
   .field > .seg { width: fit-content; flex-wrap: wrap; }
   .beat-head .panel-link { margin-right: auto; }
 }
+
+.story-review { border: 0; padding: 0; margin: 0; min-width: 0; }
+.story-review section, .panel-director { min-width: 0; }
+.story-review label, .panel-director label { display: grid; gap: .25rem; }
+.story-review textarea, .story-review select, .story-review input,
+.panel-director textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.story-review mark { background: var(--accent, #ff896e); color: #211d1b; }
+.panel-director { padding: .75rem; overflow-wrap: anywhere; }
+.panel-director section + section { border-top: 1px solid var(--border); padding-top: .75rem; }
+.panel-director h3 { margin: 0 0 .4rem; }
+.panel-director p { margin: .3rem 0 .65rem; }
+.panel-director .row { flex-wrap: wrap; }
+.panel-director .card { margin: .4rem 0; }
+.novel-entry { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin-bottom: 1rem; }
+.novel-entry p { margin: .25rem 0; }
+
+@media (max-width: 640px) {
+  .story-review.grid2 { grid-template-columns: minmax(0, 1fr); }
+}

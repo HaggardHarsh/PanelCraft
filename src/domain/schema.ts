@@ -250,12 +250,13 @@ export const projectSchema = z.object({
       chapterId: id,
       title: z.string().min(1).max(120),
       locationId: id.nullable(),
+      excerpts: z.record(id, z.string().max(20000)).optional(),
       beatIds: z.array(id).max(MAX_PANELS_PER_SCENE),
       defaultLooks: z.record(z.string(), look.partial()),
       initialProps: z.record(z.string(), id.nullable()),
     }),
   ),
-  beats: z.record(z.string(), z.object({ id, sceneId: id, lineIds: z.array(id).max(40), panelId: id })),
+  beats: z.record(z.string(), z.object({ id, sceneId: id, lineIds: z.array(id).max(40), panelId: id, adaptation: z.object({ excerptId: id, source: z.string().max(20000), setting: z.string().max(4000), direction: z.string().max(4000) }).optional() })),
   lines: z.record(
     z.string(),
     z.discriminatedUnion('kind', [
@@ -462,6 +463,8 @@ export function checkReferences(p: Project): string[] {
         }
         if (seenBeats.has(bid)) err(`Beat ${bid} appears more than once.`);
         seenBeats.add(bid);
+        if (b.adaptation && (!b.adaptation.source || !sc.excerpts?.[b.adaptation.excerptId]?.includes(b.adaptation.source)))
+          err(`Beat ${bid} references a missing source passage.`);
         if (b.sceneId !== sid) err(`Beat ${bid} does not point back to its scene.`);
         for (const lid of b.lineIds) {
           const l = p.lines[lid];

@@ -17,7 +17,7 @@ export type CreateSource = 'layers' | 'crop' | 'import';
 export type CreateTarget =
   | { kind: 'new' }
   | { kind: 'reference'; characterId: ID; supersedes?: ID }
-  | { kind: 'variant'; characterId: ID; lineageId?: ID; provenance?: 'drawn' | 'painted-over'; sourceIds?: ID[] };
+  | { kind: 'variant'; characterId: ID; instanceId?: ID; lineageId?: ID; provenance?: 'drawn' | 'painted-over'; sourceIds?: ID[] };
 
 const editableKinds = new Set<Layer['kind']>(['paint', 'image', 'shape', 'adjustment', 'group']);
 function editableOnly(ls: Layer[]): Layer[] {
@@ -156,8 +156,9 @@ export function CreateCharacterDialog({ store, source: initial, target, onClose,
     const hash = await sha256Hex(bytes);
     const mime = (blob.type || 'image/png') as AssetMeta['mime'];
     store.assets.add(hash, new Blob([bytes], { type: mime }));
-    const provenanceKind = target.kind === 'variant' ? (target.provenance ?? 'drawn') : source === 'import' ? 'uploaded' : 'drawn';
+    const provenanceKind = target.kind === 'variant' ? (target.provenance ?? (source === 'import' ? 'uploaded' : 'drawn')) : source === 'import' ? 'uploaded' : 'drawn';
     const meta: AssetMeta = { hash, role: 'figure', mime, width: dims.w, height: dims.h, name: `${name} — ${variantName}`, provenance: provenanceKind === 'uploaded' ? 'Uploaded by the author' : 'Drawn in PanelCraft', facing: 'right', anchors: { feet } };
+    const variantId = newId('var');
     const cmds: Command[] = [{ type: 'registerAsset', meta }];
     const art = { kind: 'figure' as const, asset: hash, feet };
     const charId = target.kind === 'new' ? newId('char') : target.characterId;
@@ -169,7 +170,10 @@ export function CreateCharacterDialog({ store, source: initial, target, onClose,
         variant: { name: variantName, look: { ...look, view }, art, snapshot, provenance: { kind: provenanceKind } },
       });
     else if (target.kind === 'reference') cmds.push({ type: 'addReference', characterId: charId, view, name: `${view} view`, asset: hash, snapshot, supersedes: target.supersedes ?? null });
-    else cmds.push({ type: 'addVariant', variant: { characterId: charId, name: variantName, look, art, snapshot, provenance: { kind: provenanceKind, sourceIds: target.sourceIds }, lineageId: target.lineageId }, makeDefault });
+    else cmds.push({ type: 'addVariant', variant: { id: variantId, characterId: charId, name: variantName, look: { ...look, view }, art, snapshot, provenance: { kind: provenanceKind, sourceIds: target.sourceIds }, lineageId: target.lineageId }, makeDefault });
+    if (target.kind === 'variant' && target.instanceId && panelId) {
+      cmds.push({ type: 'setLook', panelId, instanceId: target.instanceId, look: { ...look, view }, pin: variantId });
+    }
     if (target.kind === 'new' && !makeDefault) cmds.push({ type: 'updateCharacter', characterId: charId, patch: { defaultLineage: null } });
     if (place && panelId && target.kind !== 'reference') {
       const panel = project.panels[panelId];

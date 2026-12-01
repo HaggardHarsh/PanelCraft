@@ -13,7 +13,7 @@ let dataDir: string;
 test.beforeAll(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'pc-ai-e2e-'));
   server = spawn('node', ['--no-warnings', 'server/main.ts'], {
-    env: { ...process.env, PORT: process.env.PANELCRAFT_AI_TEST_PORT || '8787', STATIC_DIR: '', AI_DATA_DIR: dataDir, AI_TEXT_PROVIDER: 'test', AI_IMAGE_PROVIDER: 'test', AI_POW_BITS: '8', AI_SECRET: 'e2e-secret', AI_IMAGE_PER_SESSION_DAY: '4', AI_REQUESTS_PER_IP_MINUTE: '600' },
+    env: { ...process.env, PORT: process.env.PANELCRAFT_AI_TEST_PORT || '8787', STATIC_DIR: '', AI_DATA_DIR: dataDir, AI_TEXT_PROVIDER: 'test', AI_IMAGE_PROVIDER: 'test', AI_POW_BITS: '8', AI_SECRET: 'e2e-secret', AI_IMAGE_PER_SESSION_DAY: '4', AI_SESSIONS_PER_IP_DAY: '12', AI_REQUESTS_PER_IP_MINUTE: '600' },
     stdio: 'ignore',
   });
   for (let i = 0; i < 50; i++) {
@@ -207,4 +207,128 @@ test('generate a background from an empty comic and add separate editable artwor
   await page.getByRole('button', { name: 'Panel 1', exact: true }).click();
   await page.locator('.layer-row', { hasText: 'Background' }).click();
   await expect(page.getByLabel('Artwork', { exact: true })).toHaveValue(/[0-9a-f]{64}/);
+});
+
+test('review a novel, resume the draft, stage a silent listener, and revise only one panel', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start creating' }).click();
+  await page.getByRole('button', { name: 'Adapt a novel excerpt', exact: true }).click();
+  const excerpt = 'Mira reached the hilltop at dusk. “You came back,” she whispered. Jun looked away. “I never left.”';
+  await page.getByLabel('Novel excerpt', { exact: true }).fill(excerpt);
+  await page.getByRole('button', { name: 'Adapt excerpt', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Review storyboard' });
+  await expect(review.getByLabel('Speaker', { exact: true })).toHaveValue('Mira');
+  await review.getByRole('button', { name: 'Save and close' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Insert', exact: true }).click();
+  await page.getByRole('menuitem', { name: /Adapt a novel excerpt/ }).click();
+  await review.getByLabel('Review panel').selectOption('1');
+  await expect(review.getByLabel('Visual direction')).toHaveValue('Jun looks away.');
+  await review.getByRole('button', { name: 'Create panels' }).click();
+  const director = page.locator('.panel-director');
+  await expect(director.getByRole('strong').filter({ hasText: 'Jun' })).toBeVisible();
+  await expect(page.locator('.film-item')).toHaveCount(2);
+  await director.getByRole('button', { name: 'Generate', exact: true }).click();
+  const gen = page.getByRole('dialog', { name: 'Generate image' });
+  await expect(gen.getByLabel('Describe your image')).toHaveValue('Hilltop at dusk');
+  await gen.getByRole('button', { name: 'Generate', exact: true }).click();
+  await gen.getByRole('button', { name: 'Add to this panel' }).click();
+  const art = page.getByLabel('Artwork', { exact: true });
+  const original = await art.inputValue();
+  await page.getByRole('button', { name: 'Revise artwork…' }).click();
+  const rev = page.getByRole('dialog', { name: 'Revise artwork' });
+  await rev.getByLabel('Change to make').fill('Add low clouds.');
+  const mask = rev.getByLabel('Mask painting area');
+  await expect(mask).toHaveAttribute('width', '256');
+  await mask.click();
+  const maskBounds = await mask.evaluate((element: HTMLCanvasElement) => {
+    const { width, height } = element;
+    const pixels = element.getContext('2d')!.getImageData(0, 0, width, height).data;
+    const box = { left: width, top: height, right: -1, bottom: -1 };
+    for (let i = 0; i < width * height; i++) {
+      if (!pixels[i * 4 + 3]) continue;
+      const x = i % width,
+        y = Math.floor(i / width);
+      box.left = Math.min(x, box.left);
+      box.right = Math.max(x, box.right);
+      box.top = Math.min(y, box.top);
+      box.bottom = Math.max(y, box.bottom);
+    }
+    return box;
+  });
+  await rev.getByRole('button', { name: 'Preview revision' }).click();
+  await expect(rev.getByAltText('Revised artwork in this panel')).toBeVisible();
+  await rev.getByRole('button', { name: 'Apply to this panel' }).click();
+  await expect(art).not.toHaveValue(original);
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally');
+  const changes = await page.evaluate(
+    async ({ hashes, maskBounds }) => {
+      const open = indexedDB.open('panelcraft');
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      const pixels = await Promise.all(
+        hashes.map(async (hash) => {
+          const request = db.transaction('blobs').objectStore('blobs').get(hash);
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            request.onsuccess = () => resolve(request.result.blob);
+            request.onerror = () => reject(request.error);
+          });
+          const img = await createImageBitmap(blob);
+          const ctx = new OffscreenCanvas(img.width, img.height).getContext('2d')!;
+          ctx.drawImage(img, 0, 0);
+          img.close();
+          return ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+        }),
+      );
+      db.close();
+      const [before, after] = pixels;
+      const changed = { inside: 0, outside: 0 };
+      for (let i = 0; i < before.data.length; i++) {
+        if (before.data[i] === after.data[i]) continue;
+        const x = (i >> 2) % before.width,
+          y = Math.floor((i >> 2) / before.width);
+        if (x < maskBounds.left || x > maskBounds.right || y < maskBounds.top || y > maskBounds.bottom) changed.outside++;
+        else changed.inside++;
+      }
+      return changed;
+    },
+    { hashes: [original, await art.inputValue()], maskBounds },
+  );
+  expect(changes.inside).toBeGreaterThan(0);
+  expect(changes.outside).toBe(0);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(art).toHaveValue(original);
+  await page.getByRole('button', { name: 'Panel 2', exact: true }).click();
+  await director.getByRole('button', { name: 'Edit panel background' }).click();
+  await expect(art).toHaveValue('');
+});
+
+test('review ambiguous dialogue on a phone and choose licensed art for the speaker', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start creating' }).click();
+  await page.getByRole('button', { name: 'Adapt a novel excerpt', exact: true }).click();
+  await page.getByLabel('Novel excerpt', { exact: true }).fill('Someone called from the ridge. “Wait here.”');
+  await page.getByRole('button', { name: 'Adapt excerpt', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Review storyboard' });
+  await expect(review.getByRole('button', { name: 'Create panels' })).toBeDisabled();
+  expect(await review.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await review.getByLabel('Speaker', { exact: true }).fill('Jun');
+  await review.getByRole('button', { name: 'Return to excerpt' }).click();
+  await page.getByRole('button', { name: 'Resume storyboard review' }).click();
+  await expect(review.getByLabel('Speaker', { exact: true })).toHaveValue('Jun');
+  await review.getByRole('button', { name: 'Create panels' }).click();
+  await page.getByRole('navigation', { name: 'Workspace panels' }).getByRole('button', { name: 'Cast', exact: true }).click();
+  const director = page.locator('.panel-director');
+  await director.getByRole('button', { name: 'Choose library art' }).click();
+  const catalog = page.getByRole('dialog', { name: 'Artwork catalog' });
+  await catalog.getByRole('button', { name: /Kuudere student/ }).click();
+  await catalog.getByRole('button', { name: 'Use for this character' }).click();
+  await expect(director.getByText('Jun', { exact: true }).first()).toBeVisible();
+  await director.getByRole('button', { name: 'Expression, pose and facing' }).click();
+  const expression = page.locator('#look-expression');
+  await expression.selectOption('smile');
+  await expect(expression).toHaveValue('smile');
 });

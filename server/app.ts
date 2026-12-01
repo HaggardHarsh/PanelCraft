@@ -10,6 +10,7 @@ import { OPERATION_KIND, type CapabilityId, type CapabilityReport, type JobReque
 
 const labelled = z.object({ label: z.string().max(200), dataUrl: z.string().regex(/^data:image\/(png|webp|jpeg);base64,/).max(12 * 1024 * 1024) });
 const jobSchema = z.discriminatedUnion('operation', [
+  z.object({ operation: z.literal('novel.adapt'), excerpt: z.string().trim().min(1).max(20000), cast: z.array(z.string().min(1).max(200)).max(200) }),
   z.object({ operation: z.literal('script.suggest'), instruction: z.string().max(1000), excerpt: z.string().min(1).max(20000) }),
   z.object({ operation: z.literal('image.generate'), prompt: z.string().min(1).max(4000), size: z.string().regex(/^\d{2,4}x\d{2,4}$/), background: z.enum(['transparent', 'opaque']) }),
   z.object({ operation: z.literal('image.edit'), prompt: z.string().min(1).max(4000), image: labelled, mask: labelled.nullable(), background: z.enum(['transparent', 'opaque']) }),
@@ -120,6 +121,7 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
       reason: killed ? 'switched off by the operator' : capped ? 'the spending cap for this deployment has been reached' : !provider ? 'no provider configured' : undefined,
       provider: { text: cfg.text.provider === 'none' ? 'none' : isTest ? 'test provider' : cfg.text.model, image: cfg.image.provider === 'none' ? 'none' : isTest ? 'test provider' : cfg.image.model },
       capabilities: {
+        'novel.adapt': status('novel.adapt', 'text'),
         'script.suggest': status('script.suggest', 'text'),
         'image.generate': status('image.generate', 'image'),
         'image.edit': status('image.edit', 'image'),
@@ -179,7 +181,11 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
     const t0 = Date.now();
     try {
       if (!provider) throw new NotBilledError('No provider is configured.');
-      if (req.operation === 'script.suggest') {
+      if (req.operation === 'novel.adapt') {
+        if (!provider.adapt) throw new NotBilledError('No adaptation provider is configured.');
+        const result = await provider.adapt(req, ctrl.signal);
+        store.setJob(j.id, { status: 'succeeded', result_meta: JSON.stringify({ kind: 'storyboard', ...result }) });
+      } else if (req.operation === 'script.suggest') {
         if (!provider.text) throw new NotBilledError('No text provider is configured.');
         const r = await provider.text(req, ctrl.signal);
         store.setJob(j.id, { status: 'succeeded', result_meta: JSON.stringify({ kind: 'text', suggestions: r.suggestions, model: r.model }) });

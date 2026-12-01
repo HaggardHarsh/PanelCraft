@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, type AppHandle } from './app.ts';
 import { loadConfig } from './config.ts';
 import { encodePng } from './png.ts';
-import { AmbiguousError, testProvider, validateImage, validateSuggestions, type Provider } from './providers.ts';
+import { AmbiguousError, testProvider, validateImage, validateSuggestions, validateStoryboard, type Provider } from './providers.ts';
 
 let app: AppHandle | null = null;
 let dir = '';
@@ -176,5 +176,28 @@ describe('suggestion validation', () => {
       { beat: 1, change: 'framing', value: 'wide', explanation: 'x' },
       { beat: 2, change: 'dialogue', line: 1, value: 'Shorter.', explanation: 'y' },
     ]);
+  });
+});
+
+describe('novel adaptation fidelity', () => {
+  const source = 'Jun looked away. “Wait here.”';
+  const panel = { source, framing: 'medium', direction: '', setting: '', caption: '', cast: ['Jun'], dialogue: [] };
+  it('retains a silent character and leaves ambiguous speech open for review', () => {
+    const proposed = { ...panel, dialogue: [{ speaker: '', text: 'Wait here.' }] };
+    expect(validateStoryboard({ panels: [proposed] }, source)).toEqual([proposed]);
+    expect(validateStoryboard({ panels: [panel] }, source)[0].dialogue).toEqual([]);
+  });
+  it('recognizes contractions inside single quotes and dialogue dashes', () => {
+    for (const quoted of ["'I'll stay.'", "‘I’ll stay.’", '— I’ll stay.', '„I’ll stay.“']) {
+      const text = quoted.includes("I'll") ? "I'll stay." : 'I’ll stay.';
+      const proposed = { ...panel, source: quoted, dialogue: [{ speaker: '', text }] };
+      expect(validateStoryboard({ panels: [proposed] }, quoted)).toEqual([proposed]);
+    }
+  });
+  it('rejects fabricated speech, narration relabelled as speech, and unrelated source passages', () => {
+    for (const text of ['Run!', 'Jun looked away.']) {
+      expect(() => validateStoryboard({ panels: [{ ...panel, dialogue: [{ speaker: 'Jun', text }] }] }, source)).toThrow();
+    }
+    expect(() => validateStoryboard({ panels: [panel] }, 'Another passage.')).toThrow();
   });
 });

@@ -10,9 +10,9 @@ export function StudioIntro({ onStart }: { onStart: () => void }) {
           PanelCraft <em>Studio</em>
         </h1>
         <p>
-          Turn a line of dialogue into a page of comics.
+          Turn a passage from your novel into a manhwa.
           <br />
-          Draw your cast, letter each panel, and publish in print or as a vertical scroll.
+          Review the storyboard, direct your cast, and draw each scene.
         </p>
         <button className="btn primary intro-start" onClick={onStart}>
           <PenLine size={18} /> Start creating

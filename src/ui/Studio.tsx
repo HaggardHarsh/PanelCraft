@@ -36,6 +36,9 @@ import { LayersPanel } from './LayersPanel';
 import { EpisodeDrawing } from './EpisodeDrawing';
 import { creditsText, projectCredits } from '../catalog/client';
 import { ResizableWorkspace, LayersDock } from './ResizableWorkspace';
+import { ArtworkRevision } from './ArtworkRevision';
+import { PanelDirector } from './PanelDirector';
+import { NovelDialog } from './NovelDialog';
 import { GenerateImageDialog } from './GenerateImageDialog';
 import { PanelSizeDialog } from './PanelSizeDialog';
 import { Publish } from './Publish';
@@ -50,8 +53,10 @@ import type { LookField } from '../domain/types';
 const PsdDialog = lazy(() => import('./psdDialog').then((m) => ({ default: m.PsdDialog })));
 
 type DialogState =
+  | { kind: 'novel' }
+  | { kind: 'revision'; panelId: ID; layerId: ID; hash: string }
   | { kind: 'import' }
-  | { kind: 'generateImage'; sceneId: ID; panelId: ID | null }
+  | { kind: 'generateImage'; prompt?: string; sceneId: ID; panelId: ID | null }
   | { kind: 'panelSize'; panelId: ID }
   | { kind: 'scene'; change: { sceneId: ID; characterId: ID; field: LookField; value: string } }
   | { kind: 'deletePanel'; panelId: ID }
@@ -60,9 +65,9 @@ type DialogState =
   | { kind: 'resolve'; issueId: string }
   | { kind: 'continuity' }
   | { kind: 'split'; lineId: ID }
-  | { kind: 'asset'; imagesOnly?: boolean }
+  | { kind: 'asset'; imagesOnly?: boolean; background?: boolean }
   | { kind: 'art'; initial?: ArtKind }
-  | { kind: 'catalog'; initial?: CatalogCategory; backdropScope?: 'panel' | 'scene' | 'layer'; keepOpen?: boolean }
+  | { kind: 'catalog'; query?: string; castTarget?: {characterId: ID; instanceId: ID}; initial?: CatalogCategory; backdropScope?: 'panel' | 'scene' | 'layer'; keepOpen?: boolean }
   | { kind: 'about' }
   | { kind: 'create'; source: CreateSource; target: CreateTarget }
   | { kind: 'sheet'; characterId: ID }
@@ -81,6 +86,7 @@ const isTextTarget = (t: EventTarget | null) =>
 let clipboard: ClipboardData = { pixels: null, layers: null };
 
 export function Studio({
+  initialEntry,
   store,
   renderer,
   theme,
@@ -89,6 +95,7 @@ export function Studio({
   onReopen,
   onSaveCopy,
 }: {
+  initialEntry?: 'novel' | 'import';
   store: EditorStore;
   renderer: RenderService;
   theme: ThemeSetting;
@@ -126,8 +133,8 @@ export function Studio({
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [sheet]);
-  const [dialog, setDialog] = useState<DialogState>(null);
-  const [leftTab, setLeftTab] = useState<'cast' | 'script'>('cast');
+  const [dialog, setDialog] = useState<DialogState>(initialEntry ? {kind: initialEntry} : null);
+  const [leftTab, setLeftTab] = useState<'panel' | 'cast' | 'script'>(panelId && project.beats[project.panels[panelId].beatId]?.adaptation ? 'panel' : 'cast');
   const [rightTab, setRightTab] = useState<'props' | 'cast'>('props');
   const [renderMs, setRenderMs] = useState('');
   const [toastOn, setToastOn] = useState(false);
@@ -161,6 +168,7 @@ export function Studio({
   }, [toast]);
 
   const actions: InspectorActions = {
+    reviseArtwork: (panelId,layerId,hash) => setDialog({kind:'revision',panelId,layerId,hash}),
     previewScene: (change) => setDialog({ kind: 'scene', change }),
     deletePanel: (id) => setDialog({ kind: 'deletePanel', panelId: id }),
     split: (lineId) => setDialog({ kind: 'split', lineId }),
@@ -170,7 +178,7 @@ export function Studio({
     newVariation: (characterId, opts) =>
       setDialog({
         kind: 'variation',
-        seed: { characterId, target: opts?.panelId && opts.instanceId ? { panelId: opts.panelId, instanceId: opts.instanceId } : undefined },
+        seed: { characterId, direction: opts?.panelId ? project.beats[project.panels[opts.panelId].beatId]?.adaptation?.direction : undefined, target: opts?.panelId && opts.instanceId ? { panelId: opts.panelId, instanceId: opts.instanceId } : undefined },
       }),
     createCharacter: (from) => {
       const vt = versionTargetForSelection(store);
@@ -602,6 +610,7 @@ export function Studio({
             <Menu label="Insert" icon={<Plus size={14} />}>
               {(close) => (
                 <>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'novel' }))}>Adapt a novel excerpt…</button>
                   <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'import' }))}>
                     Paste script…
                   </button>
@@ -777,6 +786,7 @@ export function Studio({
             <Toolbar store={store} />
             <aside className="dock" aria-label="Cast and script">
               <div className="dock-tabs" role="tablist">
+                <button role="tab" aria-selected={leftTab === 'panel'} onClick={() => setLeftTab('panel')}>Direct panel</button>
                 <button role="tab" aria-selected={leftTab === 'cast'} onClick={() => setLeftTab('cast')}>
                   <Users size={13} /> Cast
                 </button>
@@ -785,7 +795,15 @@ export function Studio({
                 </button>
               </div>
               <div className="dock-body">
-                {leftTab === 'cast' ? (
+                {leftTab === 'panel' ? <PanelDirector store={store} onAdapt={() => setDialog({kind:'novel'})}
+                  onImport={() => setDialog({kind:'asset',background:true})}
+                  onLibrary={query=>setDialog({kind:'catalog',initial:'background',backdropScope:'panel',query})}
+                  onGenerate={prompt=>setDialog({kind:'generateImage',sceneId,panelId,prompt})}
+                  onKit={castTarget=>setDialog({kind:'catalog',initial:'character',castTarget})}
+                  onArt={(characterId,instanceId,source)=>setDialog({kind:'create',source,target:{kind:'variant',characterId,instanceId}})}
+                  onVariation={(characterId,instanceId)=>actions.newVariation(characterId,{panelId:panelId!,instanceId})}
+                  onDraft={draftId=>setDialog({kind:'draft',draftId})}
+                  onInspect={()=>{if (sheet) setSheet('layers');}} /> : leftTab === 'cast' ? (
                   <CastDrawer store={store} actions={castActions} />
                 ) : (
                   <ScriptEditor
@@ -869,9 +887,9 @@ export function Studio({
         <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />
       )}
       {dialog?.kind === 'split' && <SplitDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'asset' && <AssetDialog store={store} imagesOnly={dialog.imagesOnly} onClose={() => setDialog(null)}
+      {dialog?.kind === 'asset' && <AssetDialog store={store} imagesOnly={dialog.imagesOnly} background={dialog.background} onClose={() => setDialog(null)}
         onCatalog={() => setDialog({ kind: 'catalog', initial: 'background', backdropScope: 'layer', keepOpen: true })} />}
-      {dialog?.kind === 'catalog' && <CatalogDialog store={store} backdropScope={dialog.backdropScope} keepOpen={dialog.keepOpen} initial={dialog.initial} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'catalog' && <CatalogDialog store={store} initialQuery={dialog.query} castTarget={dialog.castTarget} backdropScope={dialog.backdropScope} keepOpen={dialog.keepOpen} initial={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'art' && <ArtLibraryDialog store={store} initialKind={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'about' && <AboutDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === 'create' && <CreateCharacterDialog store={store} source={dialog.source} target={dialog.target} onClose={() => setDialog(null)} />}
@@ -884,7 +902,9 @@ export function Studio({
           onVariation={(variantId) => setDialog({ kind: 'variation', seed: { characterId: dialog.characterId, sourceVariantId: variantId } })}
         />
       )}
-      {dialog?.kind === 'generateImage' && <GenerateImageDialog store={store} panelId={dialog.panelId} sceneId={dialog.sceneId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'revision' && <ArtworkRevision store={store} renderer={renderer} panelId={dialog.panelId} layerId={dialog.layerId} hash={dialog.hash} onClose={()=>setDialog(null)} />}
+      {dialog?.kind === 'novel' && <NovelDialog store={store} sceneId={sceneId} onClose={() => setDialog(null)} onStaged={() => { setLeftTab('panel'); setDialog(null); }} />}
+      {dialog?.kind === 'generateImage' && <GenerateImageDialog store={store} initialPrompt={dialog.prompt} panelId={dialog.panelId} sceneId={dialog.sceneId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'variation' && <VariationStudio store={store} seed={dialog.seed} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'draft' && (
         <DraftReview

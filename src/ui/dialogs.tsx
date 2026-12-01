@@ -587,8 +587,8 @@ export function SplitDialog({ store, lineId, onClose }: { store: EditorStore; li
 
 // ---------- Assets (backgrounds, props, image layers) ----------
 
-export function AssetDialog({ store, imagesOnly, onClose, onCatalog }: {
-  store: EditorStore; imagesOnly?: boolean; onClose: () => void; onCatalog: () => void;
+export function AssetDialog({ store, imagesOnly, background, onClose, onCatalog }: {
+  store: EditorStore; imagesOnly?: boolean; background?: boolean; onClose: () => void; onCatalog: () => void;
 }) {
   const project = useEditor(store, (s) => s.project);
   const panelId = useEditor(store, (s) => s.panelId);
@@ -597,7 +597,7 @@ export function AssetDialog({ store, imagesOnly, onClose, onCatalog }: {
   const [loading, setLoading] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [role, setRole] = useState<'background' | 'prop' | 'image'>('image');
+  const [role, setRole] = useState<'background' | 'prop' | 'image'>(background ? 'background' : 'image');
   const [name, setName] = useState('');
   const [propId, setPropId] = useState<string>('__new');
   const [backdropScope, setBackdropScope] = useState(panelId ? 'panel' : 'scene');

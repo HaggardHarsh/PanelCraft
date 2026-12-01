@@ -35,6 +35,7 @@ export interface InspectorActions {
   split: (lineId: ID) => void;
   resolveIssue: (issueId: string) => void;
   detach: (panelId: ID, instanceId: ID) => void;
+  reviseArtwork: (panelId: ID, layerId: ID, hash: string) => void;
   newVariation: (characterId: ID, opts?: { panelId?: ID; instanceId?: ID }) => void;
   createCharacter: (from: 'layers' | 'crop' | 'import') => void;
   browseArt: (initial?: 'backdrop' | 'effect' | 'overlay' | 'prop' | 'creature', scope?: 'scene' | 'panel') => void;
@@ -453,6 +454,7 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
     return (
       <div className="section">
         <div className="section-title">Image · {project.assets[layer.asset]?.name}</div>
+        <button className="btn sm" disabled={layer.locked} onClick={() => actions.reviseArtwork(panelId, layer.id, layer.asset)}>Revise artwork…</button>
         <NumberField label="X" value={layer.x} min={POSITION_MIN} max={POSITION_MAX} onCommit={(x) => up({ x })} />
         <NumberField label="Y" value={layer.y} min={POSITION_MIN} max={POSITION_MAX} onCommit={(y) => up({ y })} />
         <NumberField label="Scale" value={layer.scale} min={0.01} max={20} step={0.05} onCommit={(scale) => up({ scale })} />
@@ -519,6 +521,7 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
     return (
       <div className="section">
         <div className="section-title">Panel background</div>
+        {hash && <button className="btn sm" disabled={layer.locked} onClick={() => actions.reviseArtwork(panelId, layer.id, hash)}>Revise artwork…</button>}
         <div className="field">
           <label htmlFor="panel-backdrop">Artwork</label>
           <select id="panel-backdrop" value={layer.asset ?? ''} onChange={(e) => store.dispatch({ type: 'setPanelBackdrop', panelId, asset: e.target.value || null })}>
@@ -747,7 +750,7 @@ function CharacterProps({ store, project, panelId, r, actions }: { store: Editor
         </select>
       </div>
       <div className="field">
-        <span className="label">Facing</span>
+        <span className="label">Flip left/right</span>
         <div className="seg" role="group" aria-label="Facing">
           {(['left', 'right'] as const).map((f) => (
             <button key={f} aria-pressed={inst.facing === f} onClick={() => setI({ facing: f })}>

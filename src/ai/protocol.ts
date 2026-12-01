@@ -2,7 +2,17 @@
 
 export type AiKind = 'text' | 'image';
 
-export type CapabilityId = 'script.suggest' | 'image.generate' | 'image.edit' | 'character.variation';
+export interface StoryPanel {
+  source: string;
+  setting: string;
+  direction: string;
+  framing: 'wide' | 'medium' | 'close';
+  cast: string[];
+  dialogue: { speaker: string; text: string }[];
+  caption: string;
+}
+
+export type CapabilityId = 'novel.adapt' | 'script.suggest' | 'image.generate' | 'image.edit' | 'character.variation';
 
 export interface CapabilityStatus {
   /** True only when the deployment's smoke test (and, for characters, evaluation + artist approval) passed. */
@@ -31,12 +41,14 @@ export interface LabelledImage {
 }
 
 export type JobRequest =
+  | { operation: 'novel.adapt'; excerpt: string; cast: string[] }
   | { operation: 'script.suggest'; instruction: string; excerpt: string }
   | { operation: 'image.generate'; prompt: string; size: string; background: 'transparent' | 'opaque' }
   | { operation: 'image.edit'; prompt: string; image: LabelledImage; mask: LabelledImage | null; background: 'transparent' | 'opaque' }
   | { operation: 'character.variation'; prompt: string; references: LabelledImage[]; poseGuide: LabelledImage | null; source: LabelledImage | null; mask: LabelledImage | null; background: 'transparent' | 'opaque' };
 
 export const OPERATION_KIND: Record<JobRequest['operation'], AiKind> = {
+  'novel.adapt': 'text',
   'script.suggest': 'text',
   'image.generate': 'image',
   'image.edit': 'image',
@@ -53,7 +65,7 @@ export interface JobView {
   expiresAt: string;
   error: string | null;
   /** Set when status is succeeded. Image results are fetched from /result. */
-  result: { kind: 'image'; mime: string; width: number; height: number; model: string; capabilityNote?: string } | { kind: 'text'; suggestions: ScriptSuggestion[]; model: string } | null;
+  result: { kind: 'storyboard'; panels: StoryPanel[]; model: string } | { kind: 'image'; mime: string; width: number; height: number; model: string; capabilityNote?: string } | { kind: 'text'; suggestions: ScriptSuggestion[]; model: string } | null;
   /** True when a failure happened after the provider may have billed; the job is never retried automatically. */
   ambiguous?: boolean;
 }
