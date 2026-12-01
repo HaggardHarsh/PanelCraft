@@ -28,23 +28,35 @@ export interface Provider {
   image?(req: Exclude<JobRequest, { operation: 'script.suggest' }>, signal: AbortSignal): Promise<ImageResult>;
 }
 
-const suggestionSchema = z.object({
-  suggestions: z
-    .array(
-      z.object({
-        beat: z.number().int().min(1).max(200),
-        change: z.enum(['dialogue', 'split', 'framing', 'expression', 'spacing']),
-        line: z.number().int().min(1).max(40).optional(),
-        value: z.string().min(1).max(600),
-        explanation: z.string().max(600),
-      }),
-    )
-    .max(8),
+const suggestionItem = z.object({
+  beat: z.number().int().min(1).max(200),
+  change: z.enum(['dialogue', 'split', 'framing', 'expression', 'spacing']),
+  line: z.number().int().min(1).max(40).optional(),
+  value: z.string().min(1).max(600),
+  explanation: z.string().max(600),
 });
+const suggestionSchema = z.object({ suggestions: z.array(z.unknown()).max(40) });
 
+/**
+ * Validate each suggestion on its own: models differ in small ways (e.g. `"line": 0` or `null` for edits
+ * that are not about a line). A line number that is not a positive integer is treated as absent; any
+ * other invalid suggestion is dropped. At most 8 valid suggestions within the sent beats are kept.
+ */
 export function validateSuggestions(raw: unknown, beats: number): ScriptSuggestion[] {
   const parsed = suggestionSchema.parse(raw);
-  return parsed.suggestions.filter((s) => s.beat <= beats);
+  const out: ScriptSuggestion[] = [];
+  for (const item of parsed.suggestions) {
+    if (!item || typeof item !== 'object') continue;
+    const s = { ...(item as Record<string, unknown>) };
+    if (typeof s.beat === 'string' && /^\d+$/.test(s.beat)) s.beat = Number(s.beat);
+    if (typeof s.value === 'number') s.value = String(s.value);
+    if (!(Number.isInteger(s.line) && (s.line as number) >= 1)) delete s.line;
+    const r = suggestionItem.safeParse(s);
+    if (r.success && r.data.beat <= beats) out.push(r.data);
+    if (out.length === 8) break;
+  }
+  if (parsed.suggestions.length && !out.length) throw new Error('The provider returned no valid suggestions.');
+  return out;
 }
 
 export function validateImage(bytes: Buffer, maxSide = 4096): { mime: string; width: number; height: number; hasAlpha: boolean } {

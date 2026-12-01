@@ -163,3 +163,18 @@ describe('AI service', () => {
     expect(() => validateSuggestions({ suggestions: [{ beat: 1, change: 'delete-everything', value: 'x', explanation: '' }] }, 2)).toThrow();
   });
 });
+
+describe('suggestion validation', () => {
+  it('repairs absent line numbers and drops invalid items instead of rejecting the reply', () => {
+    const out = validateSuggestions({ suggestions: [
+      { beat: 1, change: 'framing', line: 0, value: 'wide', explanation: 'x' },
+      { beat: '2', change: 'dialogue', line: 1, value: 'Shorter.', explanation: 'y' },
+      { beat: 1, change: 'teleport', value: 'z', explanation: '' },
+      { beat: 9, change: 'spacing', value: 80, explanation: 'outside the excerpt' },
+    ] }, 2);
+    expect(out).toEqual([
+      { beat: 1, change: 'framing', value: 'wide', explanation: 'x' },
+      { beat: 2, change: 'dialogue', line: 1, value: 'Shorter.', explanation: 'y' },
+    ]);
+  });
+});
