@@ -272,3 +272,25 @@ test('the projects fragment opens a single drawer and Escape focuses its link', 
   await expect(page.getByRole('link', { name: 'Continue with your projects' })).toBeFocused();
   await expect(page).not.toHaveURL(/#projects$/);
 });
+
+test('homepage artwork credits and bundled font licenses open offline', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise<void>((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }));
+    }
+  });
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'About the studio' }).click();
+  const opensCredits = context.waitForEvent('page');
+  await page.getByRole('link', { name: 'Homepage artwork credits' }).click();
+  const credits = await opensCredits;
+  await expect(credits.locator('body')).toContainText('Breaking wave — Katsushika Hokusai');
+  const opensLicenses = context.waitForEvent('page');
+  await page.getByRole('link', { name: 'Font licenses' }).click();
+  const licenses = await opensLicenses;
+  await expect(licenses.getByRole('heading', { name: 'Bundled font licenses' })).toBeVisible();
+  await licenses.getByRole('link', { name: 'Comic Neue' }).click();
+  await expect(licenses.locator('body')).toContainText('SIL OPEN FONT LICENSE');
+});

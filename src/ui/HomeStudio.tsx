@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { CURATED, FEATURED_KEYS } from '../assets/curated';
 import { FEATURE_LINES } from '../assets/studioStarters';
 import type { CatalogCategory } from '../catalog/types';
+import showerSmall from '../assets/previews/sudden-shower-480.webp';
 import { HOME_ART } from '../assets/homeArt';
 import { layoutFrames, PAGE_LAYOUTS, PRESETS, VERTICAL_PANELS } from '../publish/presets';
 
@@ -148,7 +149,12 @@ export function ArtWall({ onBrowse }: { onBrowse: BrowseArt }) {
             onClick={() => onBrowse(piece.category, piece.id)}
             aria-label={`View ${piece.title} by ${piece.artist}`}
           >
-            <img src={piece.image} alt="" />
+            <img
+              src={piece.image}
+              srcSet={piece.id === 'bg-mono-shower' ? `${showerSmall} 480w, ${piece.image} 920w` : undefined}
+              sizes={piece.id === 'bg-mono-shower' ? '(max-width: 850px) 48vw, 26vw' : undefined}
+              alt=""
+            />
             <span className="work-caption">
               <strong>{piece.title}</strong>
               <span>

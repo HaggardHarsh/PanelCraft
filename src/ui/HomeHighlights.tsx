@@ -1,4 +1,6 @@
 import { ArrowUpRight, PenLine } from 'lucide-react';
+import waveSmall from '../assets/previews/breaking-wave-480.webp';
+import waveMedium from '../assets/previews/breaking-wave-828.webp';
 
 export function StudioIntro({ onStart }: { onStart: () => void }) {
   return (
@@ -17,10 +19,18 @@ export function StudioIntro({ onStart }: { onStart: () => void }) {
         </button>
       </div>
       <figure className="intro-print">
-        <img src="/art/breaking-wave.webp" width={1400} height={803} alt="A breaking wave drawn in curling lines of blue ink" />
+        <img
+          src="/art/breaking-wave.webp"
+          srcSet={`${waveSmall} 480w, ${waveMedium} 828w, /art/breaking-wave.webp 1400w`}
+          sizes="(max-width: 680px) 100vw, 49vw"
+          width={1400}
+          height={803}
+          fetchPriority="high"
+          alt="A breaking wave drawn in curling lines of blue ink"
+        />
         <figcaption>
           <a href="/art/CREDITS.txt" target="_blank" rel="noreferrer">
-            Katsushika Hokusai · The Met
+            <span>Katsushika Hokusai · The Met</span>
           </a>
         </figcaption>
       </figure>
@@ -36,7 +46,7 @@ export function AiHighlight() {
       </h2>
       <div className="pose-proof">
         <figure>
-          <img src="/art/anna-reference.webp" alt="Anna, a cast reference drawn by Cabbit" />
+          <img src="/art/anna-reference.webp" width={300} height={600} loading="lazy" alt="Anna, a cast reference drawn by Cabbit" />
           <figcaption>Anna · Cabbit</figcaption>
         </figure>
         <div>

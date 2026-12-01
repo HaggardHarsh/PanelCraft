@@ -71,7 +71,7 @@ Warm paper and ink frame the home and project shelf. Vermilion identifies the pr
 
 ## Typography
 
-Use Georgia for the home heading and format and library titles, Bangers for the small panel numbers, and Comic Neue for dialogue on the spread. Use the interface sans serif for controls, attribution, measurements and other instructions.
+Set “PanelCraft” in Bangers and “Studio” in italic Georgia on the home masthead. Use Georgia for section headings, Bangers for panel numbers, and Comic Neue for dialogue. Use the interface sans serif for controls, attribution, measurements and other instructions.
 
 ## Layout
 
