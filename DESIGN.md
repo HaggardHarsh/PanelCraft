@@ -63,7 +63,7 @@ components:
 
 ## Overview
 
-The home gallery pairs a full-size oil landscape with a pencil study and a woodblock print. Each work opens its credited catalog record. Creators can start with a format or open the lettering exercise. Previous Projects shows the three most recent local comics in compact rows.
+The home masthead pairs the studio name and creation action with a Hokusai print. The artwork library and AI reference workflow sit side by side, followed by the studio features, format chooser, and contact information. A link in the top navigation opens local comics in a right-hand drawer.
 
 ## Colors
 

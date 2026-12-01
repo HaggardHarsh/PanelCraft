@@ -22,7 +22,7 @@ export async function openDemo(page: Page, title = 'Petals on the Rooftop') {
 
 export async function newComic(page: Page, format = 'Vertical episode', sample = false) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('button', { name: 'Start creating' }).click();
   const d = page.getByRole('dialog', { name: 'New comic' });
   const family = /Vertical|Tapas/.test(format) ? 'Manhwa / webtoon' : /Manhua/.test(format) ? 'Manhua' : /Manga/.test(format) ? 'Manga' : 'Western / custom';
   await d.getByRole('tab', { name: family }).click();
@@ -30,4 +30,9 @@ export async function newComic(page: Page, format = 'Vertical episode', sample =
   await d.getByRole('button', { name: sample ? 'Start from sample' : 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
   if (!sample) await page.getByRole('tab',{name:'Write'}).click();
+}
+
+export async function openProjects(page: Page) {
+  await page.getByRole('link', { name: 'Continue with your projects' }).click();
+  return page.getByRole('dialog', { name: 'Your projects' });
 }

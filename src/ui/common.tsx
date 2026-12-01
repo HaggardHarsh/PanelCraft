@@ -7,7 +7,7 @@ import { metrics, type RenderService } from '../render/service';
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Accessible dialog: moves focus in, traps Tab, closes on Escape, restores focus on close. */
-export function Modal(props: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'normal' | 'wide' | 'full'; label?: string }) {
+export function Modal(props: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'normal' | 'wide' | 'full' | 'drawer'; id?: string; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const onClose = useRef(props.onClose);
@@ -41,10 +41,11 @@ export function Modal(props: { title: ReactNode; onClose: () => void; children: 
     };
   }, []);
   return (
-    <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && props.onClose()}>
+    <div className={props.size === 'drawer' ? 'backdrop project-backdrop' : 'backdrop'} onMouseDown={(e) => e.target === e.currentTarget && props.onClose()}>
       <div
         ref={ref}
-        className={`dialog${props.size === 'wide' ? ' wide' : props.size === 'full' ? ' full' : ''}`}
+        id={props.id}
+        className={`dialog ${props.size ?? 'normal'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

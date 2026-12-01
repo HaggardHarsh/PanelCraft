@@ -3,7 +3,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDemo } from './helpers';
+import { openDemo, openProjects } from './helpers';
 
 // Runs the real AI service with the deterministic test provider behind the preview server's /api proxy.
 test.describe.configure({ mode: 'serial' });
@@ -131,6 +131,7 @@ test('a draft that finishes after leaving and reopening the comic still becomes 
   await expect(page.getByRole('button', { name: /Draft for Haneul: (pending|running|waiting)/i })).toBeVisible();
   // Leave while the job is running, then reopen the same comic.
   await page.getByRole('button', { name: 'Back to projects' }).click();
+  await openProjects(page);
   await page.getByRole('button', { name: 'Open Petals on the Rooftop' }).click();
   await page.getByRole('tab', { name: 'Draw' }).click();
   await expect(page.getByRole('button', { name: /Draft for Haneul: ready/ })).toBeVisible({ timeout: 20_000 });
@@ -145,14 +146,17 @@ test('deleting a comic while its draft is running does not bring the comic back'
   await openDemoDraw(page);
   await requestPose(page, 'Standing', 'SLOW-TEST');
   await page.getByRole('button', { name: 'Back to projects' }).click();
+  await openProjects(page);
   await page.getByRole('button', { name: 'Delete Petals on the Rooftop' }).click();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await expect(page.getByRole('button', { name: 'Open Petals on the Rooftop' })).toHaveCount(0);
   await page.waitForTimeout(4500); // The test provider finishes the job after 3 s.
   const fresh = await context.newPage();
   await fresh.goto('/');
+  await openProjects(fresh);
   await expect(fresh.getByText(/No comics yet/)).toBeVisible();
   await page.reload();
+  await openProjects(page);
   await expect(page.getByText(/No comics yet/)).toBeVisible();
 });
 

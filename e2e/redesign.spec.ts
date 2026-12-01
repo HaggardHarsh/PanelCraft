@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { watch } from './helpers';
+import { watch, openProjects } from './helpers';
 
 test('edit a featured balloon, reopen offline, then make a fresh copy', async ({ page, context }) => {
   const observed = watch(page);
@@ -10,17 +10,19 @@ test('edit a featured balloon, reopen offline, then make a fresh copy', async ({
   await expect(page.locator('#balloon-text')).toHaveValue('Do you hear that?');
   await page.locator('#balloon-text').fill('A storm is coming.');
   await page.getByRole('button', { name: 'Back to projects' }).click();
+  await openProjects(page);
   await expect(page.locator('.comic-cover img')).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await context.setOffline(true);
   await page.reload();
+  await openProjects(page);
   await page.getByRole('button', { name: 'Open Before the wave' }).click();
   await page.getByRole('tab', { name: 'Write' }).click();
   await expect(page.getByLabel('Dialogue for Fisher').first()).toHaveValue('A storm is coming.');
   await page.getByRole('button', { name: 'Back to projects' }).click();
-  await expect(page.getByRole('heading', { name: 'Previous Projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'PanelCraft Studio' })).toBeVisible();
   await page.getByRole('button', { name: 'Letter a comic' }).click();
   await page.getByRole('button', { name: /Edit this panel · 2/ }).click();
   await expect(page.locator('#balloon-text')).toHaveValue('Do you hear that?');
@@ -86,7 +88,7 @@ test('catalog supports repeated scoped insertions and undo', async ({ page }) =>
 
 test('a vertical Manhua has an editable episode and a phone reader', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('button', { name: 'Start creating' }).click();
   await page.getByRole('tab', { name: 'Manhua' }).click();
   await page.getByRole('button', { name: /Manhua vertical scroll/ }).click();
   await expect(page.getByRole('img', { name: /layout preview/ })).toBeVisible();
@@ -95,6 +97,7 @@ test('a vertical Manhua has an editable episode and a phone reader', async ({ pa
   await expect(page.getByLabel('Edit vertical episode')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Back to projects' }).click();
+  await openProjects(page);
   await page.getByRole('button', { name: 'Open Untitled comic' }).click();
   await expect(page.getByLabel('Reader preview')).toBeVisible();
   await page.getByRole('button', { name: 'Edit panel 1', exact: true }).click();
@@ -142,22 +145,22 @@ test('home shortcuts open the matching sample or browse artwork without creating
   await modal.getByRole('tab', { name: 'Favorites' }).click();
   await expect(modal.getByLabel('Catalog entries').getByRole('button')).toHaveCount(1);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('region', { name: 'Previous Projects' })).toContainText('No comics yet.');
+  await expect(await openProjects(page)).toContainText('No comics yet.');
 });
 
-test('previous projects shows the most recent three until expanded', async ({ page }) => {
+test('saved comics stay in the drawer and return keyboard focus when closed', async ({ page }) => {
   await page.goto('/');
   for (let i = 0; i < 4; i++) {
     await page.getByRole('button', { name: 'Letter a comic' }).click();
     await page.getByRole('button', { name: 'Edit this comic' }).click();
     await page.getByRole('button', { name: 'Back to projects' }).click();
   }
-  const previous = page.getByRole('region', { name: 'Previous Projects' });
-  await expect(previous.getByRole('listitem')).toHaveCount(3);
-  await previous.getByRole('button', { name: 'View all 4' }).click();
-  await expect(previous.getByRole('listitem')).toHaveCount(4);
-  await previous.getByRole('button', { name: 'Show fewer' }).click();
-  await expect(previous.getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const drawer = await openProjects(page);
+  await expect(drawer.getByRole('listitem')).toHaveCount(4);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Continue with your projects' })).toBeFocused();
 });
 
 test('gallery pieces open their own catalog record and restore focus on close', async ({ page }) => {
@@ -172,5 +175,21 @@ test('gallery pieces open their own catalog record and restore focus on close', 
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
-  await expect(page.getByRole('region', { name: 'Previous Projects' })).toContainText('No comics yet.');
+  await expect(await openProjects(page)).toContainText('No comics yet.');
+});
+
+test('the landing page leads to creation, AI details, and contact on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('PanelCraft Studio');
+  await page.getByRole('button', { name: 'Start creating' }).click();
+  await expect(page.getByRole('dialog', { name: 'New comic' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const ai = page.getByRole('region', { name: 'AI in the studio' });
+  await ai.getByText('How AI drafts work').click();
+  await expect(ai.getByText(/AI service is connected/)).toBeVisible();
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('heading', { name: 'Contact' })).toBeInViewport();
+  await expect(footer.getByRole('link', { name: 'harshit989111@gmail.com' })).toHaveAttribute('href', 'mailto:harshit989111@gmail.com');
 });

@@ -1,6 +1,6 @@
 // Regression tests for reported bugs.
 import { expect, test } from '@playwright/test';
-import { newComic, openDemo, watch } from './helpers';
+import { newComic, openDemo, watch, openProjects } from './helpers';
 
 test('reloading right after an edit keeps it (field still focused, autosave not yet run)', async ({ page }) => {
   const w = watch(page);
@@ -35,6 +35,7 @@ test('Ctrl+S confirms only a real save and reports a conflict', async ({ page, c
   // Another tab saves a newer version; this tab's next save must not claim success.
   const other = await context.newPage();
   await other.goto('/');
+  await openProjects(other);
   await other.getByRole('button', { name: 'Open Shared comic' }).click();
   await other.getByRole('button', { name: 'Add an empty panel' }).click();
   await expect(other.locator('.save-pill')).toHaveText('Saved locally', { timeout: 10_000 });

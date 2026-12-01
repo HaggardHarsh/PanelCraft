@@ -132,9 +132,9 @@ export function ArtWall({ onBrowse }: { onBrowse: BrowseArt }) {
   return (
     <section className="art-wall" aria-labelledby="wall-title">
       <div className="wall-heading">
-        <h1 id="wall-title">
+        <h2 id="wall-title">
           Artwork <em>library</em>
-        </h1>
+        </h2>
         <button className="wall-browse" onClick={() => onBrowse('all')}>
           Browse all <ArrowUpRight size={17} />
         </button>
@@ -174,7 +174,7 @@ export function HomeTools({ onFormat, onLetter }: { onFormat: (preset: string, l
   return (
     <section className="home-tools" aria-label="Format starters">
       <div className="tools-heading">
-        <h2>Start a comic</h2>
+        <h2>Choose your format</h2>
         <button onClick={onLetter}>
           Letter a comic <ChevronRight size={15} />
         </button>

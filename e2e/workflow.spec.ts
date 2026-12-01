@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { newComic, openDemo, watch } from './helpers';
+import { newComic, openDemo, watch, openProjects } from './helpers';
 
 test.describe.configure({ mode: 'serial' });
 const OUT = join(tmpdir(), 'panelcraft-e2e');
@@ -12,12 +12,12 @@ const archivePath = join(OUT, 'demo.panelcraft');
 test('home shows no demo until asked; a new comic starts blank', async ({ page }) => {
   const w = watch(page);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'New comic' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start creating' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Artwork library' }).getByRole('button', { name: /^View / })).toHaveCount(3);
   await expect(page.getByRole('textbox', { name: 'Dialogue' })).toHaveCount(0);
-  await expect(page.getByText(/No comics yet/)).toBeVisible();
-  await page.getByRole('button', { name: 'New comic' }).click();
+  await expect(page.getByText(/No comics yet/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start creating' }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('tab', { name: 'Manhwa / webtoon' }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode \(WEBTOON/ }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
@@ -42,6 +42,7 @@ test('demo gallery offers several demos and opens one as a new comic', async ({ 
   await expect(page.getByLabel('Project title')).toHaveValue('Gate Breaker');
   await expect(page.locator('.film-item')).toHaveCount(7);
   await page.getByRole('button', { name: 'Back to projects' }).click();
+  await openProjects(page);
   await expect(page.getByRole('button', { name: 'Open Gate Breaker' })).toBeVisible();
   expect(w.errors).toEqual([]);
   expect(w.external).toEqual([]);
