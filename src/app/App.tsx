@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { buildFeatured } from '../assets/studioStarters';
 import { createFromPreset } from '../publish/presets';
 import { newId } from '../domain/commands';
 import type { Project } from '../domain/types';
@@ -52,7 +53,20 @@ export function App() {
       current.current?.dispose();
       const next = new EditorStore(project, token, assets);
       current.current = next;
+      if (token) {
+        try {
+          const last = JSON.parse(localStorage.getItem('panelcraft.position.' + project.id) || 'null');
+          if (last && project.scenes[last.scene]) next.selectScene(last.scene);
+          if (last && project.panels[last.panel]) next.selectPanel(last.panel);
+          if (last && ['page', 'panel'].includes(last.drawView)) next.set({ drawView: last.drawView });
+          if (last && ['draw', 'write', 'publish'].includes(last.workspace)) next.set({ workspace: last.workspace });
+        } catch {
+          /* Storage preferences are optional. */
+        }
+      }
+      if (window.matchMedia('(max-width: 680px)').matches) next.set({ workspace: 'publish' });
       setStore(next);
+      return next;
     },
     [assets],
   );
@@ -64,7 +78,8 @@ export function App() {
         assets.addAll(r.blobs, 'stored');
         openStore(r.project, r.token);
         if (r.recovered) setTimeout(() => current.current?.toast('Restored your latest edits from before the page reloaded.'), 300);
-        else if (r.migratedFrom !== null) setTimeout(() => current.current?.toast(`Upgraded from format v${r.migratedFrom}. A copy of the original was kept in this browser.`), 300);
+        else if (r.migratedFrom !== null)
+          setTimeout(() => current.current?.toast(`Upgraded from format v${r.migratedFrom}. A copy of the original was kept in this browser.`), 300);
       } catch (e) {
         current.current?.dispose();
         current.current = null;
@@ -152,7 +167,17 @@ export function App() {
       renderer={renderer}
       assets={assets}
       onOpen={open}
-      onNew={(presetId, layoutId, custom) => openStore(createFromPreset(presetId, layoutId, { custom }), null)}
+      onNew={(preset, layout, custom) => openStore(createFromPreset(preset, layout, { custom }), null).set({ workspace: 'draw' })}
+      onFeatured={async (index) => {
+        const { project, blobs } = await buildFeatured();
+        assets.addAll(blobs);
+        const editor = openStore(project, null);
+        editor.set({ workspace: 'draw', drawView: 'panel' });
+        const panel = project.panels[project.beats[project.scenes.sc_1.beatIds[index]].panelId];
+        editor.selectPanel(panel.id);
+        const lettering = panel.layers.find((l) => l.kind === 'lettering');
+        if (lettering) editor.selectLayer(lettering.id);
+      }}
       onDemo={async (key) => {
         // Demos are built only when asked for, as a new comic the author can keep or delete.
         const { buildDemo } = await import('../assets/demos');

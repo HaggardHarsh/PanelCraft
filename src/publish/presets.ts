@@ -225,7 +225,7 @@ export function customTemplate(c: CustomSize): PrintTemplate {
   return { pageW: Math.max(50, Math.min(1000, w)), pageH: Math.max(50, Math.min(1000, h)), margin: Math.round(Math.min(w, h) * 0.06), gutter: 4, bleed, ppi, cropMarks: c.unit !== 'px' };
 }
 
-const VERTICAL_PANELS: { height: number; gap: number; framing: 'wide' | 'medium' | 'close' }[] = [
+export const VERTICAL_PANELS: { height: number; gap: number; framing: 'wide' | 'medium' | 'close' }[] = [
   { height: 1200, gap: 120, framing: 'wide' },
   { height: 700, gap: 60, framing: 'medium' },
   { height: 900, gap: 40, framing: 'close' },

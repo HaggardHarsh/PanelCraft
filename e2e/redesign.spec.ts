@@ -1,0 +1,102 @@
+import { expect, test } from '@playwright/test';
+import { watch } from './helpers';
+
+test('edit a featured balloon, reopen offline, then make a fresh copy', async ({ page, context }) => {
+  const observed = watch(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: /Edit this panel · 2/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#balloon-text')).toHaveValue('Do you hear that?');
+  await page.locator('#balloon-text').fill('A storm is coming.');
+  await page.getByRole('button', { name: 'Back to projects' }).click();
+  await expect(page.locator('.comic-cover img')).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('button', { name: 'Open Before the wave' }).click();
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await expect(page.getByLabel('Dialogue for Fisher').first()).toHaveValue('A storm is coming.');
+  await page.getByRole('button', { name: 'Back to projects' }).click();
+  await page.getByRole('button', { name: 'Explore starters' }).click();
+  await page.getByRole('button', { name: /Edit this panel · 2/ }).click();
+  await expect(page.locator('#balloon-text')).toHaveValue('Do you hear that?');
+  expect(observed.errors).toEqual([]);
+});
+
+test('page drawing, panel editing, archive and print share a single layout', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Edit this panel · 2/ }).click();
+  await page.getByRole('button', { name: 'Draw on Page' }).click();
+  await expect(page.locator('.frame-mark')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Ink across panels' }).click();
+  const paper = await page.getByRole('application', { name: 'Draw page ink' }).boundingBox();
+  if (!paper) throw Error('Page surface missing');
+  await page.mouse.move(paper.x + 15, paper.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(paper.x + paper.width - 20, paper.y + paper.height - 30, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator('.page-ink polyline')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Draw Panel by Panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('button', { name: 'Draw on Page', exact: true }).click();
+  await expect(page.locator('.page-ink polyline')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Redo' }).click();
+  await page.getByRole('tab', { name: 'Publish' }).click();
+  await page.getByRole('tab', { name: /Print pages/ }).click();
+  await expect(page.getByLabel('Page width (mm)')).toHaveValue('182');
+  await expect(page.locator('.page-ink polyline')).toHaveCount(1);
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /Download project/ }).click();
+  const archive = await (await downloaded).path();
+  await page.getByRole('button', { name: 'Back to projects' }).click();
+  await page.getByLabel('Import a PanelCraft project file').setInputFiles(archive!);
+  await page.getByRole('tab', { name: 'Publish' }).click();
+  await page.getByRole('tab', { name: /Print pages/ }).click();
+  await expect(page.locator('.page-ink polyline')).toHaveCount(1);
+});
+
+test('catalog supports repeated scoped insertions and undo', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Edit this panel · 1/ }).click();
+  await page.getByRole('button', { name: 'Library', exact: true }).click();
+  const d = page.getByRole('dialog', { name: 'Artwork catalog' });
+  for (const query of ['classroom windows', 'short sword', 'lightning branches']) {
+    await d.getByLabel('Search the catalog').fill(query);
+    await d.getByLabel('Catalog entries').getByRole('button').first().click();
+    if (query === 'classroom windows') await d.getByLabel('Apply backdrop to').selectOption('panel');
+    await d.getByRole('button', { name: 'Insert', exact: true }).click();
+    await expect(page.locator('.toast')).toContainText('licence record');
+    await expect(d).toBeVisible();
+  }
+  await d.getByRole('button', { name: 'Close', exact: true }).click();
+  const layers = page.locator('.layer-row');
+  const count = await layers.count();
+  for (let i = 1; i <= 3; i++) {
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(layers).toHaveCount(count - i);
+  }
+});
+
+test('a vertical Manhua has an editable episode and a phone reader', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('tab', { name: 'Manhua' }).click();
+  await page.getByRole('button', { name: /Manhua vertical scroll/ }).click();
+  await expect(page.getByRole('img', { name: /layout preview/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Start from sample' }).click();
+  await page.getByRole('button', { name: 'Episode', exact: true }).click();
+  await expect(page.getByLabel('Edit vertical episode')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Back to projects' }).click();
+  await page.getByRole('button', { name: 'Open Untitled comic' }).click();
+  await expect(page.getByLabel('Reader preview')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit panel 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Layers', exact: true }).click();
+  await expect(page.getByLabel('Layers and properties')).toBeVisible();
+  await page.getByRole('button', { name: 'Close drawer' }).click();
+  await expect(page.getByLabel('Layers and properties')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

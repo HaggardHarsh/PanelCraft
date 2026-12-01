@@ -13,6 +13,8 @@ test('performance: 100-panel project and a painted 4096 px panel', async ({ page
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText(/Saved locally|Unsaved changes|Saving/, { timeout: 15_000 });
 
+  await page.getByRole('tab', { name: 'Write' }).click();
+
   // 100 panels across 2 scenes via paste (beats of two lines each).
   const beats = (n: number, off: number) => Array.from({ length: n }, (_, i) => `[Beat ${i + off}]\nKai: Line ${i + off} for the long chapter.\nMina: Reply ${i + off}.`).join('\n\n');
   for (const [n, off] of [
@@ -96,6 +98,6 @@ test('performance: 100-panel project and a painted 4096 px panel', async ({ page
     note: 'Stroke time includes pointer input replay at Playwright speed plus tile encoding and commit. Measured headless; real-pen feedback is drawn on a live canvas before commit.',
   };
   mkdirSync('docs', { recursive: true });
-  writeFileSync(join('docs', 'performance-results.json'), JSON.stringify(result, null, 2));
+  writeFileSync(process.env.PANELCRAFT_PERF_RESULTS || join('docs', 'performance-results.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
 });

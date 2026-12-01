@@ -466,6 +466,7 @@ export interface PrintSlot {
 }
 
 export type ReadingDirection = 'ltr' | 'rtl';
+export interface PageStroke { color: string; width: number; points: Point[] }
 
 export interface PrintLayout {
   id: ID;
@@ -473,7 +474,7 @@ export interface PrintLayout {
   chapterId: ID;
   template: PrintTemplate;
   /** Slots are stored in reading order; right-to-left only changes auto-layout and numbering. */
-  pages: { id: ID; slots: PrintSlot[] }[];
+  pages: { id: ID; slots: PrintSlot[]; ink?: PageStroke[] }[];
   reading: ReadingDirection;
 }
 

@@ -29,4 +29,5 @@ export async function newComic(page: Page, format = 'Vertical episode', sample =
   await d.getByRole('button', { name: new RegExp(format.replace(/[()]/g, '.')) }).first().click();
   await d.getByRole('button', { name: sample ? 'Start from sample' : 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
+  if (!sample) await page.getByRole('tab',{name:'Write'}).click();
 }

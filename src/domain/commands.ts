@@ -35,6 +35,7 @@ import {
   type LookField,
   type Panel,
   type PrintLayout,
+  type PageStroke,
   type Project,
   type Rect,
   type ScriptLine,
@@ -167,6 +168,7 @@ export type Command =
   | { type: 'addContinuityEvent'; panelId: ID; fact: ContinuityFact; value: string | null; note: string; baseRevision?: number }
   | { type: 'removeContinuityEvent'; eventId: ID }
   // Publishing
+  | { type: 'drawPageInk'; layoutId: ID; pageId: ID; stroke: PageStroke }
   | { type: 'upsertPrintLayout'; layout: PrintLayout }
   | { type: 'removePrintLayout'; layoutId: ID };
 
@@ -1007,6 +1009,12 @@ function apply(d: D, cmd: Command): string {
       return 'Remove continuity event';
 
     // ---- Publishing ----
+    case 'drawPageInk': {
+      const page = d.printLayouts[cmd.layoutId]?.pages.find(pg => pg.id === cmd.pageId) ?? fail('That page no longer exists.');
+      if ((page.ink?.length ?? 0) >= 10000) fail('This page has reached its ink stroke limit.');
+      (page.ink ??= []).push(clone(cmd.stroke));
+      return 'Draw page ink';
+    }
     case 'upsertPrintLayout':
       d.printLayouts[cmd.layout.id] = clone(cmd.layout);
       return 'Edit print layout';

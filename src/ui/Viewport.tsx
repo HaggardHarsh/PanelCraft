@@ -14,6 +14,7 @@ import { metrics, type RenderService } from '../render/service';
 interface Props {
   store: EditorStore;
   renderer: RenderService;
+  embedded?: boolean;
   onStatus?: (s: string) => void;
 }
 
@@ -28,7 +29,7 @@ type Gesture =
 
 const PAPER = '#ffffff';
 
-export function Viewport({ store, renderer, onStatus }: Props) {
+export function Viewport({ store, renderer, onStatus, embedded = false }: Props) {
   const project = useEditor(store, (s) => s.project);
   const panelId = useEditor(store, (s) => s.panelId);
   const selection = useEditor(store, (s) => s.selection);
@@ -60,7 +61,7 @@ export function Viewport({ store, renderer, onStatus }: Props) {
   }, []);
 
   const fitZoom = plan ? Math.min((hostSize.w - 48) / plan.width, (hostSize.h - 48) / plan.height) : 1;
-  const zoom = zoomSetting === 'fit' ? Math.max(0.05, fitZoom) : zoomSetting;
+  const zoom = embedded && plan ? Math.max(0.001,hostSize.w / plan.width) : zoomSetting === 'fit' ? Math.max(0.05, fitZoom) : zoomSetting;
   useEffect(() => {
     if (zoomSetting === 'fit') setOffset({ x: 0, y: 0 });
   }, [zoomSetting, panelId]);
@@ -486,7 +487,7 @@ export function Viewport({ store, renderer, onStatus }: Props) {
       aria-label={`Canvas for panel. Tool: ${tool.tool}`}
       role="application"
     >
-      <div className="canvas-frame" style={{ width: cssW, height: cssH, transform: `translate(${offset.x}px, ${offset.y}px)` }}>
+      <div className="canvas-frame" style={{ width: cssW, height: cssH, transform: embedded ? undefined : `translate(${offset.x}px, ${offset.y}px)` }}>
         <canvas ref={baseRef} className="canvas-base" style={{ width: cssW, height: cssH }} aria-hidden="true" />
         <canvas ref={liveRef} className="canvas-live" style={{ width: cssW, height: cssH }} aria-hidden="true" />
         <svg className="canvas-overlay" viewBox={`0 0 ${plan.width} ${plan.height}`} width={cssW} height={cssH} aria-hidden="true">

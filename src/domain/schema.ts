@@ -366,6 +366,7 @@ export const projectSchema = z.object({
         .array(
           z.object({
             id,
+            ink: z.array(z.object({ color: z.string().regex(/^#[0-9a-f]{6}$/i), width: z.number().positive().max(100), points: z.array(point).min(1).max(8192) })).max(10000).optional(),
             slots: z
               .array(z.object({ id, panelId: id, x: num, y: num, w: z.number().positive(), h: z.number().positive(), fit: z.enum(['cover', 'contain']) }))
               .max(24),
