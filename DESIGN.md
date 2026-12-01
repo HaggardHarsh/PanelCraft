@@ -75,7 +75,7 @@ Use Georgia for the project shelf and home heading, Bangers for the featured com
 
 ## Layout
 
-A page on the home shelf can grow to 1200 px wide. The three panels of the starter share a baseline and read from left to right. On phones they stack in that order. On the desktop drawing surface the tool rail, cast or script, canvas, and layer inspector occupy separate columns. At 1100 px and below, tools and inspectors open on demand. At 680 px and below, they open at the bottom and primary buttons have a minimum height of 44 px.
+The home header spans the window. Its controls and the project shelf share a 12–24 px side inset. The three panels of the starter share a baseline and read from left to right. On phones they stack in that order. On the desktop drawing surface the tool rail, cast or script, canvas, and layer inspector occupy separate columns. At 1100 px and below, tools and inspectors open on demand. At 680 px and below, they open at the bottom and primary buttons have a minimum height of 44 px.
 
 ## Elevation & Depth
 

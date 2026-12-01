@@ -56,14 +56,18 @@
   background: var(--bg);
   height: 100dvh;
 }
-.home-inner {
-  width: min(100%, 1200px);
+.home > .home-inner {
+  --home-inset: clamp(12px, 1.5vw, 24px);
+  width: 100%;
   max-width: none;
-  padding: 0 clamp(18px, 4vw, 64px) 24px;
-  margin: auto;
+  padding: 0;
+  margin: 0;
+}
+.home main {
+  padding: 0 var(--home-inset) 24px;
 }
 .home header {
-  padding: 20px 0;
+  padding: 20px var(--home-inset);
   border-bottom: 2px solid var(--rule);
 }
 .brand {
@@ -471,7 +475,7 @@
 }
 @media (max-width: 680px) {
   .home header {
-    padding: 12px 0;
+    padding-block: 12px;
   }
   .home-heading {
     margin: 20px 0 14px;
