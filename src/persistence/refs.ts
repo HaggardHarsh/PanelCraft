@@ -3,7 +3,7 @@ import type { Layer, Project } from '../domain/types';
 
 function layerBlobs(layers: Layer[], images: Set<string>, tiles: Set<string>) {
   walkLayers(layers, (l) => {
-    if (l.kind === 'image') images.add(l.asset);
+    if ((l.kind === 'image' || l.kind === 'background') && l.asset) images.add(l.asset);
     if (l.kind === 'paint') for (const h of Object.values(l.tiles)) tiles.add(h);
     if (l.mask) for (const h of Object.values(l.mask.tiles)) tiles.add(h);
   });

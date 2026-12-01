@@ -29,16 +29,18 @@ export function CatalogDialog({
   store,
   initial,
   keepOpen,
+  backdropScope,
   onClose,
 }: {
   store: EditorStore;
   initial?: CatalogCategory | 'all';
   keepOpen?: boolean;
+  backdropScope?: 'scene' | 'panel';
   onClose: () => void;
 }) {
   const panelId = useEditor(store, (s) => s.panelId);
   const sceneId = useEditor(store, (s) => s.sceneId);
-  return <CatalogBrowser initial={initial} onClose={onClose} editor={{ store, sceneId, panelId, keepOpen }} />;
+  return <CatalogBrowser initial={initial} onClose={onClose} editor={{ store, sceneId, panelId, keepOpen, backdropScope }} />;
 }
 
 export function CatalogBrowser({
@@ -50,7 +52,7 @@ export function CatalogBrowser({
   initial?: CatalogCategory | 'all';
   initialEntry?: string;
   onClose: () => void;
-  editor?: { store: EditorStore; sceneId: string; panelId: string | null; keepOpen?: boolean };
+  editor?: { store: EditorStore; sceneId: string; panelId: string | null; backdropScope?: 'scene' | 'panel'; keepOpen?: boolean };
 }) {
   const panelId = editor?.panelId;
   const resultsId = useId();
@@ -67,7 +69,7 @@ export function CatalogBrowser({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [insertMessage, setInsertMessage] = useState('');
   const [darkPreview, setDarkPreview] = useState(false);
-  const [scope, setScope] = useState<'scene' | 'panel'>('scene');
+  const [scope, setScope] = useState<'scene' | 'panel'>(editor?.backdropScope ?? (panelId ? 'panel' : 'scene'));
   const [variant, setVariant] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [offline, setOffline] = useState<Record<string, boolean>>({});
@@ -119,6 +121,7 @@ export function CatalogBrowser({
       const v: CatalogKitVariant | undefined = picked.kit?.variants[variant];
       const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope }, v);
       if (store.dispatch({ type: 'batch', label, commands }).ok) {
+        if (picked.category === 'background' && scope === 'panel' && panelId) store.selectBackground(panelId);
         store.toast(`${label}. Its licence record was copied into this comic.`);
         if (keepOpen) setInsertMessage(label + ' inserted');
         else onClose();

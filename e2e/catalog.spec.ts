@@ -182,3 +182,33 @@ test('resize a cropped character on the canvas and undo the entire drag', async 
   await page.getByRole('checkbox', { name: 'Lock', exact: true }).check();
   await expect(page.locator('[data-resize-corner]')).toHaveCount(0);
 });
+
+test('background insertion, zoom and crop are local to one panel and survive reopening', async ({ page }) => {
+  await newComic(page, 'Vertical episode', true);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  const film = page.locator('.filmstrip');
+  const background = page.locator('.layer-row', { hasText: 'Background' });
+  await insertFromCatalog(page, 'Backgrounds', 'classroom windows');
+  const artwork = page.getByLabel('Artwork', { exact: true });
+  const hash = await artwork.inputValue();
+  expect(hash).toMatch(/^[a-f0-9]{64}$/);
+  await page.getByRole('slider', { name: 'Zoom', exact: true }).fill('1.5');
+  await expect(page.getByRole('spinbutton', { name: 'Scale', exact: true })).toHaveValue('1.5');
+  await page.getByRole('button', { name: 'Crop artwork…' }).click();
+  const crop = page.getByRole('dialog', { name: /^Crop / });
+  await crop.getByRole('slider', { name: 'left crop edge' }).press('ArrowRight');
+  await crop.getByRole('button', { name: 'Apply crop' }).click();
+  await expect(page.getByRole('button', { name: 'Reset crop' })).toBeVisible();
+  await film.getByRole('button', { name: 'Panel 2', exact: true }).click();
+  await background.click();
+  await expect(artwork).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Reset crop' })).toHaveCount(0);
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally');
+  await page.reload();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await film.getByRole('button', { name: 'Panel 1', exact: true }).click();
+  await background.click();
+  await expect(artwork).toHaveValue(hash);
+  await expect(page.getByRole('spinbutton', { name: 'Scale', exact: true })).toHaveValue('1.5');
+  await expect(page.getByRole('button', { name: 'Reset crop' })).toBeVisible();
+});

@@ -90,3 +90,36 @@ test('phone writer can increase or decrease a scroll panel without changing the 
   await expect(input).toHaveValue('1200');
   await expect(modal.getByRole('button', { name: 'Increase Canvas height' })).toBeDisabled();
 });
+
+test('resize the layers area and use a narrowed script and inspector to delete a panel', async ({ page }) => {
+  await newComic(page, 'Vertical episode', true);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  const split = page.getByRole('separator', { name: 'Resize layer list height' });
+  const rect = (await split.boundingBox())!;
+  const center = rect.x + rect.width / 2;
+  await page.mouse.move(center, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(center, rect.y - 100, { steps: 8 });
+  await page.mouse.up();
+  expect(Number(await split.getAttribute('aria-valuenow'))).toBeLessThan(40);
+  await split.press('Home');
+  await expect(split).toHaveAttribute('aria-valuenow', '15');
+  await page.getByRole('separator', { name: 'Canvas / Properties' }).press('End');
+  await page.getByRole('separator', { name: 'Cast / Canvas' }).press('Home');
+  await page.getByRole('tab', { name: 'Script', exact: true }).click();
+  const overflow = await page.locator('.work.draw .dock-body').evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth));
+  expect(overflow.every((excess) => excess <= 2), JSON.stringify(overflow)).toBe(true);
+  const films = page.locator('.film-item');
+  const count = await films.count();
+  await page.getByRole('button', { name: 'Add panel', exact: true }).click();
+  await expect(films).toHaveCount(count + 1);
+  await page.keyboard.press('Delete');
+  const dialog = page.getByRole('dialog', { name: /^Delete panel/ });
+  await dialog.getByRole('button', { name: 'Delete panel' }).click();
+  await expect(films).toHaveCount(count);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(films).toHaveCount(count + 1);
+  await page.getByRole('button', { name: 'Delete panel 2', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Delete panel' }).click();
+  await expect(films).toHaveCount(count);
+});

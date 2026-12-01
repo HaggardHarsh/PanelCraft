@@ -290,7 +290,7 @@ export function DeletePanelDialog({ store, panelId, onClose }: { store: EditorSt
           <button className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn primary" onClick={() => (store.dispatch({ type: 'deletePanel', panelId }), onClose())}>
+          <button className="btn primary" onClick={() => { if (store.dispatch({ type: 'deletePanel', panelId }).ok) onClose(); }}>
             Delete panel
           </button>
         </>
@@ -596,7 +596,7 @@ export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: (
   const [role, setRole] = useState<'background' | 'prop' | 'image'>('image');
   const [name, setName] = useState('');
   const [propId, setPropId] = useState<string>('__new');
-  const scene = project.scenes[sceneId];
+  const [backdropScope, setBackdropScope] = useState(panelId ? 'panel' : 'scene');
   const onFile = async (f?: File) => {
     if (!f) return;
     setError(null);
@@ -616,11 +616,8 @@ export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: (
     const meta: AssetMeta = { hash: img.hash, role: role as AssetRole, mime: img.mime as AssetMeta['mime'], width: img.width, height: img.height, name: name.trim() || 'Image', provenance: 'Uploaded by the author', anchors: role === 'prop' ? { hand: { x: img.width / 2, y: img.height / 2 } } : {} };
     const cmds: Command[] = [{ type: 'registerAsset', meta }];
     if (role === 'background') {
-      if (scene.locationId) cmds.push({ type: 'updateLocation', locationId: scene.locationId, patch: { backgroundAsset: img.hash } });
-      else {
-        const lid = newId('loc');
-        cmds.push({ type: 'addLocation', id: lid, name: meta.name, backgroundAsset: img.hash }, { type: 'updateScene', sceneId, patch: { locationId: lid } });
-      }
+      if (panelId && backdropScope === 'panel') cmds.push({ type: 'setPanelBackdrop', panelId, asset: img.hash });
+      else cmds.push({ type: 'setSceneBackdrop', sceneId, backgroundAsset: img.hash, scope: 'scene' });
     }
     if (role === 'prop') {
       if (propId === '__new') cmds.push({ type: 'addProp', name: meta.name, asset: img.hash });
@@ -630,7 +627,10 @@ export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: (
       const s = Math.min(1, 400 / img.width, 400 / img.height);
       cmds.push({ type: 'addLayer', panelId, layer: { ...layerBase(newId('ly'), meta.name), kind: 'image', asset: img.hash, space: 'panel', x: 400, y: project.panels[panelId].height / 2, scale: +s.toFixed(3), rotation: 0, flipX: false } });
     }
-    if (store.dispatch({ type: 'batch', label: 'Add artwork', commands: cmds }).ok) onClose();
+    if (store.dispatch({ type: 'batch', label: 'Add artwork', commands: cmds }).ok) {
+      if (role === 'background' && panelId && backdropScope === 'panel') store.selectBackground(panelId);
+      onClose();
+    }
   };
   return (
     <Modal
@@ -668,10 +668,13 @@ export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: (
               <label htmlFor="as-role">Use as</label>
               <select id="as-role" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
                 <option value="image">Image layer in this panel</option>
-                <option value="background">Backdrop for this scene's location</option>
+                <option value="background">Background</option>
                 <option value="prop">Prop art</option>
               </select>
             </div>
+            {role === 'background' && panelId && <label>Apply backdrop to
+              <select value={backdropScope} onChange={(e) => setBackdropScope(e.target.value)}><option value="panel">Selected panel</option><option value="scene">Whole scene</option></select>
+            </label>}
             {role === 'prop' && (
               <div className="field">
                 <label htmlFor="as-prop">Prop</label>

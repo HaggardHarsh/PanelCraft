@@ -114,6 +114,7 @@ export interface PlanImage {
   matrix: Matrix;
   w: number;
   h: number;
+  source?: Rect;
   role: 'background' | 'body' | 'head' | 'figure' | 'prop' | 'image';
 }
 
@@ -425,6 +426,15 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
     return { asset: asset.hash, matrix, w: asset.width, h: asset.height, role };
   };
 
+  function croppedImage(a: AssetMeta, matrix: Matrix, role: PlanImage['role'], crop?: Rect | null) {
+    const item = img(a, matrix, role);
+    if (!crop) return { item, bounds: boundsOf(matrix, a.width, a.height) };
+    const source = { x: crop.x * a.width, y: crop.y * a.height, w: crop.w * a.width, h: crop.h * a.height };
+    item.source = source;
+    const bounds = boundsOf(mul(matrix, translate(source.x, source.y)), source.w, source.h);
+    return { item, bounds };
+  }
+
   for (const c of r.characters) {
     const inst = c.instance;
     const feetAt = applyMatrix(camM, { x: inst.x, y: inst.y });
@@ -503,10 +513,22 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
     if (l.mask) for (const h of Object.values(l.mask.tiles)) usedTiles.add(h);
     switch (l.kind) {
       case 'background': {
-        const a = r.location?.backgroundAsset ? assets[r.location.backgroundAsset] : undefined;
+        const hash = l.asset ?? r.location?.backgroundAsset;
+        const a = hash && assets[hash];
         if (!a) return { ...base, content: { t: 'none' }, bounds: null };
-        const m = mul(camM, scaleM(SCENE_WIDTH / a.width, SCENE_HEIGHT / a.height));
-        return { ...base, content: { t: 'images', items: [img(a, m, 'background')], clipRect: null }, bounds: boundsOf(m, a.width, a.height) };
+        let m = mul(camM, scaleM(SCENE_WIDTH / a.width, SCENE_HEIGHT / a.height));
+        const cx = PANEL_WIDTH / 2, cy = H / 2;
+        if (l.asset || l.crop) {
+          const crop = l.crop ?? { x: 0, y: 0, w: 1, h: 1 };
+          const cover = Math.max(PANEL_WIDTH / (a.width * crop.w), H / (a.height * crop.h));
+          m = mul(translate(cx, cy), mul(scaleM(cover, cover), translate(-(crop.x + crop.w / 2) * a.width, -(crop.y + crop.h / 2) * a.height)));
+        }
+        if (l.scale !== undefined || l.x || l.y) {
+          const scale = l.scale ?? 1;
+          m = mul(translate(cx + (l.x ?? 0), cy + (l.y ?? 0)), mul(scaleM(scale, scale), mul(translate(-cx, -cy), m)));
+        }
+        const { item, bounds } = croppedImage(a, m, 'background', l.crop);
+        return { ...base, content: { t: 'images', items: [item], clipRect: null }, bounds };
       }
       case 'character': {
         const cc = charContent.get(l.instanceId) ?? { content: { t: 'none' } as PlanContent, bounds: null };
@@ -534,9 +556,9 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
         if (!a) return { ...base, content: { t: 'missing', rect: { x: 0, y: 0, w: 80, h: 80 }, label: 'Image missing' }, bounds: null };
         const local = mul(translate(l.x, l.y), mul(rotateM(l.rotation), mul(scaleM((l.flipX ? -1 : 1) * l.scale, l.scale), translate(-a.width / 2, -a.height / 2))));
         const m = l.space === 'scene' ? mul(camM, local) : local;
-        const bounds = boundsOf(m, a.width, a.height);
+        const { item, bounds } = croppedImage(a, m, 'image', l.crop);
         hits.push({ kind: 'image', id: l.id, layerId: l.id, rect: bounds });
-        return { ...base, content: { t: 'images', items: [img(a, m, 'image')], clipRect: null }, bounds };
+        return { ...base, content: { t: 'images', items: [item], clipRect: null }, bounds };
       }
       case 'shape': {
         const bounds = shapeBounds(l.shape);

@@ -95,7 +95,10 @@ function drawContent(ctx: Ctx, l: PlanLayer, env: Env) {
         if (!img) continue;
         const m = it.matrix;
         ctx.setTransform(s * m[0], s * m[1], s * m[2], s * m[3], s * m[4], s * m[5]);
-        ctx.drawImage(img, 0, 0, it.w, it.h);
+        if (it.source) {
+          const { x, y, w, h } = it.source;
+          ctx.drawImage(img, x, y, w, h, x, y, w, h);
+        } else ctx.drawImage(img, 0, 0, it.w, it.h);
       }
       break;
     }

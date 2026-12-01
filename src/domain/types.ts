@@ -381,7 +381,7 @@ interface LayerBase {
 }
 
 export type Layer =
-  | (LayerBase & { kind: 'background' })
+  | (LayerBase & { kind: 'background'; asset?: AssetHash; scale?: number; x?: number; y?: number; crop?: Rect | null })
   | (LayerBase & { kind: 'character'; instanceId: ID })
   | (LayerBase & { kind: 'prop'; propId: ID })
   | (LayerBase & { kind: 'lettering'; bubbleId: ID })
@@ -396,6 +396,7 @@ export type Layer =
       scale: number;
       rotation: number;
       flipX: boolean;
+      crop?: Rect | null;
     })
   | (LayerBase & { kind: 'shape'; shape: ShapeData })
   | (LayerBase & { kind: 'adjustment'; adjust: Adjustment })

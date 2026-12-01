@@ -98,6 +98,7 @@ test('a scene backdrop changes only the selected scene when the location is shar
     await page.getByRole('menuitem', { name: /from the library/ }).click();
     const d = page.getByRole('dialog', { name: 'Art library' });
     await d.getByRole('button', { name: new RegExp(name) }).click();
+    await d.getByLabel('Apply backdrop to').selectOption('scene');
     await d.getByRole('button', { name: 'Use as scene backdrop' }).click();
     await expect(d).toHaveCount(0);
   };

@@ -80,10 +80,15 @@ test('catalog supports repeated scoped insertions and undo', async ({ page }) =>
   await d.getByRole('button', { name: 'Close', exact: true }).click();
   const layers = page.locator('.layer-row');
   const count = await layers.count();
-  for (let i = 1; i <= 3; i++) {
+  for (let i = 1; i <= 2; i++) {
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(layers).toHaveCount(count - i);
   }
+  await page.locator('.layer-row', { hasText: 'Background' }).click();
+  const background = page.getByLabel('Artwork', { exact: true });
+  await expect(background).toHaveValue(/^[a-f0-9]{64}$/);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(background).toHaveValue('');
 });
 
 test('a vertical Manhua has an editable episode and a phone reader', async ({ page }) => {

@@ -810,3 +810,35 @@
 .size-dimension .row { gap: 4px; }
 .size-dimension input { width: 7em; text-align: center; }
 .dialog:has(.panel-size-form) { width: min(28rem, 94vw); }
+
+.layers-divider {
+  flex: 0 0 12px;
+  display: grid;
+  place-items: center;
+  cursor: row-resize;
+  touch-action: none;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+}
+.layers-divider::after { content: ''; width: 32px; height: 4px; border-radius: 2px; background: var(--muted); }
+.layers-divider:is(:hover, :focus-visible, :active)::after { background: var(--accent); }
+.dock-body, .script-col { container-type: inline-size; min-width: 0; }
+.center { grid-template-columns: minmax(0, 1fr); }
+.beat-head, .section-title { flex-wrap: wrap; }
+.beat-head .panel-link, .seg button { white-space: nowrap; }
+.dock-body .field { grid-template-columns: minmax(64px, 30%) minmax(0, 1fr); }
+.dock-body :is(select, input, textarea, .seg, .field > *, .line-row > *) { min-width: 0; max-width: 100%; }
+.dock-body .stack > .btn { white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 24px; }
+.dock-body .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@container (max-width: 350px) {
+  .script-heading .script-location { flex-basis: 100%; }
+  .script-heading .spacer, .beat-head .spacer { display: none; }
+  .line-row, .line-row.note { grid-template-columns: minmax(0, 1fr) auto; }
+  .line-row > :first-child { grid-column: 1 / -1; }
+  .line-row textarea { width: 100%; min-width: 0; }
+  .field .row, .row.nowrap { flex-wrap: wrap; }
+}
+@container (max-width: 280px) {
+  .dock-body .field { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .field > .seg { width: fit-content; flex-wrap: wrap; }
+  .beat-head .panel-link { margin-right: auto; }
+}

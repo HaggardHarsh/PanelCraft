@@ -157,7 +157,8 @@ test('art library: backdrop, panel effect, overlay and prop in a blank comic', a
   await insert('Overlays', 'Rain');
   await insert('Props', 'Data chip');
   for (const n of ['Focus lines', 'Rain', 'Data chip']) await expect(page.locator('.layer-row', { hasText: n })).toBeVisible();
-  await expect(page.locator('#scene-bg')).toHaveValue(/[0-9a-f]{64}/);
+  await page.locator('.layer-row', { hasText: 'Background' }).click();
+  await expect(page.getByLabel('Artwork', { exact: true })).toHaveValue(/[0-9a-f]{64}/);
   await page.screenshot({ path: join(OUT, 'art-library.png') });
   expect(w.errors).toEqual([]);
 });

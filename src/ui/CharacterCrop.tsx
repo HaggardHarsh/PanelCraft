@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { EditorStore } from '../app/store';
-import type { CharacterInstance, ID, Project, Rect } from '../domain/types';
+import type { AssetMeta, CharacterInstance, ID, Project, Rect } from '../domain/types';
 import { buildRenderPlan, figureBounds, flattenLayers, orientCrop, type PlanImage } from '../render/plan';
 import { metrics } from '../render/service';
 import { Modal } from './common';
@@ -65,6 +65,23 @@ export function CharacterCrop({ store, project, panelId, instance, name, onChang
   );
 }
 
+export function ImageCrop({ asset, crop, store, onChange }: {
+  asset: AssetMeta; crop?: Rect | null; store: EditorStore; onChange: (crop: Rect | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const item: PlanImage = { asset: asset.hash, w: asset.width, h: asset.height, matrix: [1, 0, 0, 1, 0, 0], role: 'image' };
+  return (
+    <div className="row">
+      <button className="btn sm" onClick={() => setOpen(true)}>Crop artwork…</button>
+      {crop && <button className="btn sm" onClick={() => onChange(null)}>Reset crop</button>}
+      {open && createPortal(<div onKeyDown={(e) => e.stopPropagation()}>
+        <CropEditor items={[item]} store={store} name={asset.name} crop={crop ?? full} onClose={() => setOpen(false)}
+          onApply={(rect) => { onChange(sameRect(rect, full) ? null : rect); setOpen(false); }} />
+      </div>, document.body)}
+    </div>
+  );
+}
+
 function CropEditor({ items, store, name, crop, onApply, onClose }: {
   items: PlanImage[];
   store: EditorStore;
@@ -92,7 +109,7 @@ function CropEditor({ items, store, name, crop, onApply, onClose }: {
       <button className="btn" onClick={onClose}>Cancel</button>
       <button className="btn primary" onClick={() => onApply(orientCrop(rect, mirrored))}>Apply crop</button>
     </>}>
-      <p className="muted">Drag an edge to frame the character. Use the arrow keys for fine adjustments.</p>
+      <p className="muted">Drag an edge to frame the artwork. Use the arrow keys for fine adjustments.</p>
       <div className="character-crop-workspace">
         <div ref={stage} className="character-crop-stage checker" style={{ width: `min(100%, ${44 * bounds.w / bounds.h}dvh)`, aspectRatio: `${bounds.w} / ${bounds.h}` }}>
           <svg viewBox={`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`} role="img" aria-label={name}>

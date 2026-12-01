@@ -104,6 +104,8 @@ export function defaultMode(a: ArtPiece): InsertMode {
 export function insertArtCommands(project: Project, a: ArtPiece, meta: AssetMeta, target: { sceneId: ID; panelId: ID | null }, mode: InsertMode = defaultMode(a), opts: { layerId?: ID; blend?: BlendMode; opacity?: number; propId?: ID; holder?: ID | null; scope?: 'scene' | 'location' } = {}): { label: string; commands: Command[] } {
   const reg: Command[] = project.assets[meta.hash] ? [] : [{ type: 'registerAsset', meta }];
   const scene = project.scenes[target.sceneId];
+  if (a.kind === 'backdrop' && mode === 'panel-background' && target.panelId)
+    return { label: `Panel backdrop: ${a.name}`, commands: [...reg, { type: 'setPanelBackdrop', panelId: target.panelId, asset: meta.hash }] };
   if (mode === 'scene-backdrop')
     return { label: `Backdrop: ${a.name}`, commands: [...reg, { type: 'setSceneBackdrop', sceneId: scene.id, backgroundAsset: meta.hash, scope: opts.scope ?? 'scene', name: scene.locationId ? undefined : a.name }] };
   if (mode === 'prop') {

@@ -30,6 +30,7 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
   const [art, setArt] = useState<ArtPiece[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [target, setTarget] = useState(panelId ? 'panel' : 'scene');
   const [scope, setScope] = useState<'scene' | 'location'>('scene');
   const scene = project.scenes[sceneId];
   const location = scene?.locationId ? project.locations[scene.locationId] : null;
@@ -44,18 +45,19 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
   useEffect(() => () => thumbs.forEach((u) => URL.revokeObjectURL(u)), [thumbs]);
   const items = art.filter((a) => a.kind === kind);
   const piece = art.find((a) => a.key === picked) ?? null;
-  const mode = piece && lib ? lib.defaultMode(piece) : null;
+  const mode = piece?.kind === 'backdrop' && target === 'panel' ? 'panel-background' : piece && lib ? lib.defaultMode(piece) : null;
   const needsPanel = mode !== null && mode !== 'scene-backdrop' && !panelId;
 
   const insert = async () => {
-    if (!piece || !lib) return;
+    if (!piece || !lib || !mode) return;
     setError(null);
     try {
       const a = await lib.artAsset(piece.key);
       store.assets.add(a.meta.hash, a.blob);
-      const { label, commands } = lib.insertArtCommands(project, piece, a.meta, { sceneId, panelId }, undefined, { scope });
+      const { label, commands } = lib.insertArtCommands(project, piece, a.meta, { sceneId, panelId }, mode, { scope });
       const r = store.dispatch({ type: 'batch', label, commands });
       if (r.ok) {
+        if (piece.kind === 'backdrop' && panelId && target === 'panel') store.selectBackground(panelId);
         store.toast(`${label}.`);
         onClose();
       }
@@ -90,6 +92,9 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
           </button>
         ))}
       </div>
+      {piece?.kind === 'backdrop' && panelId && <label>Apply backdrop to
+        <select value={target} onChange={(e) => setTarget(e.target.value)}><option value="panel">Selected panel</option><option value="scene">Whole scene</option></select>
+      </label>}
       {mode === 'scene-backdrop' && location && sharedWith.length > 0 && (
         <fieldset className="card row" style={{ gap: 14 }} aria-label="Backdrop scope">
           <span className="small">“{location.name}” is also used by {sharedWith.map((x) => x.title).join(', ')}.</span>

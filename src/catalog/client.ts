@@ -1,6 +1,6 @@
 // Open artwork catalog client: manifest, verified downloads, offline packs, insertion and credits.
 import { newId, type Command } from '../domain/commands';
-import { artInsertIndex } from '../domain/layers';
+import { artInsertIndex, findLayerWhere } from '../domain/layers';
 import { layerBase, SCENE_HEIGHT, SCENE_WIDTH, type AssetLicense, type AssetMeta, type ID, type Project } from '../domain/types';
 import { sha256Hex } from '../persistence/hash';
 import type { CatalogArt, CatalogEntry, CatalogKitVariant, CatalogManifest } from './types';
@@ -125,21 +125,8 @@ export function catalogInsertCommands(p: Project, m: CatalogManifest, e: Catalog
   const scene = p.scenes[t.sceneId];
   if (e.category === 'background') {
     const meta = assetMeta(m, e, e.art!, 'background');
-    if (t.backdropScope === 'panel' && t.panelId) {
-      const panel = p.panels[t.panelId];
-      const layer = {
-        ...layerBase(newId('ly'), e.name),
-        kind: 'image' as const,
-        asset: meta.hash,
-        space: 'panel' as const,
-        x: 400,
-        y: panel.height / 2,
-        scale: Math.max(800 / meta.width, panel.height / meta.height),
-        rotation: 0,
-        flipX: false,
-      };
-      const index = panel.layers.findIndex(l => l.kind === 'background') + 1;
-      return { label: `Panel backdrop: ${e.name}`, commands: [...reg(p, meta), { type: 'addLayer', panelId: panel.id, layer, index }] };
+    if (t.panelId && t.backdropScope !== 'scene') {
+      return { label: `Panel backdrop: ${e.name}`, commands: [...reg(p, meta), { type: 'setPanelBackdrop', panelId: t.panelId, asset: meta.hash }] };
     }
     return { label: `Backdrop: ${e.name}`, commands: [...reg(p, meta), { type: 'setSceneBackdrop', sceneId: scene.id, backgroundAsset: meta.hash, scope: 'scene', name: scene.locationId ? undefined : e.name }] };
   }
@@ -231,7 +218,8 @@ function usedHashes(p: Project, panelIds: ID[]): Set<string> {
     if (!panel) continue;
     const loc = Object.values(p.scenes).find((sc) => sc.beatIds.includes(panel.beatId))?.locationId;
     const bg = loc ? p.locations[loc]?.backgroundAsset : null;
-    if (bg) s.add(bg);
+    const layer = findLayerWhere(panel.layers, (l) => l.kind === 'background');
+    if (bg && layer?.kind === 'background' && !layer.asset) s.add(bg);
     for (const pid of Object.keys(panel.props)) if (p.props[pid]?.asset) s.add(p.props[pid].asset!);
     for (const inst of panel.characters) for (const v of Object.values(p.variants)) if (v.characterId === inst.characterId && v.art.kind === 'figure') s.add(v.art.asset);
   }
