@@ -16,7 +16,7 @@ import {
   type Layer,
   type Project,
 } from './types';
-import { migrateLegacy } from './migrate';
+import { migrateLegacy, upgradeToV4 } from './migrate';
 
 const id = z.string().min(1).max(120);
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
@@ -40,6 +40,16 @@ const assetMeta = z.object({
   provenance: z.string().max(500),
   facing: z.enum(['left', 'right']).optional(),
   anchors: z.object({ feet: point.optional(), neck: point.optional(), hand: point.optional() }),
+});
+
+const printTemplate = z.object({
+  pageW: z.number().min(50).max(1000),
+  pageH: z.number().min(50).max(1000),
+  margin: z.number().min(0).max(100),
+  gutter: z.number().min(0).max(50),
+  bleed: z.number().min(0).max(20),
+  ppi: z.number().int().min(72).max(1200),
+  cropMarks: z.boolean(),
 });
 
 const effects = z.object({
@@ -198,6 +208,18 @@ export const projectSchema = z.object({
   title: z.string().min(1).max(120),
   revision: z.number().int().min(0),
   canvas: z.object({ density: z.number().min(0.25).max(10.24) }),
+  output: z.object({
+    version: z.literal(1),
+    presetId: z.string().min(1).max(80),
+    label: z.string().max(200),
+    format: z.enum(['paged', 'vertical']),
+    reading: z.enum(['ltr', 'rtl']),
+    page: printTemplate.nullable(),
+    export: z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('strips'), width: z.number().int().min(200).max(4000), maxSliceHeight: z.number().int().min(400).max(60000), maxFileBytes: z.number().int().min(1000).optional(), destination: z.string().max(120) }),
+      z.object({ kind: z.literal('print'), format: z.enum(['pdf', 'png']), destination: z.string().max(120) }),
+    ]),
+  }),
   chapterOrder: z.array(id).max(200),
   chapters: z.record(z.string(), z.object({ id, title: z.string().min(1).max(120), sceneIds: z.array(id).max(100) })),
   scenes: z.record(
@@ -324,15 +346,7 @@ export const projectSchema = z.object({
       id,
       name,
       chapterId: id,
-      template: z.object({
-        pageW: z.number().min(50).max(1000),
-        pageH: z.number().min(50).max(1000),
-        margin: z.number().min(0).max(100),
-        gutter: z.number().min(0).max(50),
-        bleed: z.number().min(0).max(20),
-        ppi: z.number().int().min(72).max(1200),
-        cropMarks: z.boolean(),
-      }),
+      template: printTemplate,
       pages: z
         .array(
           z.object({
@@ -343,6 +357,7 @@ export const projectSchema = z.object({
           }),
         )
         .max(500),
+      reading: z.enum(['ltr', 'rtl']),
     }),
   ),
   assets: z.record(z.string(), assetMeta),
@@ -552,7 +567,8 @@ export type ValidationResult = { ok: true; project: Project } | { ok: false; err
 export function migrate(data: unknown): unknown {
   if (!data || typeof data !== 'object') return data;
   const v = (data as { schemaVersion?: number }).schemaVersion;
-  if (v === 1 || v === 2) return migrateLegacy(data as never);
+  if (v === 1 || v === 2) return upgradeToV4(migrateLegacy(data as never));
+  if (v === 3) return upgradeToV4(data as Record<string, unknown>);
   return data;
 }
 

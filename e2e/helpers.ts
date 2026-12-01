@@ -20,8 +20,11 @@ export async function openDemo(page: Page, title = 'Petals on the Rooftop') {
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 20_000 });
 }
 
-export async function newComic(page: Page) {
+export async function newComic(page: Page, format = 'Vertical episode', sample = false) {
   await page.goto('/');
   await page.getByRole('button', { name: 'New comic' }).click();
+  const d = page.getByRole('dialog', { name: 'New comic' });
+  await d.getByRole('button', { name: new RegExp(format) }).click();
+  await d.getByRole('button', { name: sample ? 'Start from sample' : 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
 }

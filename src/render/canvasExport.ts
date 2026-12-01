@@ -6,6 +6,8 @@ import type { MainThreadResources } from './service';
 export class ExportError extends Error {}
 
 export interface StripOptions {
+  /** Largest encoded file the destination accepts; larger files are reported. */
+  maxFileBytes?: number;
   width: number;
   maxHeight: number;
   format: 'png' | 'jpeg';
@@ -102,7 +104,7 @@ export async function exportStrips(
   baseName: string,
   progress: ExportProgress = () => {},
   signal?: AbortSignal,
-): Promise<{ blob: Blob; filename: string; files: number }> {
+): Promise<{ blob: Blob; filename: string; files: number; sizes: number[]; oversized: number[] }> {
   if (!plans.length) throw new ExportError('Add at least one panel before exporting.');
   const problems = preflightPlans(plans);
   if (problems.length) throw new ExportError(`Fix these before exporting: ${problems.join('; ')}`);
@@ -137,10 +139,12 @@ export async function exportStrips(
     out.push(await toBlob(canvas, mime, opts.quality));
   }
   const ext = opts.format === 'png' ? 'png' : 'jpg';
-  if (out.length === 1) return { blob: out[0], filename: `${baseName}.${ext}`, files: 1 };
+  const sizes = out.map((b) => b.size);
+  const oversized = opts.maxFileBytes ? sizes.flatMap((n, i) => (n > opts.maxFileBytes! ? [i + 1] : [])) : [];
+  if (out.length === 1) return { blob: out[0], filename: `${baseName}.${ext}`, files: 1, sizes, oversized };
   const files: Record<string, Uint8Array> = {};
   for (let i = 0; i < out.length; i++) files[`${baseName}-${String(i + 1).padStart(3, '0')}.${ext}`] = new Uint8Array(await out[i].arrayBuffer());
-  return { blob: new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: 'application/zip' }), filename: `${baseName}-strips.zip`, files: out.length };
+  return { blob: new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: 'application/zip' }), filename: `${baseName}-strips.zip`, files: out.length, sizes, oversized };
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

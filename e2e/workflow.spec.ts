@@ -17,6 +17,8 @@ test('home shows no demo until asked; a new comic starts blank', async ({ page }
   await expect(page.locator('img')).toHaveCount(0);
   await expect(page.getByText(/No comics yet/)).toBeVisible();
   await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode/ }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
   await page.getByRole('tab', { name: 'Draw' }).click();
   await expect(page.getByText(/No characters yet/)).toBeVisible();
@@ -164,7 +166,7 @@ test('publish: webtoon strip export and portable project download', async ({ pag
   await page.getByRole('tab', { name: /Webtoon strips/ }).click();
   const dl = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export strips' }).click();
-  expect((await dl).suggestedFilename()).toMatch(/\.png$/);
+  expect((await dl).suggestedFilename()).toMatch(/\.(png|zip)$/);
   await page.getByRole('tab', { name: /Print pages/ }).click();
   await page.getByRole('button', { name: /Create print layout/ }).click();
   const pdf = page.waitForEvent('download');

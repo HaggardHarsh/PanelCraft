@@ -17,6 +17,7 @@ import { CharacterSheetDialog, CreateCharacterDialog, versionTargetForSelection,
 import { MessageDialog, Modal, PanelThumb } from './common';
 import type { ArtKind } from '../assets/art/backdrops';
 import { ArtLibraryDialog } from './ArtLibraryDialog';
+import { PageView, pageFor } from './PageView';
 import { AssetDialog, ContinuityDialog, DeletePanelDialog, DeleteSceneDialog, ImportDialog, RemoveLineDialog, ResolveIssueDialog, ScenePreviewDialog, SplitDialog } from './dialogs';
 import { Inspector, type InspectorActions } from './Inspector';
 import { LayersPanel } from './LayersPanel';
@@ -66,6 +67,7 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
   const saveError = useEditor(store, (s) => s.saveError);
   const conflict = useEditor(store, (s) => s.conflict);
   const deleted = useEditor(store, (s) => s.deleted);
+  const drawView = useEditor(store, (s) => s.drawView);
   const toast = useEditor(store, (s) => s.toast);
   const zoom = useEditor(store, (s) => s.zoom);
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -84,6 +86,8 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
       dispatch: (c: Parameters<EditorStore['dispatch']>[0]) => store.dispatch(c),
       raster: () => Math.round(800 * store.project.canvas.density),
       panels: () => Object.keys(store.project.panels).length,
+      /** Painted tile hashes across all panels (test hook). */
+      tiles: () => (JSON.stringify(Object.values(store.project.panels).map((p) => p.layers)).match(/"-?\d+,-?\d+":"[0-9a-f]{64}"/g) ?? []).join('|'),
     };
   }, [store]);
   useEffect(() => {
@@ -307,6 +311,7 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
   const statusText = { saved: 'Saved locally', unsaved: 'Unsaved changes', saving: 'Saving…', failed: 'Save failed' }[saveStatus];
   const order = readingOrder(project);
   const loc = panelId ? locatePanel(project, panelId) : null;
+  const pageInfo = pageFor(project, loc?.chapterId ?? project.scenes[sceneId]?.chapterId, panelId);
   const scenePanelIds = project.scenes[sceneId]?.beatIds.map((b) => project.beats[b].panelId) ?? [];
 
   const filmstrip = (
@@ -336,7 +341,19 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
   const stage = (
     <div className="center">
       {workspace === 'draw' ? <OptionsBar store={store} onSelectionAction={onSelectionAction} /> : <div />}
-      {panelId ? (
+      {workspace === 'draw' && pageInfo && (
+        <div className="view-switch seg" role="group" aria-label="Drawing view">
+          <button aria-pressed={drawView === 'page'} onClick={() => store.set({ drawView: 'page' })}>
+            Draw on Page
+          </button>
+          <button aria-pressed={drawView === 'panel'} onClick={() => store.set({ drawView: 'panel' })} disabled={!panelId}>
+            Draw Panel by Panel
+          </button>
+        </div>
+      )}
+      {workspace === 'draw' && pageInfo && drawView === 'page' ? (
+        <PageView store={store} renderer={renderer} layout={pageInfo.layout} pageIndex={pageInfo.page} />
+      ) : panelId ? (
         <Viewport store={store} renderer={renderer} onStatus={setRenderMs} />
       ) : (
         <div className="viewport">

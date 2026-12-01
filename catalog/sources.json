@@ -1,0 +1,1407 @@
+{
+  "sources": {
+    "met-hiroshige-tokaido": {
+      "id": "met-hiroshige-tokaido",
+      "title": "The Fifty-three Stations of the Tōkaidō (Hoeidō edition), Metropolitan Museum of Art impressions",
+      "creator": "Utagawa Hiroshige (1797–1858); images by The Metropolitan Museum of Art (Open Access)",
+      "creatorUrl": "https://commons.wikimedia.org/wiki/Category:Utagawa_Hiroshige",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/Category:The_Fifty-three_Stations_of_the_T%C5%8Dkaid%C5%8D_(Hoeid%C5%8D_Edition,_Metropolitan_Museum_of_Art)",
+      "retrievedVia": "Wikimedia Commons API (imageinfo/extmetadata), 1920px thumbnails from upload.wikimedia.org",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Each Commons file page/extmetadata gives LicenseShortName CC0 (Met Open Access donation, GWToolset batch); the prints themselves date c.1833–34 and are public domain.",
+      "published": "1833",
+      "humanAuthorshipEvidence": "Edo-period woodblock prints (c.1833–34) by Hiroshige; museum photographs of physical impressions.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "met-hiroshige-tokaido/DP122174.jpg",
+          "sha256": "5cbdeaa1dadf9a8bdac41bba35b54a0f953126a2013d6fd9c32d2a609c8e38a9",
+          "bytes": 822948
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122178.jpg",
+          "sha256": "4ca815b0ddf9be96117dad1a15b0111d0571810471872a1124d576c2d73f0ad3",
+          "bytes": 656060
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122185.jpg",
+          "sha256": "e6ee0f38eb7bda0cef791d843b0b2fc7cfc9a800ad06b3bb06462e0725b1c382",
+          "bytes": 833771
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP123228.jpg",
+          "sha256": "15bf717b81dc201e0df4fb7e555ff4bb54d5c4830737c2b4b30c82b19e89fa71",
+          "bytes": 827923
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP123216.jpg",
+          "sha256": "f2a6ef57355b1545521635f7e23c3897cfc9f213619593da39861187c7aa9eab",
+          "bytes": 894064
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122237.jpg",
+          "sha256": "3412052a524ffe2f3f5d3f1974cf1cf7cdda1e2965cf81cc344f5177b36f2dca",
+          "bytes": 749205
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122234.jpg",
+          "sha256": "7c2be23c0f71e3e4dce523176182fe85df93866cb2ed0f18641d0cb0e2e5888c",
+          "bytes": 944080
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP123213.jpg",
+          "sha256": "1a9da38fe9a24e36605b50a5841640175548fe043ce76d56127e750a6304b221",
+          "bytes": 775278
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122186.jpg",
+          "sha256": "1ffaade31834063e9cf9cf8a3221d3bf85b68272024656098c98555c2556ecc5",
+          "bytes": 925211
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122206.jpg",
+          "sha256": "62c974579e51cc0102e6cd3c3a54ef0afd477995f97d69b511e8a0ccc01d39c8",
+          "bytes": 849127
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122222.jpg",
+          "sha256": "710d60f6c369bb20647fe1e4dbf50820a5e228cd69d32063555c3cc98e3cb82d",
+          "bytes": 2249214
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122201.jpg",
+          "sha256": "e871f8e433cd40f513c6eed75395d60d6e2ea5679cdd8d22d0040316b0018683",
+          "bytes": 907652
+        }
+      ]
+    },
+    "met-sekien-hyakki-shui": {
+      "id": "met-sekien-hyakki-shui",
+      "title": "Konjaku Hyakki Shūi (One Hundred Monsters Ancient and Modern), MET 2013.803",
+      "creator": "Toriyama Sekien (1712–1788); images by The Metropolitan Museum of Art (Open Access)",
+      "creatorUrl": "https://commons.wikimedia.org/wiki/Category:Toriyama_Sekien",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/Category:One_Hundred_Monsters_Ancient_and_Modern_(Hyakki_sh%C5%ABi)_%E7%99%BE%E9%AC%BC%E6%8B%BE%E9%81%BA;_%E4%BB%8A%E6%98%94%E7%99%BE%E9%AC%BC%E6%8B%BE%E9%81%BA(%E3%81%93%E3%82%93%E3%81%98%E3%82%83%E3%81%8F_%E3%81%B2%E3%82%83%E3%81%A3%E3%81%8D_%E3%81%97%E3%82%85%E3%81%86%E3%81%84)_;_%E7%99%BE%E9%AC%BC%E5%A4%9C%E8%A1%8C%E6%8B%BE%E9%81%BA(%E3%81%B2%E3%82%83%E3%81%A3%E3%81%8D_%E3%82%84%E3%81%8E%E3%82%87%E3%81%86_%E3%81%97%E3%82%85%E3%81%86%E3%81%84)_MET_2013.803",
+      "retrievedVia": "Wikimedia Commons API (imageinfo/extmetadata), 1920px thumbnails from upload.wikimedia.org",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Commons extmetadata for each MET_2013_803_*.jpg: LicenseShortName CC0, Artist Toriyama Sekien, date 1781, credit Met Open Access donation.",
+      "published": "1781",
+      "humanAuthorshipEvidence": "Woodblock-printed book from 1781; museum photographs of the physical volume.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "met-sekien-hyakki-shui/MET_2013_803_07.jpg",
+          "sha256": "660afdd030a8ad69af43a93d7ca6ff01bb6281b437da2582154cf961759e5fb2",
+          "bytes": 743005
+        },
+        {
+          "name": "met-sekien-hyakki-shui/MET_2013_803_08.jpg",
+          "sha256": "3a2a97630f130f2c929b41a8093712fbd8a9a9194d5d1cf5796ff49e3cba0165",
+          "bytes": 744857
+        },
+        {
+          "name": "met-sekien-hyakki-shui/MET_2013_803_09.jpg",
+          "sha256": "05261eca98fce444831670c48b02504fce01b6f5608df47d937d2122fc37ae5b",
+          "bytes": 801829
+        }
+      ]
+    },
+    "oga-pantagruel-demons": {
+      "id": "oga-pantagruel-demons",
+      "title": "Dolatic Dreams of Pantagruel – 121 demon designs in b/w or lineart + transparency",
+      "creator": "null-painter-error (extraction/cleanup) from the 1565 book Les Songes drolatiques de Pantagruel",
+      "creatorUrl": "https://opengameart.org/users/null-painter-error",
+      "sourceUrl": "https://opengameart.org/content/dolatic-dreams-of-pantagruel-121-demon-designs-in-bw-or-lineart-transparency",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA page licence field: CC0. Source images come from a 1565 book (public domain); uploader extracted and cleaned them.",
+      "published": "2022-04-21",
+      "humanAuthorshipEvidence": "Reproductions of 16th-century woodcuts (book of 1565); OGA upload dated 2022-04-21.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-pantagruel-demons/deemonz-bw.tar.gz",
+          "sha256": "9e75d1a120a536ea36b9892dac16ee9350027c3ad110f308b9b410189252c7d9",
+          "bytes": 1799005
+        },
+        {
+          "name": "oga-pantagruel-demons/deemonz-transparent.tar.gz",
+          "sha256": "9240a46aa05ddf4cce0dba8197605c3f38f65fd66cd81b277d1d4ebe902baf3c",
+          "bytes": 3130946
+        }
+      ]
+    },
+    "oga-2dpixx-town-backgrounds": {
+      "id": "oga-2dpixx-town-backgrounds",
+      "title": "2D Cartoon Backgrounds – Random Town Locations",
+      "creator": "Jana Ochse (2D!PIXX)",
+      "creatorUrl": "https://opengameart.org/users/2dpixx",
+      "sourceUrl": "https://opengameart.org/content/2d-cartoon-backgrounds-random-town-locations",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "OGA page licence field: CC-BY 4.0; LICENSE.TXT inside the zip states CC Attribution 4.0 and names Jana Ochse, 2D!PIXX.",
+      "published": "2020-05-28",
+      "humanAuthorshipEvidence": "Uploaded 2020-05-28; author describes it as older unused project work; vector-style art from a studio with a long OGA history.",
+      "attributionText": "\"2D Cartoon Backgrounds - Random Town Locations\" by Jana Ochse (2D!PIXX, www.2dpixx.de), CC BY 4.0, https://opengameart.org/content/2d-cartoon-backgrounds-random-town-locations",
+      "files": [
+        {
+          "name": "oga-2dpixx-town-backgrounds/2d_-_backgrounds_-_random_town_locations_0.zip",
+          "sha256": "288d6eea0a98cadf9acb8ebb2345d68d94fe94d186be511c022ad26987d04b17",
+          "bytes": 3071540
+        }
+      ]
+    },
+    "oga-vn-backgrounds-queenofzan": {
+      "id": "oga-vn-backgrounds-queenofzan",
+      "title": "visual novel style backgrounds",
+      "creator": "queenofzan",
+      "creatorUrl": "https://opengameart.org/users/queenofzan",
+      "sourceUrl": "https://opengameart.org/content/visual-novel-style-backgrounds",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA page licence field: CC-BY 3.0.",
+      "published": "2016-03-25",
+      "humanAuthorshipEvidence": "Uploaded 2016-03-25; zip member timestamps Feb–Mar 2016; made for the author's visual novel.",
+      "attributionText": "\"visual novel style backgrounds\" by queenofzan, CC BY 3.0, https://opengameart.org/content/visual-novel-style-backgrounds",
+      "files": [
+        {
+          "name": "oga-vn-backgrounds-queenofzan/visual novel style backgrounds.zip",
+          "sha256": "a68a630ad38947757cfc492f86a0fb40fdb04a014835a7da8e7a40bb7c4e1190",
+          "bytes": 1556310
+        }
+      ]
+    },
+    "oga-vn-auditorium-frances": {
+      "id": "oga-vn-auditorium-frances",
+      "title": "Visual Novel Background: Auditorium",
+      "creator": "frances",
+      "creatorUrl": "https://opengameart.org/users/frances",
+      "sourceUrl": "https://opengameart.org/content/visual-novel-background-auditorium",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA page licence field: CC-BY 3.0.",
+      "published": "2020-05-21",
+      "humanAuthorshipEvidence": "Uploaded 2020-05-21 (before Aug 2022); same author posted a VN girl sprite on 2020-05-25.",
+      "attributionText": "\"Visual Novel Background: Auditorium\" by frances, CC BY 3.0, https://opengameart.org/content/visual-novel-background-auditorium",
+      "files": [
+        {
+          "name": "oga-vn-auditorium-frances/audi_scaled_1.png",
+          "sha256": "ed2a5d17202d5d3c70cb17f941bd61979b64f6619acd5b72b77d41bab05286eb",
+          "bytes": 1621875
+        }
+      ]
+    },
+    "oga-company-lobby-fsvieira": {
+      "id": "oga-company-lobby-fsvieira",
+      "title": "The Company Lobby",
+      "creator": "fsvieira",
+      "creatorUrl": "https://opengameart.org/users/fsvieira",
+      "sourceUrl": "https://opengameart.org/content/the-company-lobby",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA page licence field lists OGA-BY 3.0 and CC0 (dual licence); taken under the CC0 option.",
+      "published": "2019-04-07",
+      "humanAuthorshipEvidence": "Uploaded 2019-04-07; zip includes the layered Krita source (lobby-final.kra) for the author's open-source game 'The Corporation'.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-company-lobby-fsvieira/lobby.zip",
+          "sha256": "2f31d6974a3270b6c519b67d6dabc3eba46e6cfdd2865b34e89fda13ddbb5507",
+          "bytes": 8143420
+        }
+      ]
+    },
+    "oga-fallingair-vn-sprites": {
+      "id": "oga-fallingair-vn-sprites",
+      "title": "Visual novel Character Sprite",
+      "creator": "FALLiNG_AiR",
+      "creatorUrl": "https://opengameart.org/users/fallingair",
+      "sourceUrl": "https://opengameart.org/content/visual-novel-character-sprite",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA page licence field: CC0.",
+      "published": "2021-06-16",
+      "humanAuthorshipEvidence": "Uploaded 2021-06-16; ships layered PSD and Clip Studio (.clip) sources for every character, with Korean layer names.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-fallingair-vn-sprites/character_5.zip",
+          "sha256": "df847f16d5ac45905023bfad0a12dccc71d614423d1505fde0d4d9e756dbfb11",
+          "bytes": 26170320
+        }
+      ]
+    },
+    "ambientcg-paper": {
+      "id": "ambientcg-paper",
+      "title": "ambientCG Paper001–Paper004",
+      "creator": "Lennart Demes (ambientCG)",
+      "creatorUrl": "https://ambientcg.com/",
+      "sourceUrl": "https://ambientcg.com/list?q=paper",
+      "retrievedVia": "Direct (ambientcg.com API v2 full_json and /get downloads)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Each asset page (view?id=Paper00N) states all assets are released under CC0; ambientcg.com/license says the same for downloadable files.",
+      "published": "2018-01-20",
+      "humanAuthorshipEvidence": "Photo-based ('Approximation' technique) scans of real paper released 2018–2021 by a long-running CC0 texture library.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "ambientcg-paper/Paper001_2K-JPG.zip",
+          "sha256": "21b3b955d9cd8bd6c83ebac6a71f7dcbaea819d28b6a0f82a1a3805f67793dcb",
+          "bytes": 16201816
+        },
+        {
+          "name": "ambientcg-paper/Paper002_1K-JPG.zip",
+          "sha256": "15b07f4abef6960de4e8b890228cf96dbadd86522c2053b46f6eaa5000426110",
+          "bytes": 5579518
+        },
+        {
+          "name": "ambientcg-paper/Paper003_2K-JPG.zip",
+          "sha256": "7939efd9c04e3da41341386730ad657034ed19dafc2211bad80e6f5182e89a2c",
+          "bytes": 7668597
+        },
+        {
+          "name": "ambientcg-paper/Paper004_1K-JPG.zip",
+          "sha256": "989536db3723c328da7fd7a1063cdf3f1e61d76622b220e790ea73f19b32109c",
+          "bytes": 7902488
+        }
+      ]
+    },
+    "openclipart-comic-balloons-culturalibre": {
+      "id": "openclipart-comic-balloons-culturalibre",
+      "title": "Speech balloons (Conjunto de diferentes bocadillos de texto para cómic)",
+      "creator": "culturalibre",
+      "creatorUrl": "https://openclipart.org/artist/culturalibre",
+      "sourceUrl": "https://openclipart.org/detail/332367/speech-balloons",
+      "retrievedVia": "Direct (openclipart.org /download and /image/2000px)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Asset page JSON-LD 'license' is creativecommons.org/publicdomain/zero/1.0/.",
+      "published": "2021-07-21",
+      "humanAuthorshipEvidence": "Created 2021-07-21; SVG authored in Inkscape 0.92.3 (editable vector source).",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "openclipart-comic-balloons-culturalibre/speech-balloons.svg",
+          "sha256": "bd7b2c1c0ded092b8b323647255c5be9dd0a79262f44a6b42bf30d3b10a24953",
+          "bytes": 256178
+        },
+        {
+          "name": "openclipart-comic-balloons-culturalibre/speech-balloons-2000px.png",
+          "sha256": "9bd17da65eb865ec847dbe5186d83f97d5b84cce9e4f232296da1482df4dc864",
+          "bytes": 25213
+        }
+      ]
+    },
+    "openclipart-doodle-bubbles-kimabbott": {
+      "id": "openclipart-doodle-bubbles-kimabbott",
+      "title": "Speech and Thought Bubbles with Punctuation",
+      "creator": "KimAbbottDesign",
+      "creatorUrl": "https://openclipart.org/artist/KimAbbottDesign",
+      "sourceUrl": "https://openclipart.org/detail/299622/speech-and-thought-bubbles-with-punctuation",
+      "retrievedVia": "Direct (openclipart.org /download and /image/2000px)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Asset page JSON-LD 'license' is creativecommons.org/publicdomain/zero/1.0/.",
+      "published": "2018-03-31",
+      "humanAuthorshipEvidence": "Created 2018-03-31; description says hand-doodled with digital permanent marker; vector SVG source.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "openclipart-doodle-bubbles-kimabbott/Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation.svg",
+          "sha256": "4d4a4f2fcff7ae092e61ab5d1cd3865d9f20970e2a69f48ea8d71987aa35c719",
+          "bytes": 346033
+        },
+        {
+          "name": "openclipart-doodle-bubbles-kimabbott/Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation-2000px.png",
+          "sha256": "8c14a46d739829004aa7d7ac1ed9b59c082dad398e2a47242e1328a29b8bf3a8",
+          "bytes": 95624
+        }
+      ]
+    },
+    "met-hokusai-fugaku-hyakkei": {
+      "id": "met-hokusai-fugaku-hyakkei",
+      "title": "One Hundred Views of Mount Fuji (Fugaku hyakkei), Met 2013.732a–c",
+      "creator": "Katsushika Hokusai (1760–1849); images by The Metropolitan Museum of Art (Open Access)",
+      "creatorUrl": "https://www.wikidata.org/wiki/Q5586",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/78803",
+      "retrievedVia": "Met Collection API record saved locally as met-object-78803.json; images from images.metmuseum.org/CRDImages/as/original/ (every local JPG name appears in primaryImage/additionalImages)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Met API object 78803: isPublicDomain true (Met Open Access, released CC0); artist Katsushika Hokusai 葛飾北斎, objectDate ca. 1849, so the work itself is public domain.",
+      "published": "1849",
+      "humanAuthorshipEvidence": "Woodblock-printed books by Hokusai (Met objectDate ca. 1849, range 1839–1859); museum photographs of the physical volumes.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_a_06.jpg",
+          "sha256": "a61401d82434752185ba19ad30dfd9372dfd7005f1f9f21b4813f189ad5ffb93",
+          "bytes": 2512089
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_a_08.jpg",
+          "sha256": "02b9d77c806c6abce4619c0a502897d42ad457ca594bd297f13a351c9ac08fb0",
+          "bytes": 3222553
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_a_16.jpg",
+          "sha256": "e36af95e73f50c2954aead2e1917d41ca629657e893a9d7364c9789da8a7a8e1",
+          "bytes": 3323636
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_b_05.jpg",
+          "sha256": "6eb4cafff36aa973d57d83b6c8ec3f3806f670507c527c50c20e2fa26b7b0c02",
+          "bytes": 2655175
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_b_06.jpg",
+          "sha256": "438d2217e6108c139fdb7456682a98f83ac8806935376518015a28865f4e5564",
+          "bytes": 2516892
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_b_10.jpg",
+          "sha256": "cf9107cdd550b5019a2842e59a06ddce691b56619063ccde14662ea9f0ced86c",
+          "bytes": 2506145
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_b_11.jpg",
+          "sha256": "daca8c3f21e431a61256789ce604069e6954a5d80c2c4cfb99a86ea203ceca83",
+          "bytes": 2533548
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_b_18.jpg",
+          "sha256": "f08673ee28ee7e103689281302f6bef3567d00a57ef882beeead672524e82438",
+          "bytes": 2700802
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_b_27.jpg",
+          "sha256": "b6a6a9835417c6e6f7e0fb702063c13c4c18aa06da89ca5bffdc8c860b3eb218",
+          "bytes": 2677342
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_c_10.jpg",
+          "sha256": "34d56e8df1dd7587b57099b32ee66a0170f3daa9a073637c94ae73bf2bc459b7",
+          "bytes": 2675989
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_c_15.jpg",
+          "sha256": "45c6c43e36d1231276177e21652fb20bb783c496275c34de53846d3bf0fb6670",
+          "bytes": 2817889
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/2013_732_a_c_c_19.jpg",
+          "sha256": "1ea5bd8d6164a5a33e34d3f58db824aac6e725333785de8ab84b06e2c4bb0fa9",
+          "bytes": 2861071
+        },
+        {
+          "name": "met-hokusai-fugaku-hyakkei/met-object-78803.json",
+          "sha256": "d2436e7c6680e7f7f353db05491d5ac638c92385faaaf8fd7b27434e3ca2b906",
+          "bytes": 9599
+        }
+      ]
+    },
+    "met-hokusai-manga": {
+      "id": "met-hokusai-manga",
+      "title": "Hokusai Sketchbooks (Denshin kaishu: Hokusai manga), Volumes 1–15, Met 2013.720a–s",
+      "creator": "Katsushika Hokusai (1760–1849); images by The Metropolitan Museum of Art (Open Access)",
+      "creatorUrl": "https://www.wikidata.org/wiki/Q5586",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/78791",
+      "retrievedVia": "Met Collection API record saved locally as met-object-78791.json; images from images.metmuseum.org/CRDImages/as/original/ (every local JPG name appears in primaryImage/additionalImages)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Met API object 78791: isPublicDomain true (Met Open Access, released CC0); artist Katsushika Hokusai 葛飾北斎, objectDate 1814–78, so the work itself is public domain.",
+      "published": "1814",
+      "humanAuthorshipEvidence": "Woodblock-printed books after Hokusai’s designs (Met objectDate 1814–78); museum photographs of the physical volumes.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_b_05.jpg",
+          "sha256": "53b298245f685f0e0dd0bd190ee8c1f8234a92ded80834c89cd4fbc1468a11a6",
+          "bytes": 2902219
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_b_12.jpg",
+          "sha256": "aa5086d5e7077617902df57fb9bfa621ecc88194547fc373954abc9f29059e73",
+          "bytes": 2582300
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_b_26.jpg",
+          "sha256": "f8304ee343de26600573cd31f58093f0bd95442ac06eac064b317373ae076408",
+          "bytes": 2911153
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_b_27.jpg",
+          "sha256": "1a342374a0b079537fca3dda0980a0e0be916a795b4e68b42c6bcc5404285695",
+          "bytes": 2833609
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_b_31.jpg",
+          "sha256": "b4a03922a58e88b81b84eed31c8af5482b53fb7d911216ab422a3475972db3d7",
+          "bytes": 2683519
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_c_10.jpg",
+          "sha256": "71a0de0ed50c99e0ce86c4337a66e1f44462ab8b3852a1952d042d05fac3921c",
+          "bytes": 2960691
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_c_22.jpg",
+          "sha256": "36ea1ccebc114f1ae329e9c0d2869715567019fe821cfbd6f7bfa79c2c2699d3",
+          "bytes": 2866118
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_c_23.jpg",
+          "sha256": "6d83cffdb9a12098b34cedc4bd7e8e185ee3ac6d72b8e6fcdaacbab39f3489c4",
+          "bytes": 2983898
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_c_24.jpg",
+          "sha256": "0a7e68acd7b8f683bd06b385d52ccdc5ea544ebfaab792575a220e01f7453676",
+          "bytes": 3008783
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_05.jpg",
+          "sha256": "5f113d3a17d27b53f5641032dc6ccd85597f1d64d4124db46357bfa16ab6bd2d",
+          "bytes": 2515782
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_06.jpg",
+          "sha256": "7ec83341a2d6729732db86fd0bae6ebf91f67dba5165b814eb0d0e14d1d0e607",
+          "bytes": 2092116
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_09.jpg",
+          "sha256": "a36d2f2bbf0c0f12177c00626ce342d3b71cbaf8ee4053cffb09c8671c6b6fed",
+          "bytes": 2409627
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_12.jpg",
+          "sha256": "2457d140c9af9c760f63578e210d728bdb69b36a8c2e4b772fb97050dde5457b",
+          "bytes": 2197931
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_18.jpg",
+          "sha256": "2ed296eb33f02e37d344ec3b9058679905a9626361f878f82eb58b0107e57872",
+          "bytes": 2267283
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_20.jpg",
+          "sha256": "c2943afd3d7a80d315adbfa70f29deebe0e550cc632ff7ae4e8553754cae78a8",
+          "bytes": 1987702
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_22.jpg",
+          "sha256": "3a1f0db2aacb88cedea6523dcec510b24991e0f47244d8978056a3d8f6745477",
+          "bytes": 2112794
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_23.jpg",
+          "sha256": "4de2c1467eef5e9ada4bc83d0990bcb01ac3118938ed8693f75c75b3659d1eb6",
+          "bytes": 2252914
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_25.jpg",
+          "sha256": "8d5cda3b6b4fba2dc58df47ab6995588f6913c8e53981d577624d55d9f87cfa8",
+          "bytes": 2364963
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_27.jpg",
+          "sha256": "2868db828592ccb50cb840e9f9e175beb7c5d2f5f139b0e6fee042c193713967",
+          "bytes": 2381395
+        },
+        {
+          "name": "met-hokusai-manga/2013_720_a_s_f_30.jpg",
+          "sha256": "579e526348baf8966186dfff83f4236df3b79a451f406a7f4f238f5bb3b5a5e3",
+          "bytes": 2263170
+        },
+        {
+          "name": "met-hokusai-manga/met-object-78791.json",
+          "sha256": "095c2aec5b23b32893514e3083fe2d4cd7bf21f5bcdcc75b7c5205732c2f2672",
+          "bytes": 48212
+        }
+      ]
+    },
+    "game-icons-lorc": {
+      "id": "game-icons-lorc",
+      "title": "game-icons.net icons by Lorc (35 SVGs)",
+      "creator": "Lorc",
+      "creatorUrl": "http://lorcblog.blogspot.com",
+      "sourceUrl": "https://github.com/game-icons/icons/tree/master/lorc",
+      "retrievedVia": "GitHub raw.githubusercontent.com/game-icons/icons/master/<author>/<icon>.svg; every local SVG and license.txt is byte-identical to master; commit dates via GitHub API",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "Repository license.txt (identical to the local copy): icons are CC BY 3.0 unless marked CC0; Lorc is listed without a CC0 mark; each sub-folder is one contributor, so the author is the directory name (lorc/); asks for the credit \"Icons made by {author}\".",
+      "published": "2019-03-03",
+      "humanAuthorshipEvidence": "All files committed to game-icons/icons between 2019-03-03 and 2021-03-13 (before Aug 2022); long-running hand-made vector icon project with named contributors.",
+      "attributionText": "Icons made by Lorc (http://lorcblog.blogspot.com), licensed CC BY 3.0, https://game-icons.net",
+      "files": [
+        {
+          "name": "game-icons-lorc/license.txt",
+          "sha256": "fac95252798668fab5ea2cb08338f2ebc6bf894a72b19a15af1ca62f0a6d2e79",
+          "bytes": 1421
+        },
+        {
+          "name": "game-icons-lorc/lorc--big-wave.svg",
+          "sha256": "057e4a61208d62defeed10a27a3c4d01f56e7a98a0c2b0ea0bfab68a30cc197e",
+          "bytes": 1158
+        },
+        {
+          "name": "game-icons-lorc/lorc--bright-explosion.svg",
+          "sha256": "ef78c6a638ac08de07c2b8ab1036a9cea799aade9e5f33875bfe18e67fb03f7d",
+          "bytes": 2786
+        },
+        {
+          "name": "game-icons-lorc/lorc--circle-sparks.svg",
+          "sha256": "1bf765e22b0114fff5e81b54d104f5b9c6cced2bbbe79f6e903370a7415c4fb3",
+          "bytes": 2188
+        },
+        {
+          "name": "game-icons-lorc/lorc--claw-slashes.svg",
+          "sha256": "9e1cc7b3fa3f89cc930dae02d19e126fb18e3af022bec86ffb657ecf2031bc53",
+          "bytes": 757
+        },
+        {
+          "name": "game-icons-lorc/lorc--conversation.svg",
+          "sha256": "72ef567510df69d8b5f759cfe262bd483d55baee89e455ce2b87711847be50fc",
+          "bytes": 1663
+        },
+        {
+          "name": "game-icons-lorc/lorc--corner-explosion.svg",
+          "sha256": "1957daf8a859ffd663b055d19407b71cf8c4e2f9071814ca2778dcc0df4487fd",
+          "bytes": 735
+        },
+        {
+          "name": "game-icons-lorc/lorc--cracked-glass.svg",
+          "sha256": "a1bad77778c6c904d036f7772ef3a72d18e4dfe4837ad14680c7f7ba2f31a672",
+          "bytes": 1163
+        },
+        {
+          "name": "game-icons-lorc/lorc--crossed-slashes.svg",
+          "sha256": "3d1f21988b66bfa1f0873cb737c5e8eba01ea548105236a814fd8b8fcae51fc7",
+          "bytes": 529
+        },
+        {
+          "name": "game-icons-lorc/lorc--crowned-explosion.svg",
+          "sha256": "84c97dce71f8ad48d68eb42d6b8d97a5a6a3a38680ddcc90319f606764d9e846",
+          "bytes": 1786
+        },
+        {
+          "name": "game-icons-lorc/lorc--dust-cloud.svg",
+          "sha256": "bc3dd3fb27b6092f57debcb752203a8f8a7d10be648d618fb14a50320a6a6c47",
+          "bytes": 1355
+        },
+        {
+          "name": "game-icons-lorc/lorc--expanded-rays.svg",
+          "sha256": "53d9f958f8baf94f750412b659497333820619c86df0b5fffd3f6c54bd838a24",
+          "bytes": 848
+        },
+        {
+          "name": "game-icons-lorc/lorc--explosion-rays.svg",
+          "sha256": "d50738d541d5ae21cbbbda3ce25b18a3f5ebcd0aa5d66fbde12c9bd83d6ca350",
+          "bytes": 939
+        },
+        {
+          "name": "game-icons-lorc/lorc--explosive-meeting.svg",
+          "sha256": "db7aabc6d4616f55340046767228045bbb320ed7e851896b1e7353094d2d777c",
+          "bytes": 969
+        },
+        {
+          "name": "game-icons-lorc/lorc--fire-ring.svg",
+          "sha256": "589928e3656d095da2b6e45f5de6fc02370eb379a1b33f62b1645671a0fe0d06",
+          "bytes": 1537
+        },
+        {
+          "name": "game-icons-lorc/lorc--fire-wave.svg",
+          "sha256": "b81d840fca6e6bcf7f85cfa41dfb0dd0d0f9d79304effcac765083da50c843af",
+          "bytes": 1650
+        },
+        {
+          "name": "game-icons-lorc/lorc--fireball.svg",
+          "sha256": "06fc4f76d5b1144830eda7c98c53b66262718d4bc18c2de121ab82256dd4eefb",
+          "bytes": 4564
+        },
+        {
+          "name": "game-icons-lorc/lorc--flame-spin.svg",
+          "sha256": "85bd3c5d8a1cadd98dcb5e58fff3c1d6fbc17b859399c343bd11c72963994d04",
+          "bytes": 1821
+        },
+        {
+          "name": "game-icons-lorc/lorc--fluffy-flame.svg",
+          "sha256": "3520436a18b8c64355b7b90a93ff3712265f4849afd3aa91b0ffa4873b1e4313",
+          "bytes": 1519
+        },
+        {
+          "name": "game-icons-lorc/lorc--focused-lightning.svg",
+          "sha256": "4bed1de9b7f2ba74d9a24b2e345b95545a8285004379f80612b8d45a42a780c7",
+          "bytes": 376
+        },
+        {
+          "name": "game-icons-lorc/lorc--impact-point.svg",
+          "sha256": "0fd918f494cfb3a8be9f9187d503d7789058eeb2eea58be9683b111563e9666b",
+          "bytes": 1648
+        },
+        {
+          "name": "game-icons-lorc/lorc--ink-swirl.svg",
+          "sha256": "407eec53aff3e9e35eaf50c34c130f6e460ebfac7491ef1e6dc4b9a86457a334",
+          "bytes": 1082
+        },
+        {
+          "name": "game-icons-lorc/lorc--lightning-branches.svg",
+          "sha256": "327a81a54dfe041fed7c1729623c7d4b5f1354ce88722745b280c3dd70d4f940",
+          "bytes": 1871
+        },
+        {
+          "name": "game-icons-lorc/lorc--lightning-trio.svg",
+          "sha256": "12aa88b830c13d88a0d14ffaaa1083a05901ea32a0b58c8d9cdfb10f84d1ce05",
+          "bytes": 396
+        },
+        {
+          "name": "game-icons-lorc/lorc--punch-blast.svg",
+          "sha256": "4490851b861db00f05d8573038bbb35cf6897b255ca6a9bd3daa21021fd66e31",
+          "bytes": 1363
+        },
+        {
+          "name": "game-icons-lorc/lorc--saber-slash.svg",
+          "sha256": "77974c15ae1f50c995a3eeb282108b7f4585ae8004228be6ea975b4880f38cd0",
+          "bytes": 1345
+        },
+        {
+          "name": "game-icons-lorc/lorc--screen-impact.svg",
+          "sha256": "f0b0468af08319497206ec7fb9c26d9a82bd1dc984f5802b759839979ab15bfb",
+          "bytes": 695
+        },
+        {
+          "name": "game-icons-lorc/lorc--sonic-boom.svg",
+          "sha256": "4773488146125c2706fe45f13d9bfb492ba59191f5ddc8311f3077a21c9dd0c0",
+          "bytes": 2016
+        },
+        {
+          "name": "game-icons-lorc/lorc--spiky-explosion.svg",
+          "sha256": "9a993f3cfccf7f4df86aa127d8b28c0993a87795af117dbd3feceedad3b10a71",
+          "bytes": 2099
+        },
+        {
+          "name": "game-icons-lorc/lorc--star-swirl.svg",
+          "sha256": "a2c07146033f54b3874951d761c0fe82e967d44490057666d9238e058cfdc6fc",
+          "bytes": 1055
+        },
+        {
+          "name": "game-icons-lorc/lorc--sun-radiations.svg",
+          "sha256": "664a20adc10227f39cc9217b829e8bf599e3523e16f1e8f23dfe7314805c3dab",
+          "bytes": 930
+        },
+        {
+          "name": "game-icons-lorc/lorc--tornado.svg",
+          "sha256": "714db5052a1fbafb19a7e26e41fed4e87fe849d51b5cdd7d1878c83a840114cc",
+          "bytes": 2354
+        },
+        {
+          "name": "game-icons-lorc/lorc--vortex.svg",
+          "sha256": "bc52725656644fd7f55daa5b1736b21f7d251c90bcb7361aa1fbf489c37cdd4d",
+          "bytes": 1999
+        },
+        {
+          "name": "game-icons-lorc/lorc--water-splash.svg",
+          "sha256": "6475e84792dfb6a18e2b55bc7901c7b392ef697603bc14a65260360dc1d8eb28",
+          "bytes": 1865
+        },
+        {
+          "name": "game-icons-lorc/lorc--whirlwind.svg",
+          "sha256": "5ae969795fd335cd06c0de9cbeb2887895358ac072053142288ce1993ef11eef",
+          "bytes": 2239
+        },
+        {
+          "name": "game-icons-lorc/lorc--wind-slap.svg",
+          "sha256": "27a417bf9337eba5b3273a77df6ffa255d58be05811853e1b18222815cf49452",
+          "bytes": 682
+        }
+      ]
+    },
+    "game-icons-delapouite": {
+      "id": "game-icons-delapouite",
+      "title": "game-icons.net icons by Delapouite (2 SVGs)",
+      "creator": "Delapouite",
+      "creatorUrl": "http://delapouite.com",
+      "sourceUrl": "https://github.com/game-icons/icons/tree/master/delapouite",
+      "retrievedVia": "GitHub raw.githubusercontent.com/game-icons/icons/master/<author>/<icon>.svg; every local SVG and license.txt is byte-identical to master; commit dates via GitHub API",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "Repository license.txt (identical to the local copy): icons are CC BY 3.0 unless marked CC0; Delapouite is listed without a CC0 mark; each sub-folder is one contributor, so the author is the directory name (delapouite/); asks for the credit \"Icons made by {author}\".",
+      "published": "2019-03-03",
+      "humanAuthorshipEvidence": "All files committed to game-icons/icons between 2019-03-03 and 2020-08-30 (before Aug 2022); long-running hand-made vector icon project with named contributors.",
+      "attributionText": "Icons made by Delapouite (http://delapouite.com), licensed CC BY 3.0, https://game-icons.net",
+      "files": [
+        {
+          "name": "game-icons-delapouite/delapouite--chat-bubble.svg",
+          "sha256": "d46135a4bbb48edbaf075d86ccccd54e4248936f51efefeda0476b3032985d7b",
+          "bytes": 333
+        },
+        {
+          "name": "game-icons-delapouite/delapouite--sparkles.svg",
+          "sha256": "2c734c52cfb95776cf4d6a576273aff121f877fcb85cbce61660d7458c47fb20",
+          "bytes": 1898
+        },
+        {
+          "name": "game-icons-delapouite/license.txt",
+          "sha256": "fac95252798668fab5ea2cb08338f2ebc6bf894a72b19a15af1ca62f0a6d2e79",
+          "bytes": 1421
+        }
+      ]
+    },
+    "game-icons-skoll": {
+      "id": "game-icons-skoll",
+      "title": "game-icons.net icons by Skoll (2 SVGs)",
+      "creator": "Skoll",
+      "creatorUrl": "https://github.com/game-icons/icons/tree/master/skoll",
+      "sourceUrl": "https://github.com/game-icons/icons/tree/master/skoll",
+      "retrievedVia": "GitHub raw.githubusercontent.com/game-icons/icons/master/<author>/<icon>.svg; every local SVG and license.txt is byte-identical to master; commit dates via GitHub API",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "Repository license.txt (identical to the local copy): icons are CC BY 3.0 unless marked CC0; Skoll is listed without a CC0 mark; each sub-folder is one contributor, so the author is the directory name (skoll/); asks for the credit \"Icons made by {author}\".",
+      "published": "2019-03-03",
+      "humanAuthorshipEvidence": "All files committed to game-icons/icons between 2019-03-03 and 2021-03-13 (before Aug 2022); long-running hand-made vector icon project with named contributors.",
+      "attributionText": "Icons made by Skoll (https://github.com/game-icons/icons/tree/master/skoll), licensed CC BY 3.0, https://game-icons.net",
+      "files": [
+        {
+          "name": "game-icons-skoll/license.txt",
+          "sha256": "fac95252798668fab5ea2cb08338f2ebc6bf894a72b19a15af1ca62f0a6d2e79",
+          "bytes": 1421
+        },
+        {
+          "name": "game-icons-skoll/skoll--laser-burst.svg",
+          "sha256": "d33cecc715f4552cb8df34a789b95c7052ff2d60c386e7cfad31b0b0c634e4a5",
+          "bytes": 488
+        },
+        {
+          "name": "game-icons-skoll/skoll--talk.svg",
+          "sha256": "f4be90227ce59e15c03b65d5400ed5d54066abb339235063e7334e2eec9476c7",
+          "bytes": 595
+        }
+      ]
+    },
+    "oga-vn-characters-madameberry": {
+      "id": "oga-vn-characters-madameberry",
+      "title": "Visual Novel Style Characters",
+      "creator": "madameberry",
+      "creatorUrl": "https://opengameart.org/users/madameberry",
+      "sourceUrl": "https://opengameart.org/content/visual-novel-style-characters",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260120091552/https://opengameart.org/content/visual-novel-style-characters; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0 (single licence).",
+      "published": "2016-02-25",
+      "humanAuthorshipEvidence": "Posted 2016-02-25; zip includes layered Set1.psd (Photoshop CC 2015, XMP created 2016-02-05, modified 2016-02-25; 116 layers incl. per-body skin/clothes/shadow, faces, hair) plus 53 exported PNGs; zip members dated 2016-02-25. Every body has a clothes layer; not built around nudity.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-vn-characters-madameberry/Set1_PREVIEW.png",
+          "sha256": "e5c1461f28eb2898f323604aa1ea105ca7318ca9e822db934723a211eebe1c73",
+          "bytes": 1089150
+        },
+        {
+          "name": "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip",
+          "sha256": "8c28e86f0bb34e1e865fe864b95340561dd8c390c35caec70305c552ff088289",
+          "bytes": 14340110
+        }
+      ]
+    },
+    "oga-classroom-002": {
+      "id": "oga-classroom-002",
+      "title": "Classroom 002",
+      "creator": "Midnight68",
+      "creatorUrl": "https://opengameart.org/users/midnight68",
+      "sourceUrl": "https://opengameart.org/content/classroom-002",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251118095001/https://opengameart.org/content/classroom-002; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0; body says released into the public domain under cc-zero.",
+      "published": "2022-10-06",
+      "humanAuthorshipEvidence": "Posted 2022-10-06 (after Aug 2022) with no layered sources. Accepted on author history: Midnight68 posted CG interior illustrations Interior01 and Bathroom01 on 2011-06-15 (CC0, same release wording, same BMP/JPG delivery). No AI markers in file metadata.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-classroom-002/blackboard_0.bmp",
+          "sha256": "9540dd8c96e708d8f5cef4d4ebf88b0eb490f0b88ddbb3dc1b8d5b78813eac31",
+          "bytes": 1420344
+        },
+        {
+          "name": "oga-classroom-002/classroom001.jpg",
+          "sha256": "10e2f4be688c414e5f80d445fd3d0fbf301a34cfb7090ebdcf72748270bdd8cf",
+          "bytes": 40805
+        },
+        {
+          "name": "oga-classroom-002/classroom01_0.jpg",
+          "sha256": "d7ced52a9a43ae593e8ce4412ab4b6734a5ec397a23c1d41908951f86c76e368",
+          "bytes": 80755
+        },
+        {
+          "name": "oga-classroom-002/classroom4.bmp",
+          "sha256": "cc6474274008c3758d1feaf9af710fe16b4cbef15c77fa265fb396f0cefb0c02",
+          "bytes": 2866080
+        },
+        {
+          "name": "oga-classroom-002/classroom4.png",
+          "sha256": "7edc68186599b202cfb1c39a024c9ad1fc251e2470a6999df0502e23475970fc",
+          "bytes": 310143
+        },
+        {
+          "name": "oga-classroom-002/hallway002.bmp",
+          "sha256": "2e7fafe90806e0fd0b949b98247c262011c0191b38c51c18831417ed1e0a5f25",
+          "bytes": 2136296
+        },
+        {
+          "name": "oga-classroom-002/lockers_0.jpg",
+          "sha256": "1e1a80324fe127d1f04b04760af992459466990101af3cd1421373ed7e652370",
+          "bytes": 72885
+        }
+      ]
+    },
+    "oga-ancient-armory": {
+      "id": "oga-ancient-armory",
+      "title": "Ancient Armory | 2D Historical Weapons",
+      "creator": "JoeRaig",
+      "creatorUrl": "https://opengameart.org/users/joeraig",
+      "sourceUrl": "https://opengameart.org/content/ancient-armory-2d-historical-weapons",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20250812135847/https://opengameart.org/content/ancient-armory-2d-historical-weapons; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0; the SVG carries CC0 RDF licence metadata.",
+      "published": "2023-06-26",
+      "humanAuthorshipEvidence": "Posted 2023-06-26; JoeRaig’s only OGA submission (user page archived), so evidence rests on the editable source: ancient_armory_full.svg is an Inkscape 1.2.1 document (docname ancient_armory.svg) with 16 named layers (Swords, Axes, Spears, Knives, Bows & Arrows, Others, Shields, each plain and outlined, plus BACKGROUND and Palette), 326 groups, 1861 paths, 362 rects, 236 circles, 129 ellipses and no embedded raster. Numbered weapon groups per layer match the page counts (17 swords, 12 axes, 11 spears, 10 knives, 6 bows/arrows, 5 misc, 25 shields); palette swatches labelled Outline/Metal/Unions/Wood/Decorations; PNG exports carry Software=www.inkscape.org.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-ancient-armory/ancient_armory_full.svg",
+          "sha256": "952eb150b1baadab26b21fc0965739a1cf0249844fd4637dbb14c803072cecd1",
+          "bytes": 1677231
+        },
+        {
+          "name": "oga-ancient-armory/axes.png",
+          "sha256": "a47cce0d99898a6814f44d078251d4420ea859c88226b6d37aead57e9f263bf2",
+          "bytes": 162274
+        },
+        {
+          "name": "oga-ancient-armory/bows_arrows.png",
+          "sha256": "4451152932a42f3433027bfdc776c6dab870aac3a3b13441c9cb2ef05e812de4",
+          "bytes": 80085
+        },
+        {
+          "name": "oga-ancient-armory/knives_0.png",
+          "sha256": "e15b0c7c5014ca8fd56a79134f70c52cbc1d6b7a6c8852382eaa5f5b7c5b2f17",
+          "bytes": 71945
+        },
+        {
+          "name": "oga-ancient-armory/misc_2.png",
+          "sha256": "b07546065b1a180001f11a83e985046403e77948ec5b684e4609cdc113468efb",
+          "bytes": 106565
+        },
+        {
+          "name": "oga-ancient-armory/shields_4.png",
+          "sha256": "fe5121be6b82ec67c163d373e4fddf58465c9ad1170f0857a229726feb13d61e",
+          "bytes": 3442440
+        },
+        {
+          "name": "oga-ancient-armory/shields_outlined.png",
+          "sha256": "ef64292d54cc499f84dedf04b9dd73eec82ae5ea941f4415ee6199600ba0097e",
+          "bytes": 3638135
+        },
+        {
+          "name": "oga-ancient-armory/spears_2.png",
+          "sha256": "7099975dccadb6a04cb28fb1ee21e2f918bc8c4ca68c4bbde4e6f4c324bd7ecf",
+          "bytes": 128602
+        },
+        {
+          "name": "oga-ancient-armory/swords_3.png",
+          "sha256": "1d092db7baaa30f6afe68ea6374cdcf97e9bb094dfc16583e6205c33d07cadd7",
+          "bytes": 299563
+        },
+        {
+          "name": "oga-ancient-armory/swords_outlined.png",
+          "sha256": "3444ed5e460bb4aef3bcaa5449389aa8d82cd39c55df2ebbb8a9f01a58927924",
+          "bytes": 416777
+        }
+      ]
+    },
+    "oga-midnight68-interiors-2011": {
+      "id": "oga-midnight68-interiors-2011",
+      "title": "Interior01",
+      "creator": "Midnight68",
+      "creatorUrl": "https://opengameart.org/users/midnight68",
+      "sourceUrl": "https://opengameart.org/content/interior01",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260123011049/https://opengameart.org/content/interior01; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0; body says released into the public domain via cc-zero.",
+      "published": "2011-06-15",
+      "humanAuthorshipEvidence": "Posted 2011-06-15, before generative image tools; described as a CG illustration.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-midnight68-interiors-2011/interior001.bmp",
+          "sha256": "55fbf214a13ec5e4e30b77f76631f8ba7a9a88b1d13025364eb300162cf4cc7b",
+          "bytes": 1667360
+        },
+        {
+          "name": "oga-midnight68-interiors-2011/parlour001.jpg",
+          "sha256": "6ec783ed47ffd7008656e4fae89bb10cfb3e875ae99eee62379639e4875eb469",
+          "bytes": 66079
+        },
+        {
+          "name": "oga-midnight68-interiors-2011/parlour001_1.bmp",
+          "sha256": "7973a2d2b1b26525f200fa5f13fd5434eeeae3ea8f38d119422b5518eaf7c028",
+          "bytes": 1530956
+        }
+      ]
+    },
+    "oga-midnight68-bathroom01": {
+      "id": "oga-midnight68-bathroom01",
+      "title": "Bathroom01",
+      "creator": "Midnight68",
+      "creatorUrl": "https://opengameart.org/users/midnight68",
+      "sourceUrl": "https://opengameart.org/content/bathroom01",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260123010955/https://opengameart.org/content/bathroom01; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0; body says released into the public domain via cc-zero.",
+      "published": "2011-06-15",
+      "humanAuthorshipEvidence": "Posted 2011-06-15, before generative image tools; described as a CG illustration.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-midnight68-bathroom01/bathroom.jpg",
+          "sha256": "927a5875e001e09f438c57c25690e46bd5ddf5ca597587de82d0b0c290ffb0f1",
+          "bytes": 202706
+        },
+        {
+          "name": "oga-midnight68-bathroom01/bathroom1a.jpg",
+          "sha256": "d2ee4bbf11f4f27226337c0f1a69a9abc0087590bdd31ab438e14ada5f23627d",
+          "bytes": 41304
+        }
+      ]
+    },
+    "oga-codel-sprite-lisadikaprio": {
+      "id": "oga-codel-sprite-lisadikaprio",
+      "title": "Codel Visual Novel Sprite",
+      "creator": "LisadiKaprio",
+      "creatorUrl": "https://opengameart.org/users/lisadikaprio",
+      "sourceUrl": "https://opengameart.org/content/codel-visual-novel-sprite",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260314022830/https://opengameart.org/content/codel-visual-novel-sprite; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 4.0 (single licence); no attribution notice.",
+      "published": "2019-10-05",
+      "humanAuthorshipEvidence": "Posted 2019-10-05; zip includes layered Codel.psd (1078x2089, 30 layers: 7 face/colour sets and blush) and 12 PNGs; zip members dated 2019-02-09.",
+      "attributionText": "Codel Visual Novel Sprite by LisadiKaprio, licensed CC BY 4.0, https://opengameart.org/content/codel-visual-novel-sprite",
+      "files": [
+        {
+          "name": "oga-codel-sprite-lisadikaprio/Codel_sprite.zip",
+          "sha256": "a5c011407841d670ca4ff18acb13d59f2c023a2afdba4a3be3b7c2915fa14760",
+          "bytes": 15077049
+        },
+        {
+          "name": "oga-codel-sprite-lisadikaprio/preview_852.png",
+          "sha256": "fe2fbf84129cb969ca17b54fda12efbf068d08799e24cf75d82ba90ca47a502e",
+          "bytes": 889944
+        }
+      ]
+    },
+    "oga-hallway-daynight-lisadikaprio": {
+      "id": "oga-hallway-daynight-lisadikaprio",
+      "title": "Hallway (day+night) Background for visual novels",
+      "creator": "LisadiKaprio",
+      "creatorUrl": "https://opengameart.org/users/lisadikaprio",
+      "sourceUrl": "https://opengameart.org/content/hallway-daynight-background-for-visual-novels",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260123011358/https://opengameart.org/content/hallway-daynight-background-for-visual-novels; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 4.0 (single licence); no attribution notice.",
+      "published": "2020-09-13",
+      "humanAuthorshipEvidence": "Posted 2020-09-13 (before Aug 2022) by the author of the 2019 Codel sprite (with layered PSD).",
+      "attributionText": "Hallway (day+night) Background for visual novels by LisadiKaprio, licensed CC BY 4.0, https://opengameart.org/content/hallway-daynight-background-for-visual-novels",
+      "files": [
+        {
+          "name": "oga-hallway-daynight-lisadikaprio/entrance_-_brightly_lit.png",
+          "sha256": "ec9494c649996e91d7bfc0fc1f522ba3ffe6d46911a616e7f7e6887db8fef498",
+          "bytes": 1210159
+        },
+        {
+          "name": "oga-hallway-daynight-lisadikaprio/entrance_-_dark_night.png",
+          "sha256": "4e9b2889d3daa5cb040ba7d28f1435235f35053e7b578038d72b27521e50de32",
+          "bytes": 581694
+        }
+      ]
+    },
+    "oga-kuudere-sprite-lisadikaprio": {
+      "id": "oga-kuudere-sprite-lisadikaprio",
+      "title": "Kuudere VIsual novel Sprite",
+      "creator": "LisadiKaprio",
+      "creatorUrl": "https://opengameart.org/users/lisadikaprio",
+      "sourceUrl": "https://opengameart.org/content/kuudere-visual-novel-sprite",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260124011111/https://opengameart.org/content/kuudere-visual-novel-sprite; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 4.0 (single licence); no attribution notice.",
+      "published": "2020-09-13",
+      "humanAuthorshipEvidence": "Posted 2020-09-13; zip includes layered PSD (510x1000, 75 layers: base body, outfits, emotes, head up/down) and 98 PNGs dated 2020-06-29. Content note: one of 7 outfits is a swimsuit and two expressions are named \"pervert\"/\"super pervert\"; not built around nudity.",
+      "attributionText": "Kuudere VIsual novel Sprite by LisadiKaprio, licensed CC BY 4.0, https://opengameart.org/content/kuudere-visual-novel-sprite",
+      "files": [
+        {
+          "name": "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip",
+          "sha256": "135248f5ef085d2ae638723872231e051d3403539b127cb9a31864abc17ac0fb",
+          "bytes": 17879385
+        },
+        {
+          "name": "oga-kuudere-sprite-lisadikaprio/thumbnail_9.png",
+          "sha256": "9cac3c06a78c14a50eee076ec5722cced4a835658b8fcb105871539f379d3e24",
+          "bytes": 495747
+        }
+      ]
+    },
+    "oga-anime-school-exterior-homunculus": {
+      "id": "oga-anime-school-exterior-homunculus",
+      "title": "Anime school background",
+      "creator": "Homunculus",
+      "creatorUrl": "https://opengameart.org/users/homunculus",
+      "sourceUrl": "https://opengameart.org/content/anime-school-background",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260123011149/https://opengameart.org/content/anime-school-background; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 3.0 (single licence); no attribution notice.",
+      "published": "2013-10-16",
+      "humanAuthorshipEvidence": "Posted 2013-10-16; author says it was made as a menu background for a game they never finished.",
+      "attributionText": "Anime school background by Homunculus, licensed CC BY 3.0, https://opengameart.org/content/anime-school-background",
+      "files": [
+        {
+          "name": "oga-anime-school-exterior-homunculus/school.png",
+          "sha256": "3a7f9b95d2793ca71dc0fdbf9332dce60157a2831d7e50f3f2ee4513da4ddbbf",
+          "bytes": 579629
+        }
+      ]
+    },
+    "oga-cute-pyromancer-laetissima": {
+      "id": "oga-cute-pyromancer-laetissima",
+      "title": "Cute Pyromancer",
+      "creator": "laetissima",
+      "creatorUrl": "https://opengameart.org/users/laetissima",
+      "sourceUrl": "https://opengameart.org/content/cute-pyromancer",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260412074024/https://opengameart.org/content/cute-pyromancer; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0 (single licence).",
+      "published": "2012-12-06",
+      "humanAuthorshipEvidence": "Posted 2012-12-06; \"Done in MyPaint\"; zip holds cutepyromancer.ora with 13 layers (Sketch, Outline, Color, Shades, Highlights, Details, five Fire layers, Fire 5 Color, background) and MyPaint stroke maps.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-cute-pyromancer-laetissima/cutepyromancer.png",
+          "sha256": "542ab713f1871680e52c8709e78c39badb5735ce9ecd5716c312dea67d4cb20d",
+          "bytes": 2234916
+        },
+        {
+          "name": "oga-cute-pyromancer-laetissima/cutepyromancer.zip",
+          "sha256": "00f015a1051104be8d88ed494734aa1c53fcd264eb4bac8a13c720bf93f19e1b",
+          "bytes": 11548837
+        }
+      ]
+    },
+    "oga-dragon-portrait-metashinryu": {
+      "id": "oga-dragon-portrait-metashinryu",
+      "title": "Dragon Portrait",
+      "creator": "MetaShinryu",
+      "creatorUrl": "https://opengameart.org/users/metashinryu",
+      "sourceUrl": "https://opengameart.org/content/dragon-portrait-0",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251211035409/https://opengameart.org/content/dragon-portrait-0; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA licence field lists CC-BY 3.0 and CC-BY-SA 3.0 (dual licence); taken under the CC-BY 3.0 option. Notice: add the author’s name when used.",
+      "published": "2014-07-20",
+      "humanAuthorshipEvidence": "Posted 2014-07-20; author describes it as their own pencil drawing made some time earlier.",
+      "attributionText": "Dragon Portrait by MetaShinryu, licensed CC BY 3.0, https://opengameart.org/content/dragon-portrait-0",
+      "files": [
+        {
+          "name": "oga-dragon-portrait-metashinryu/Dalenos.png",
+          "sha256": "61b7e33f6d550f41ddac2e296a3034f39c725ec6f5c70f5fa41f22a66b3e6c48",
+          "bytes": 2152066
+        }
+      ]
+    },
+    "oga-monster-pack-ironthunder": {
+      "id": "oga-monster-pack-ironthunder",
+      "title": "Monster pack",
+      "creator": "Ironthunder",
+      "creatorUrl": "https://opengameart.org/users/ironthunder",
+      "sourceUrl": "https://opengameart.org/content/monster-pack",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251112202629/https://opengameart.org/content/monster-pack; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 4.0 (single licence). Copyright/Attribution Notice: \"Special thanks to Da'Markeus Brumfield\"; the uploader’s profile name is Markeus.",
+      "published": "2019-09-11",
+      "humanAuthorshipEvidence": "Posted 2019-09-11; five layered PSDs (Photoshop CS5 / CC 2015, XMP created Feb–Apr 2016) with named body-part layers (e.g. wing1 top, leg2, tentacle1) for cut-out animation; author has 4 pages of other OGA art.",
+      "attributionText": "Monster pack by Ironthunder, licensed CC BY 4.0, https://opengameart.org/content/monster-pack. Special thanks to Da'Markeus Brumfield",
+      "files": [
+        {
+          "name": "oga-monster-pack-ironthunder/Bird.psd",
+          "sha256": "6cf2d5a8dca3abd446e0077aa789c5edc603685f89814aefdeb2b772f3101930",
+          "bytes": 427043
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Bird_4.png",
+          "sha256": "8634a90f482de771a0bb0d0c4e87bb948d46aa15676f4ee72df2a8300204117c",
+          "bytes": 111679
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Lizard.psd",
+          "sha256": "f918eebc6c709f488dd83d8d87c3f9dbe893ef258f7500639a6949552c2c0b0b",
+          "bytes": 372478
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Lizard_1.png",
+          "sha256": "495bdf5bdc70864bad06dbb9fbe0d07522318ae55628670089c6abec9f6be655",
+          "bytes": 98262
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Plant.png",
+          "sha256": "067ad78a347c50da6a34319fc7307d535a12e73f438abc3542405a0b72efa484",
+          "bytes": 111001
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Plant.psd",
+          "sha256": "5021acd7a744354cb1aef0a238694e9926f94791157059351ca94107f71ecc22",
+          "bytes": 476765
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Snake.psd",
+          "sha256": "49121454748fc59b071495ac06851c1d51b9096c389ffa9432ea97a9c861cf03",
+          "bytes": 357142
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Snake_2.png",
+          "sha256": "1b3d657e460060a3e513b60bf3e4b7d609d4b218d11f69a27e27bd10b58929b8",
+          "bytes": 71755
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Spider.psd",
+          "sha256": "622f0a8e9120627b03be5a159383c75f7971d251e507456cfa707b29c1e57cbb",
+          "bytes": 313080
+        },
+        {
+          "name": "oga-monster-pack-ironthunder/Spider_1.png",
+          "sha256": "5642900e0bab8137b688aa8811faf6a4c81e5f0e3635b3c5be5ae9d264a6b19a",
+          "bytes": 54823
+        }
+      ]
+    },
+    "oga-oil-painting-landscapes-jap": {
+      "id": "oga-oil-painting-landscapes-jap",
+      "title": "Oil painting landscapes",
+      "creator": "JAP",
+      "creatorUrl": "https://opengameart.org/users/jap",
+      "sourceUrl": "https://opengameart.org/content/oil-painting-landscapes",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260124090111/https://opengameart.org/content/oil-painting-landscapes; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0 (single licence).",
+      "published": "2011-01-23",
+      "humanAuthorshipEvidence": "Posted 2011-01-23 (wizardtower added 2011-02-26), before generative image tools; three PNGs carry the comment \"Created with GIMP\". Caveat: wizardtower.png carries the PNG comment \"www.public-domain-image.com (public domain image)\", so that image is built on a public-domain stock image.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-oil-painting-landscapes-jap/cloudsinthedesert.png",
+          "sha256": "831ea265c85ef5ab508bcbd85517ecac8a5399f865af416288906b4b751c745f",
+          "bytes": 606663
+        },
+        {
+          "name": "oga-oil-painting-landscapes-jap/coldmountain.png",
+          "sha256": "6714ff67f67c3a566756e303161cb47f2abab1ba3a3091e5e7c54a4a9b0377e7",
+          "bytes": 783620
+        },
+        {
+          "name": "oga-oil-painting-landscapes-jap/sunsetintheswamp.png",
+          "sha256": "f43381c78a89598ab0bbd9837f79ab81ba8916bbb9bd40f6dc60e6f901acd143",
+          "bytes": 691476
+        },
+        {
+          "name": "oga-oil-painting-landscapes-jap/wizardtower.png",
+          "sha256": "24fcf2163f514ac7ad860f008d3887d84624bf153398fe3ab09f8c7f927a7a7f",
+          "bytes": 828402
+        }
+      ]
+    },
+    "oga-vn-characters-cabbit": {
+      "id": "oga-vn-characters-cabbit",
+      "title": "VN Characters",
+      "creator": "Cabbit",
+      "creatorUrl": "https://opengameart.org/users/cabbit",
+      "sourceUrl": "https://opengameart.org/content/vn-characters",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260124011213/https://opengameart.org/content/vn-characters; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0. Notice says credit as \"Cabbit KusSv\" is welcome but not necessary.",
+      "published": "2017-11-19",
+      "humanAuthorshipEvidence": "Posted 2017-11-19; author says the art was made for their own visual novel project; zip members dated 2016-01-01 to 2016-03-07.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-vn-characters-cabbit/VNCharactersPreview_byCabbitKusSv.png",
+          "sha256": "1d5b798e95fa11bc24fa50c18621363b8ff0097df97e37ee4fbb2159c9684f87",
+          "bytes": 686065
+        },
+        {
+          "name": "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip",
+          "sha256": "384736da95d5d8126ffeb28c07dfe9c54a8ae30ad803381c9e80ba22ea436404",
+          "bytes": 58206278
+        }
+      ]
+    },
+    "oga-comic-speech-balloons-rawdanitsu": {
+      "id": "oga-comic-speech-balloons-rawdanitsu",
+      "title": "Comic speech balloons",
+      "creator": "Rawdanitsu",
+      "creatorUrl": "https://opengameart.org/users/rawdanitsu",
+      "sourceUrl": "https://opengameart.org/content/comic-speech-balloons",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260118131048/https://opengameart.org/content/comic-speech-balloons; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0 (single licence).",
+      "published": "2013-12-17",
+      "humanAuthorshipEvidence": "Posted 2013-12-17; author says they made it some time earlier; zip members dated 2013-10-18 to 2013-12-17; preview saved by Photoshop CC on 2013-12-17.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip",
+          "sha256": "5f54968a93c96547c96bdd853917bb3315b1650e9ab8d7dbf3806c4dc17f5f66",
+          "bytes": 180397
+        },
+        {
+          "name": "oga-comic-speech-balloons-rawdanitsu/preview_137.png",
+          "sha256": "85d53eea0ff9ba8a1e59767cf2179ff89f9b85dd9d3ffa77fed7d1e750e37239",
+          "bytes": 93476
+        }
+      ]
+    },
+    "oga-comic-explosion-kaboom-beyer": {
+      "id": "oga-comic-explosion-kaboom-beyer",
+      "title": "Comic explosion (Kaboom)",
+      "creator": "Lucas Beyer (OGA user Pompei2)",
+      "creatorUrl": "https://opengameart.org/users/pompei2",
+      "sourceUrl": "https://opengameart.org/content/comic-explosion-kaboom",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251208185644/https://opengameart.org/content/comic-explosion-kaboom; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 3.0. Attribution Instructions: \"Attribute to Lucas Beyer (http://lucasb.eyer.be), please.\" Based on Wikimedia Commons Explosion.svg, which Commons lists as public domain, own work by Chabacano (2007).",
+      "published": "2013-11-30",
+      "humanAuthorshipEvidence": "Posted 2013-11-30; Inkscape 0.48 SVG derived from a 2007 public-domain Commons drawing.",
+      "attributionText": "Comic explosion (Kaboom) by Lucas Beyer (http://lucasb.eyer.be), licensed CC BY 3.0, https://opengameart.org/content/comic-explosion-kaboom",
+      "files": [
+        {
+          "name": "oga-comic-explosion-kaboom-beyer/Explosion.svg",
+          "sha256": "3e56fc37ce6831f6f5cc82438a706497ecccaed7513c5781ac0bff33988b7e8f",
+          "bytes": 3340
+        },
+        {
+          "name": "oga-comic-explosion-kaboom-beyer/Explosion_0.png",
+          "sha256": "b43b0e81416b214a05b5f1b4249381073c2d44dbfce64abd3728c374a771376b",
+          "bytes": 15552
+        }
+      ]
+    },
+    "oga-ardentryst-backdrops-trudgett": {
+      "id": "oga-ardentryst-backdrops-trudgett",
+      "title": "Backdrops for story and level (Ardentryst)",
+      "creator": "Elle Trudgett (submitted by qubodup)",
+      "creatorUrl": "https://github.com/elle-trudgett",
+      "sourceUrl": "https://opengameart.org/content/backdrops-for-story-and-level-ardentryst",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260114233657/https://opengameart.org/content/backdrops-for-story-and-level-ardentryst; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 3.0; submitter states the licence was confirmed by email; license-ccby3up.txt inside the 7z reads \"Copyright 2008 Elle Trudgett ... Licensed under CC BY 3.0\" with the full CC BY 3.0 legal code.",
+      "published": "2012-08-24",
+      "humanAuthorshipEvidence": "Posted 2012-08-24; made for the 2008 game Ardentryst; 7z member dates 2008-05 to 2009-02 (Altar_Entarya.png re-saved 2024-08-29 when the archive was replaced with updated licence info).",
+      "attributionText": "Copyright 2008 Elle Trudgett | https://github.com/elle-trudgett - Licensed under CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ (Backdrops for story and level (Ardentryst), https://opengameart.org/content/backdrops-for-story-and-level-ardentryst)",
+      "files": [
+        {
+          "name": "oga-ardentryst-backdrops-trudgett/A0.jpg",
+          "sha256": "38abb678fc3e5d704bdaf5d4f909eb8d44fbaa4b412266cffad652da06871871",
+          "bytes": 94835
+        },
+        {
+          "name": "oga-ardentryst-backdrops-trudgett/ardentryst-storysceneimages_v2.7z",
+          "sha256": "98c66d5c423da6854959e5690bb37c24abb7a7a4872e1a899621a833ce43a4d2",
+          "bytes": 7201181
+        }
+      ]
+    },
+    "oga-watercolour-monsters-gibson": {
+      "id": "oga-watercolour-monsters-gibson",
+      "title": "Watercolour Monster Pack by Robin Gibson",
+      "creator": "Robin Gibson (metalsnail); uploaded by Sanglorian",
+      "creatorUrl": "https://metalsnail.itch.io/",
+      "sourceUrl": "https://opengameart.org/content/watercolour-monster-pack-by-robin-gibson",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20250811060321/https://opengameart.org/content/watercolour-monster-pack-by-robin-gibson; local files matched to the page file/preview list by name and byte size",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "OGA licence field: CC-BY 4.0; uploader Sanglorian credits Robin Gibson; the artist’s own itch.io page (metalsnail, archived) states CC Attribution 4.0 for the pack.",
+      "published": "2019-03-29",
+      "humanAuthorshipEvidence": "Posted 2019-03-29; artist’s itch.io page says the monsters were drawn in a sketchbook and scanned at 600 DPI, lists \"No generative AI was used\", and offers \"Watercolour Monster Pack by Robin Gibson 23-08-2017.zip\".",
+      "attributionText": "Watercolour Monster Pack. Created by Robin Gibson. Find my other work at www.metalsnail.net. Licensed CC BY 4.0, https://opengameart.org/content/watercolour-monster-pack-by-robin-gibson",
+      "files": [
+        {
+          "name": "oga-watercolour-monsters-gibson/Bandit_Siren.png",
+          "sha256": "d9ebd97390d99a946e37cac17180b936b739607d50e3036082caf8645f21b50f",
+          "bytes": 4516049
+        },
+        {
+          "name": "oga-watercolour-monsters-gibson/Corrupted_Seraphim.png",
+          "sha256": "fde8bca26f51feed794060f84e45ba427569567b62473f71c46f5c1059a1545a",
+          "bytes": 3957875
+        },
+        {
+          "name": "oga-watercolour-monsters-gibson/Splash_Elemental.png",
+          "sha256": "281220425331973991989177c83927073c86ed81ba94de69443c0bab479ad8e7",
+          "bytes": 1115333
+        }
+      ]
+    },
+    "oga-manga-bg-kutejnikov": {
+      "id": "oga-manga-bg-kutejnikov",
+      "title": "Manga-style background",
+      "creator": "Kutejnikov (Pavel Kutejnikov)",
+      "creatorUrl": "https://opengameart.org/users/kutejnikov",
+      "sourceUrl": "https://opengameart.org/content/manga-style-background",
+      "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251229153714/https://opengameart.org/content/manga-style-background; local files matched to the page file/preview list by name and byte size",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA licence field: CC0; ReadMe.txt in the 7z: \"Manga-style background by Pavel Kutejnikov, License: CC0 (public domain)\".",
+      "published": "2023-05-15",
+      "humanAuthorshipEvidence": "Posted 2023-05-15 (after Aug 2022); 7z holds only 10 PNG renders and the ReadMe (all dated 2023-05-15), no .blend source; page says it was made with Blender Grease Pencil. Accepted on author history: earlier CC0 work by Kutejnikov on OGA, e.g. Wooden Boat (2021-12-27), Hand-Painted Wooden Roof (2022-01-07), Armor pack (2022-02-22); profile lists 8 pages of art. No AI markers in file metadata.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-manga-bg-kutejnikov/manga_bg.7z",
+          "sha256": "1c992756d2709e464772ca3f9c904a7b276ddfb5401fdd133abfdd71cbe3bc46",
+          "bytes": 14464327
+        },
+        {
+          "name": "oga-manga-bg-kutejnikov/manga_bg.jpg",
+          "sha256": "fe5d06bdf33840c45e6e3576c98f003c28daafac72f748443105ed976dfd691b",
+          "bytes": 162873
+        }
+      ]
+    }
+  },
+  "rejected": [
+    {
+      "sourceId": "oga-lpc-anime-portraits-zeneria29",
+      "title": "Sara, Trevor, Puck Anime Portrait and Expressions (ZeNeRIA29, submitted by ZaPaper)",
+      "url": "https://opengameart.org/content/sara-trevor-puck-anime-portrait-and-expressions",
+      "reason": "Commissioned portraits posted by the commissioner (ZaPaper), not the artist; the notice asks for credit to the commissioner's app \"RPG Action\". The page is CC-BY 3.0 but the artist's own licence or a rights transfer is not verifiable (same rule as the ulfus rejection). The main LPC portrait page is CC-BY-SA 3.0 only."
+    }
+  ]
+}

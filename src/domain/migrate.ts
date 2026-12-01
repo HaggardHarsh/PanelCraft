@@ -2,6 +2,7 @@ import type { Project as LegacyProject } from '../legacy/types';
 import { BUILTIN_STYLES } from './defaults';
 import { normalizePins } from './resolve';
 import {
+  type OutputProfile,
   layerBase,
   SCHEMA_VERSION,
   type AssetMeta,
@@ -191,6 +192,7 @@ export function migrateLegacy(input: LegacyProject & { schemaVersion: 1 | 2 }): 
     continuity,
     styles: structuredClone(BUILTIN_STYLES),
     printLayouts: {},
+    output: structuredClone(LEGACY_OUTPUT),
     assets,
   };
   return normalizePins(project);
@@ -209,4 +211,22 @@ interface LegacyElement {
   hidden: boolean;
   locked: boolean;
   front: boolean;
+}
+
+/** Profile given to projects made before output profiles existed: a vertical webtoon, as before. */
+export const LEGACY_OUTPUT: OutputProfile = {
+  version: 1,
+  presetId: 'vertical-webtoon',
+  label: 'Vertical webtoon (WEBTOON CANVAS, 800 px)',
+  format: 'vertical',
+  reading: 'ltr',
+  page: null,
+  export: { kind: 'strips', width: 800, maxSliceHeight: 1280, destination: 'WEBTOON CANVAS' },
+};
+
+/** v3 → v4: add the output profile and print-layout reading direction. Never mutates the input. */
+export function upgradeToV4<T>(doc: T): T {
+  const d = doc as unknown as Record<string, unknown> & { printLayouts?: Record<string, Record<string, unknown>> };
+  const layouts = Object.fromEntries(Object.entries(d.printLayouts ?? {}).map(([k, l]) => [k, { reading: 'ltr', ...l }]));
+  return { ...d, schemaVersion: SCHEMA_VERSION, output: d.output ?? structuredClone(LEGACY_OUTPUT), printLayouts: layouts } as unknown as T;
 }

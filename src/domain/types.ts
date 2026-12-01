@@ -1,10 +1,10 @@
-// Canonical PanelCraft Studio document (schema v3). No UI, storage, or AI dependencies.
+// Canonical PanelCraft Studio document (schema v4). No UI, storage, or AI dependencies.
 
 export type ID = string;
 /** SHA-256 hex digest of a blob's bytes. */
 export type AssetHash = string;
 
-export const SCHEMA_VERSION = 3 as const;
+export const SCHEMA_VERSION = 4 as const;
 
 /** Panel space: 800 units wide, panel.height units tall. */
 export const PANEL_WIDTH = 800;
@@ -449,12 +449,29 @@ export interface PrintSlot {
   fit: 'cover' | 'contain';
 }
 
+export type ReadingDirection = 'ltr' | 'rtl';
+
 export interface PrintLayout {
   id: ID;
   name: string;
   chapterId: ID;
   template: PrintTemplate;
+  /** Slots are stored in reading order; right-to-left only changes auto-layout and numbering. */
   pages: { id: ID; slots: PrintSlot[] }[];
+  reading: ReadingDirection;
+}
+
+/** Publishing format chosen at New Comic and saved with the project (versioned). */
+export interface OutputProfile {
+  version: 1;
+  presetId: string;
+  label: string;
+  format: 'paged' | 'vertical';
+  reading: ReadingDirection;
+  /** Paged comics: the print template new page layouts start from. */
+  page: PrintTemplate | null;
+  /** Export destination: vertical strips (width / max slice height) or print pages. */
+  export: { kind: 'strips'; width: number; maxSliceHeight: number; maxFileBytes?: number; destination: string } | { kind: 'print'; format: 'pdf' | 'png'; destination: string };
 }
 
 export interface Project {
@@ -463,6 +480,7 @@ export interface Project {
   title: string;
   revision: number;
   canvas: { density: number };
+  output: OutputProfile;
   chapterOrder: ID[];
   chapters: Record<ID, Chapter>;
   scenes: Record<ID, Scene>;

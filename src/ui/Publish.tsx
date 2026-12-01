@@ -126,7 +126,8 @@ function ReaderView({ project, renderer, chapterId }: { project: Project; render
 
 function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: EditorStore; renderer: RenderService; chapterId: ID; base: string; run: (l: string, f: (s: AbortSignal, p: (d: number, t: number) => void) => Promise<void>) => Promise<void>; busy: boolean }) {
   const project = useEditor(store, (s) => s.project);
-  const [opts, setOpts] = useState<StripOptions>(DEFAULT_STRIP);
+  const target = project.output.export.kind === 'strips' ? project.output.export : null;
+  const [opts, setOpts] = useState<StripOptions>(() => (target ? { ...DEFAULT_STRIP, width: target.width, maxHeight: target.maxSliceHeight, maxFileBytes: target.maxFileBytes } : DEFAULT_STRIP));
   const panels = chapterPanels(project, chapterId);
   const plans = useMemo(() => panels.map((p) => buildRenderPlan(project, p.id, metrics())), [project, panels]);
   const problems = preflightPlans(plans);
@@ -198,6 +199,11 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
           <label className="row small">
             <input type="checkbox" checked={opts.allowInPanelCuts} onChange={(e) => setOpts({ ...opts, allowInPanelCuts: e.target.checked })} /> Allow cuts inside a tall panel
           </label>
+          {target && (
+            <p className="small muted" aria-label="Export destination">
+              {target.destination}: {target.width} px wide, slices up to {target.maxSliceHeight} px high{target.maxFileBytes ? `, ${Math.round(target.maxFileBytes / 1e6)} MB per file` : ''}.
+            </p>
+          )}
           <div className="section-title">Preflight</div>
           {problems.length === 0 && !stripErr ? <div className="notice ok small">Ready to export.</div> : [...problems, ...(stripErr ? [stripErr] : [])].map((p, i) => <div key={i} className="notice error small">{p}</div>)}
           <button
@@ -207,7 +213,8 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
               run('Rendering strips', async (signal, prog) => {
                 const r = await exportStrips(plans, panels.map((p) => p.gap), renderer.resources, opts, base, (d, t) => prog(d, t), signal);
                 downloadBlob(r.blob, r.filename);
-                store.toast(`Exported ${r.files} file${r.files === 1 ? '' : 's'}: ${r.filename}`);
+                if (r.oversized.length) store.toast(`Exported, but file${r.oversized.length === 1 ? '' : 's'} ${r.oversized.join(', ')} exceed${r.oversized.length === 1 ? 's' : ''} the ${Math.round((opts.maxFileBytes ?? 0) / 1e6)} MB upload limit.`, 'error');
+                else store.toast(`Exported ${r.files} file${r.files === 1 ? '' : 's'} (${opts.width} px wide, slices ≤ ${opts.maxHeight} px): ${r.filename}`);
               })
             }
           >

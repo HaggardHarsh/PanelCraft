@@ -20,6 +20,8 @@ export interface EditorState {
   project: Project;
   history: History;
   workspace: Workspace;
+  /** Draw workspace for paged comics: the whole page or one panel at full size (editor state only). */
+  drawView: 'page' | 'panel';
   /** Active scene, kept when the scene has no panels. */
   sceneId: ID;
   panelId: ID | null;
@@ -178,6 +180,7 @@ export class EditorStore {
       project,
       history: emptyHistory(),
       workspace: 'write',
+      drawView: project.output.format === 'paged' ? 'page' : 'panel',
       sceneId,
       panelId: first ? project.beats[first].panelId : null,
       selection: null,

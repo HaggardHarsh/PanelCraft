@@ -5,3 +5,8 @@ playwright-report
 server/data
 .smoke*.mjs
 test-results
+
+# Raw creator files for the artwork catalog stay local; provenance is in catalog/sources.json
+catalog/raw/
+catalog/notes/
+scripts/__pycache__/

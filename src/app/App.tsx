@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createBlankProject } from '../assets/blank';
+import { createFromPreset } from '../publish/presets';
 import { newId } from '../domain/commands';
 import type { Project } from '../domain/types';
 import { validateProjectArchive } from '../persistence/archive';
@@ -152,7 +152,7 @@ export function App() {
       renderer={renderer}
       assets={assets}
       onOpen={open}
-      onNew={() => openStore(createBlankProject(), null)}
+      onNew={(presetId, sample) => openStore(createFromPreset(presetId, sample), null)}
       onDemo={async (key) => {
         // Demos are built only when asked for, as a new comic the author can keep or delete.
         const { buildDemo } = await import('../assets/demos');

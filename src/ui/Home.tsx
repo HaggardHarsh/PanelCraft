@@ -7,12 +7,13 @@ import type { RenderService } from '../render/service';
 import { AboutContent } from './About';
 import { Modal } from './common';
 import { DemoGallery } from './DemoGallery';
+import { NewComicDialog } from './NewComicDialog';
 
 type Row = Awaited<ReturnType<typeof listProjects>>[number];
 
 export function Home(props: {
   onOpen: (id: string) => void;
-  onNew: () => void;
+  onNew: (presetId: string, sample: boolean) => void;
   onDemo: (key: string) => Promise<void>;
   onImport: (file: File) => void;
   onDelete: (id: string) => Promise<void>;
@@ -24,6 +25,7 @@ export function Home(props: {
   assets: AssetStore;
 }) {
   const [gallery, setGallery] = useState(false);
+  const [chooser, setChooser] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Row | null>(null);
@@ -61,7 +63,7 @@ export function Home(props: {
             <p>Type a conversation and your characters step into panels with editable balloons, the way Microsoft Comic Chat turned chat into comics. Then paint, letter, direct and publish webtoon strips, print pages, PDF and layered PSD.</p>
             <p>Save the characters you draw to the Character Library, summon them anywhere, and ask for new poses drafted from your own art. Nothing changes your comic until you approve it.</p>
             <div className="row">
-              <button className="btn primary" onClick={props.onNew}>
+              <button className="btn primary" onClick={() => setChooser(true)}>
                 <Plus size={14} /> New comic
               </button>
               <button className="btn" onClick={() => setGallery(true)}>
@@ -184,6 +186,7 @@ export function Home(props: {
           <AboutContent />
         </Modal>
       )}
+      {chooser && <NewComicDialog onClose={() => setChooser(false)} onCreate={(id, sample) => (setChooser(false), props.onNew(id, sample))} />}
       {gallery && <DemoGallery renderer={props.renderer} assets={props.assets} onOpen={props.onDemo} onClose={() => setGallery(false)} />}
     </div>
   );

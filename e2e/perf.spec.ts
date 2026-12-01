@@ -8,6 +8,8 @@ test('performance: 100-panel project and a painted 4096 px panel', async ({ page
   test.setTimeout(300_000);
   await page.goto('/');
   await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode/ }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText(/Saved locally|Unsaved changes|Saving/, { timeout: 15_000 });
 
   // 100 panels across 2 scenes via paste (beats of two lines each).
@@ -52,6 +54,8 @@ test('performance: 100-panel project and a painted 4096 px panel', async ({ page
   console.log('panels in big project', big);
   await page.getByRole('button', { name: 'Back to projects' }).click();
   await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode/ }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
   await page.getByRole('tab', { name: 'Write' }).click();
   await page.getByRole('button', { name: 'Add an empty panel' }).click();
   // Set density through the domain command exposed for diagnostics.

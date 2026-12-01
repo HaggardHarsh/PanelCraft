@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { newId } from '../domain/commands';
 import { chapterPanels } from '../domain/resolve';
-import { PANEL_WIDTH, type ID, type PrintLayout, type PrintSlot, type PrintTemplate, type Project } from '../domain/types';
+import { PANEL_WIDTH, type ID, type PrintLayout, type PrintSlot, type PrintTemplate, type Project, type ReadingDirection } from '../domain/types';
 import { compositePlan } from '../render/compositor';
 import { buildRenderPlan, type RenderPlan } from '../render/plan';
 import { metrics, type MainThreadResources } from '../render/service';
@@ -12,7 +12,7 @@ export const mmToPx = (mm: number, ppi: number) => Math.round((mm / MM_PER_IN) *
 const MARK = 6; // crop-mark slug, mm
 
 /** Auto-place a chapter's panels onto pages: rows per page, panels per row, aspect-aware heights. */
-export function autoLayout(project: Project, chapterId: ID, template: PrintTemplate, rowPattern: number[], name = 'Print layout'): PrintLayout {
+export function autoLayout(project: Project, chapterId: ID, template: PrintTemplate, rowPattern: number[], name = 'Print layout', reading: ReadingDirection = project.output.reading): PrintLayout {
   const panels = chapterPanels(project, chapterId);
   const innerW = template.pageW - 2 * template.margin;
   const innerH = template.pageH - 2 * template.margin;
@@ -38,7 +38,9 @@ export function autoLayout(project: Project, chapterId: ID, template: PrintTempl
       const h = rowAspects[r] * s;
       const cellW = (innerW - template.gutter * (n - 1)) / n;
       for (let c = 0; c < n; c++) {
-        slots.push({ id: newId('slot'), panelId: panels[i].id, x: template.margin + c * (cellW + template.gutter), y, w: cellW, h, fit: 'cover' });
+        // Right-to-left pages read each row from the right edge.
+        const col = reading === 'rtl' ? n - 1 - c : c;
+        slots.push({ id: newId('slot'), panelId: panels[i].id, x: template.margin + col * (cellW + template.gutter), y, w: cellW, h, fit: 'cover' });
         i++;
       }
       y += h + template.gutter;
@@ -47,7 +49,7 @@ export function autoLayout(project: Project, chapterId: ID, template: PrintTempl
     p++;
     if (p > 500) break;
   }
-  return { id: newId('pl'), name, chapterId, template: { ...template }, pages };
+  return { id: newId('pl'), name, chapterId, template: { ...template }, pages, reading };
 }
 
 export interface SlotGeometry {

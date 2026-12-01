@@ -1,0 +1,3341 @@
+{
+  "accepted": [
+    {
+      "sourceId": "met-hiroshige-tokaido",
+      "title": "The Fifty-three Stations of the Tōkaidō (Hoeidō edition), Metropolitan Museum of Art impressions",
+      "creator": "Utagawa Hiroshige (1797–1858); images by The Metropolitan Museum of Art (Open Access)",
+      "creatorUrl": "https://commons.wikimedia.org/wiki/Category:Utagawa_Hiroshige",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/Category:The_Fifty-three_Stations_of_the_T%C5%8Dkaid%C5%8D_(Hoeid%C5%8D_Edition,_Metropolitan_Museum_of_Art)",
+      "retrievedVia": "Wikimedia Commons API (imageinfo/extmetadata), 1920px thumbnails from upload.wikimedia.org",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Each Commons file page/extmetadata gives LicenseShortName CC0 (Met Open Access donation, GWToolset batch); the prints themselves date c.1833–34 and are public domain.",
+      "published": "1833",
+      "humanAuthorshipEvidence": "Edo-period woodblock prints (c.1833–34) by Hiroshige; museum photographs of physical impressions.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "met-hiroshige-tokaido/DP122174.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%97%A5%E6%9C%AC%E6%A9%8B_%E6%9C%9D%E4%B9%8B%E6%99%AF-Stations_One-_Morning_View_of_Nihonbashi_MET_DP122174.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%97%A5%E6%9C%AC%E6%A9%8B_%E6%9C%9D%E4%B9%8B%E6%99%AF-Stations_One-_Morning_View_of_Nihonbashi_MET_DP122174.jpg",
+          "sha256": "5cbdeaa1dadf9a8bdac41bba35b54a0f953126a2013d6fd9c32d2a609c8e38a9",
+          "bytes": 822948,
+          "width": 1920,
+          "height": 1306,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Stations One- Morning View of Nihonbashi. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%97%A5%E6%9C%AC%E6%A9%8B_%E6%9C%9D%E4%B9%8B%E6%99%AF-Stations_One-_Morning_View_of_Nihonbashi_MET_DP122174.jpg",
+          "commonsTitle": "File:東海道五十三次之内 日本橋 朝之景-Stations One- Morning View of Nihonbashi MET DP122174.jpg",
+          "originalSize": [
+            3818,
+            2598
+          ],
+          "originalSha1": "e6f2bd1b3dc5ce1f015f135dde7f532903067775"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122178.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%BF%9D%E5%9C%9F%E3%83%B6%E8%B0%B7_%E6%96%B0%E7%94%BA%E6%A9%8B-Hodogaya_Station_and_Shinkame_Bridge_MET_DP122178.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%BF%9D%E5%9C%9F%E3%83%B6%E8%B0%B7_%E6%96%B0%E7%94%BA%E6%A9%8B-Hodogaya_Station_and_Shinkame_Bridge_MET_DP122178.jpg",
+          "sha256": "4ca815b0ddf9be96117dad1a15b0111d0571810471872a1124d576c2d73f0ad3",
+          "bytes": 656060,
+          "width": 1920,
+          "height": 1307,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Hodogaya Station and Shinkame Bridge. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%BF%9D%E5%9C%9F%E3%83%B6%E8%B0%B7_%E6%96%B0%E7%94%BA%E6%A9%8B-Hodogaya_Station_and_Shinkame_Bridge_MET_DP122178.jpg",
+          "commonsTitle": "File:東海道五十三次之内 保土ヶ谷 新町橋-Hodogaya Station and Shinkame Bridge MET DP122178.jpg",
+          "originalSize": [
+            1931,
+            1314
+          ],
+          "originalSha1": "ff8ec55a8322c589a5f1b235b59a998d292b4985"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122185.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%B8%89%E5%B3%B6_%E6%9C%9D%E9%9C%A7-Mishima%2C_Asa_Kiri_MET_DP122185.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%B8%89%E5%B3%B6_%E6%9C%9D%E9%9C%A7-Mishima%2C_Asa_Kiri_MET_DP122185.jpg",
+          "sha256": "e6ee0f38eb7bda0cef791d843b0b2fc7cfc9a800ad06b3bb06462e0725b1c382",
+          "bytes": 833771,
+          "width": 1920,
+          "height": 1234,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Mishima, Asa Kiri. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%B8%89%E5%B3%B6_%E6%9C%9D%E9%9C%A7-Mishima,_Asa_Kiri_MET_DP122185.jpg",
+          "commonsTitle": "File:東海道五十三次之内 三島 朝霧-Mishima, Asa Kiri MET DP122185.jpg",
+          "originalSize": [
+            3786,
+            2433
+          ],
+          "originalSha1": "0e7431eb68835221d53fc7590712b9ab2cce31db"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP123228.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%BA%80%E5%B1%B1_%E9%9B%AA%E6%99%B4-Clear_Weather_after_Snow_MET_DP123228.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%BA%80%E5%B1%B1_%E9%9B%AA%E6%99%B4-Clear_Weather_after_Snow_MET_DP123228.jpg",
+          "sha256": "15bf717b81dc201e0df4fb7e555ff4bb54d5c4830737c2b4b30c82b19e89fa71",
+          "bytes": 827923,
+          "width": 1920,
+          "height": 1293,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Clear Weather after Snow. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E4%BA%80%E5%B1%B1_%E9%9B%AA%E6%99%B4-Clear_Weather_after_Snow_MET_DP123228.jpg",
+          "commonsTitle": "File:東海道五十三次之内 亀山 雪晴-Clear Weather after Snow MET DP123228.jpg",
+          "originalSize": [
+            3840,
+            2586
+          ],
+          "originalSha1": "a71e1ce391a2b9804719b5d04581e9cd752a1452"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP123216.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%BA%84%E9%87%8E_%E7%99%BD%E9%9B%A8-Shower_at_Sh%C5%8Dno_MET_DP123216.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%BA%84%E9%87%8E_%E7%99%BD%E9%9B%A8-Shower_at_Sh%C5%8Dno_MET_DP123216.jpg",
+          "sha256": "f2a6ef57355b1545521635f7e23c3897cfc9f213619593da39861187c7aa9eab",
+          "bytes": 894064,
+          "width": 1920,
+          "height": 1267,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Shower at Shōno. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%BA%84%E9%87%8E_%E7%99%BD%E9%9B%A8-Shower_at_Sh%C5%8Dno_MET_DP123216.jpg",
+          "commonsTitle": "File:東海道五十三次之内 庄野 白雨-Shower at Shōno MET DP123216.jpg",
+          "originalSize": [
+            3843,
+            2535
+          ],
+          "originalSha1": "6de0200419025343cce6f968adaf653c1a11386b"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122237.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%A1%91%E5%90%8D_%E4%B8%83%E9%87%8C%E6%B8%A1%E5%8F%A3-Station_Forty-Three-_Kuwana%2C_Seven-Ri_Ferry_at_the_Port%2C_from_the_Fifty-Three_Stations_of_the_Tokaido_MET_DP122237.jpg/1920px-thumbnail.jpg",
+          "sha256": "3412052a524ffe2f3f5d3f1974cf1cf7cdda1e2965cf81cc344f5177b36f2dca",
+          "bytes": 749205,
+          "width": 1920,
+          "height": 1236,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Station Forty-Three- Kuwana, Seven-Ri Ferry at the Port, from the Fifty-Three Stations of the Tokaido. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%A1%91%E5%90%8D_%E4%B8%83%E9%87%8C%E6%B8%A1%E5%8F%A3-Station_Forty-Three-_Kuwana,_Seven-Ri_Ferry_at_the_Port,_from_the_Fifty-Three_Stations_of_the_Tokaido_MET_DP122237.jpg",
+          "commonsTitle": "File:東海道五十三次之内 桑名 七里渡口-Station Forty-Three- Kuwana, Seven-Ri Ferry at the Port, from the Fifty-Three Stations of the Tokaido MET DP122237.jpg",
+          "originalSize": [
+            3865,
+            2489
+          ],
+          "originalSha1": "dc8abd4a34058e2e7b6fffb62277d11bd49f21e1"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122234.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%A4%A7%E6%B4%A5_%E8%B5%B0%E4%BA%95%E8%8C%B6%E5%B1%8B-Otsu%2C_Soii_Chaya_MET_DP122234.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%A4%A7%E6%B4%A5_%E8%B5%B0%E4%BA%95%E8%8C%B6%E5%B1%8B-Otsu%2C_Soii_Chaya_MET_DP122234.jpg",
+          "sha256": "7c2be23c0f71e3e4dce523176182fe85df93866cb2ed0f18641d0cb0e2e5888c",
+          "bytes": 944080,
+          "width": 1920,
+          "height": 1320,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Otsu, Soii Chaya. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%A4%A7%E6%B4%A5_%E8%B5%B0%E4%BA%95%E8%8C%B6%E5%B1%8B-Otsu,_Soii_Chaya_MET_DP122234.jpg",
+          "commonsTitle": "File:東海道五十三次之内 大津 走井茶屋-Otsu, Soii Chaya MET DP122234.jpg",
+          "originalSize": [
+            3830,
+            2634
+          ],
+          "originalSha1": "dc79e8d8e852038dee5106a23413b963a9889dfc"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP123213.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%B2%A1%E9%83%A8_%E5%AE%87%E6%B4%A5%E3%81%AE%E5%B1%B1-Utsu_Hill_at_Okabe_MET_DP123213.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%B2%A1%E9%83%A8_%E5%AE%87%E6%B4%A5%E3%81%AE%E5%B1%B1-Utsu_Hill_at_Okabe_MET_DP123213.jpg",
+          "sha256": "1a9da38fe9a24e36605b50a5841640175548fe043ce76d56127e750a6304b221",
+          "bytes": 775278,
+          "width": 1920,
+          "height": 1264,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Utsu Hill at Okabe. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%B2%A1%E9%83%A8_%E5%AE%87%E6%B4%A5%E3%81%AE%E5%B1%B1-Utsu_Hill_at_Okabe_MET_DP123213.jpg",
+          "commonsTitle": "File:東海道五十三次之内 岡部 宇津の山-Utsu Hill at Okabe MET DP123213.jpg",
+          "originalSize": [
+            3858,
+            2540
+          ],
+          "originalSha1": "f3deec3b3b7ef7aa185e966af44dd43b23686b17"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122186.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%B2%BC%E6%B4%A5_%E9%BB%84%E6%98%8F%E5%9B%B3-Numazu_Ki_Kure_MET_DP122186.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%B2%BC%E6%B4%A5_%E9%BB%84%E6%98%8F%E5%9B%B3-Numazu_Ki_Kure_MET_DP122186.jpg",
+          "sha256": "1ffaade31834063e9cf9cf8a3221d3bf85b68272024656098c98555c2556ecc5",
+          "bytes": 925211,
+          "width": 1920,
+          "height": 1313,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Numazu Ki Kure. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%B2%BC%E6%B4%A5_%E9%BB%84%E6%98%8F%E5%9B%B3-Numazu_Ki_Kure_MET_DP122186.jpg",
+          "commonsTitle": "File:東海道五十三次之内 沼津 黄昏図-Numazu Ki Kure MET DP122186.jpg",
+          "originalSize": [
+            3769,
+            2578
+          ],
+          "originalSha1": "ba0039a4a88d1439d7998849d889454fad4ea363"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122206.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%BF%B1%E6%9D%BE_%E5%86%AC%E6%9E%AF%E3%81%AE%E5%9B%B3-Hamamatsu%2C_Toko_no_Zu_MET_DP122206.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%BF%B1%E6%9D%BE_%E5%86%AC%E6%9E%AF%E3%81%AE%E5%9B%B3-Hamamatsu%2C_Toko_no_Zu_MET_DP122206.jpg",
+          "sha256": "62c974579e51cc0102e6cd3c3a54ef0afd477995f97d69b511e8a0ccc01d39c8",
+          "bytes": 849127,
+          "width": 1920,
+          "height": 1307,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Hamamatsu, Toko no Zu. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E6%BF%B1%E6%9D%BE_%E5%86%AC%E6%9E%AF%E3%81%AE%E5%9B%B3-Hamamatsu,_Toko_no_Zu_MET_DP122206.jpg",
+          "commonsTitle": "File:東海道五十三次之内 濱松 冬枯の図-Hamamatsu, Toko no Zu MET DP122206.jpg",
+          "originalSize": [
+            3899,
+            2654
+          ],
+          "originalSha1": "1d629de69e2e8df2033f46dcc39d4754b70eeb0f"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122222.jpg",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%AE%AE_%E7%86%B1%E7%94%B0%E7%A5%9E%E4%BA%8B-Miya%2C_Atsuta_Shin_Ji_MET_DP122222.jpg",
+          "sha256": "710d60f6c369bb20647fe1e4dbf50820a5e228cd69d32063555c3cc98e3cb82d",
+          "bytes": 2249214,
+          "width": 1912,
+          "height": 1309,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Miya, Atsuta Shin Ji. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%AE%AE_%E7%86%B1%E7%94%B0%E7%A5%9E%E4%BA%8B-Miya,_Atsuta_Shin_Ji_MET_DP122222.jpg",
+          "commonsTitle": "File:東海道五十三次之内 宮 熱田神事-Miya, Atsuta Shin Ji MET DP122222.jpg",
+          "originalSize": [
+            1912,
+            1309
+          ],
+          "originalSha1": "051aa5d83bdeaf453926a586695eb35221fd39a1"
+        },
+        {
+          "name": "met-hiroshige-tokaido/DP122201.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%B6%8B%E7%94%B0_%E5%A4%A7%E4%BA%95%E5%B7%9D%E9%A7%BF%E5%B2%B8-Shimada%2C_Oigawa_Shun_Gan_MET_DP122201.jpg/1920px-%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%B6%8B%E7%94%B0_%E5%A4%A7%E4%BA%95%E5%B7%9D%E9%A7%BF%E5%B2%B8-Shimada%2C_Oigawa_Shun_Gan_MET_DP122201.jpg",
+          "sha256": "e871f8e433cd40f513c6eed75395d60d6e2ea5679cdd8d22d0040316b0018683",
+          "bytes": 907652,
+          "width": 1920,
+          "height": 1308,
+          "description": "Hiroshige, Fifty-three Stations of the Tokaido (Hoeido ed.): Shimada, Oigawa Shun Gan. 1920px Commons rendition of Met scan; print margins/paper edge visible, crop before use.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%B6%8B%E7%94%B0_%E5%A4%A7%E4%BA%95%E5%B7%9D%E9%A7%BF%E5%B2%B8-Shimada,_Oigawa_Shun_Gan_MET_DP122201.jpg",
+          "commonsTitle": "File:東海道五十三次之内 嶋田 大井川駿岸-Shimada, Oigawa Shun Gan MET DP122201.jpg",
+          "originalSize": [
+            3873,
+            2638
+          ],
+          "originalSha1": "a28ab86e30b22c38022fa680b7a2379e40c94499"
+        }
+      ],
+      "categories": [
+        "background"
+      ],
+      "packs": [
+        "mono-manga"
+      ],
+      "pieces": "12 backgrounds: Nihonbashi bridge at dawn, Hodogaya bridge and village, Mishima morning mist, Kameyama after snow, sudden shower at Shōno, Kuwana ferry boats, Ōtsu tea house street, Okabe mountain path, Numazu at twilight, Hamamatsu winter field, Miya (Atsuta shrine festival), Shimada riverbank.",
+      "style": "Ukiyo-e colour woodblock; strong line work suits grayscale/screentone conversion.",
+      "notes": "Colour originals; convert to monochrome for the mono-manga pack. Every scan shows paper margins/edges and some museum marks, so crop. Shinagawa (DP122175) dropped because its scan has a grey-scale bar. Originals up to ~4000px exist on Commons if higher resolution is needed."
+    },
+    {
+      "sourceId": "met-sekien-hyakki-shui",
+      "title": "Konjaku Hyakki Shūi (One Hundred Monsters Ancient and Modern), MET 2013.803",
+      "creator": "Toriyama Sekien (1712–1788); images by The Metropolitan Museum of Art (Open Access)",
+      "creatorUrl": "https://commons.wikimedia.org/wiki/Category:Toriyama_Sekien",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/Category:One_Hundred_Monsters_Ancient_and_Modern_(Hyakki_sh%C5%ABi)_%E7%99%BE%E9%AC%BC%E6%8B%BE%E9%81%BA;_%E4%BB%8A%E6%98%94%E7%99%BE%E9%AC%BC%E6%8B%BE%E9%81%BA(%E3%81%93%E3%82%93%E3%81%98%E3%82%83%E3%81%8F_%E3%81%B2%E3%82%83%E3%81%A3%E3%81%8D_%E3%81%97%E3%82%85%E3%81%86%E3%81%84)_;_%E7%99%BE%E9%AC%BC%E5%A4%9C%E8%A1%8C%E6%8B%BE%E9%81%BA(%E3%81%B2%E3%82%83%E3%81%A3%E3%81%8D_%E3%82%84%E3%81%8E%E3%82%87%E3%81%86_%E3%81%97%E3%82%85%E3%81%86%E3%81%84)_MET_2013.803",
+      "retrievedVia": "Wikimedia Commons API (imageinfo/extmetadata), 1920px thumbnails from upload.wikimedia.org",
+      "license": "CC0-1.0",
+      "licenseEvidence": "Commons extmetadata for each MET_2013_803_*.jpg: LicenseShortName CC0, Artist Toriyama Sekien, date 1781, credit Met Open Access donation.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "published": "1781",
+      "humanAuthorshipEvidence": "Woodblock-printed book from 1781; museum photographs of the physical volume.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "met-sekien-hyakki-shui/MET_2013_803_07.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/MET_2013_803_07.jpg/1920px-MET_2013_803_07.jpg",
+          "sha256": "660afdd030a8ad69af43a93d7ca6ff01bb6281b437da2582154cf961759e5fb2",
+          "bytes": 743005,
+          "width": 1920,
+          "height": 1282,
+          "description": "Double-page spread: 蜃気楼 (shinkirō, clam-breath mirage palace over the sea). Book gutter and text columns visible.",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:MET_2013_803_07.jpg",
+          "commonsTitle": "File:MET 2013 803 07.jpg",
+          "originalSize": [
+            4000,
+            2670
+          ],
+          "originalSha1": "946149cd67e3949de8a8b1c9a3b27d73959c5318"
+        },
+        {
+          "name": "met-sekien-hyakki-shui/MET_2013_803_08.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/MET_2013_803_08.jpg/1920px-MET_2013_803_08.jpg",
+          "sha256": "3a2a97630f130f2c929b41a8093712fbd8a9a9194d5d1cf5796ff49e3cba0165",
+          "bytes": 744857,
+          "width": 1920,
+          "height": 1282,
+          "description": "Double-page spread: 人面樹 (jinmenju, human-face tree) and 燭陰 (Shokuin, dragon-bodied mountain deity).",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:MET_2013_803_08.jpg",
+          "commonsTitle": "File:MET 2013 803 08.jpg",
+          "originalSize": [
+            4000,
+            2670
+          ],
+          "originalSha1": "d36d8414d3dd3fcec35ed491c36b9ae24d988f35"
+        },
+        {
+          "name": "met-sekien-hyakki-shui/MET_2013_803_09.jpg",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/MET_2013_803_09.jpg/1920px-MET_2013_803_09.jpg",
+          "sha256": "05261eca98fce444831670c48b02504fce01b6f5608df47d937d2122fc37ae5b",
+          "bytes": 801829,
+          "width": 1920,
+          "height": 1282,
+          "description": "Double-page spread: 返魂香 (hangonkō, spirit summoned by incense) and 人魚 (ningyo, merfolk in waves).",
+          "commonsPage": "https://commons.wikimedia.org/wiki/File:MET_2013_803_09.jpg",
+          "commonsTitle": "File:MET 2013 803 09.jpg",
+          "originalSize": [
+            4000,
+            2670
+          ],
+          "originalSha1": "a8433ed9dc4e432e1d7ba09d916035cb5510f424"
+        }
+      ],
+      "categories": [
+        "creature",
+        "background"
+      ],
+      "packs": [
+        "mono-manga"
+      ],
+      "pieces": "3 illustrated spreads, 5 yokai/scenes: mirage palace (also a sea background), human-face tree, Shokuin dragon, incense spirit, merfolk in waves.",
+      "style": "Ink-line woodblock, monochrome on aged paper.",
+      "notes": "Only spreads 07–09 kept. Pages 01–06 are covers and text and were deleted after checking. Figures sit on paper with text columns and the book gutter, so they must be cut out or used as full-page backdrops. The other Commons Sekien scans (Gazu Hyakki Yagyō, ~400×520px) were too small."
+    },
+    {
+      "sourceId": "oga-pantagruel-demons",
+      "title": "Dolatic Dreams of Pantagruel – 121 demon designs in b/w or lineart + transparency",
+      "creator": "null-painter-error (extraction/cleanup) from the 1565 book Les Songes drolatiques de Pantagruel",
+      "creatorUrl": "https://opengameart.org/users/null-painter-error",
+      "sourceUrl": "https://opengameart.org/content/dolatic-dreams-of-pantagruel-121-demon-designs-in-bw-or-lineart-transparency",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA page licence field: CC0. Source images come from a 1565 book (public domain); uploader extracted and cleaned them.",
+      "published": "2022-04-21",
+      "humanAuthorshipEvidence": "Reproductions of 16th-century woodcuts (book of 1565); OGA upload dated 2022-04-21.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-pantagruel-demons/deemonz-bw.tar.gz",
+          "url": "https://opengameart.org/sites/default/files/deemonz-bw.tar.gz",
+          "sha256": "9e75d1a120a536ea36b9892dac16ee9350027c3ad110f308b9b410189252c7d9",
+          "bytes": 1799005,
+          "width": null,
+          "height": null,
+          "description": "120 PNG pages, 1-bit black and white, 580×1011.",
+          "archiveMembers": [
+            {
+              "name": "output-035.png",
+              "sha256": "d9770023d224c45ed3853969b402c386de3b6302210b7d4824db5f516dc7d66a",
+              "bytes": 17039,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-036.png",
+              "sha256": "233d7efec2c426d0d0ec42198a8a2dc9077f6ebb383b27fa8f8590f4f2441fda",
+              "bytes": 15817,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-037.png",
+              "sha256": "65e9c2e40c6412f29692af5d4e9599114fbf79fcb73356bb196157a409e89d3f",
+              "bytes": 15211,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-038.png",
+              "sha256": "dd44aa030b3ae2dd4eda4b29a9bd191cfaee00443274cb8acbe55ffad5846e79",
+              "bytes": 12966,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-039.png",
+              "sha256": "c1362a50b7f41878a92c7fe0ed138065865c6a7ca3e74263477669b1e906188d",
+              "bytes": 15781,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-040.png",
+              "sha256": "3561545c049c94c6f411278f46514711ba73d71e7c7361ae046352ff387175d7",
+              "bytes": 17758,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-041.png",
+              "sha256": "6e60595e2ffa76aca5b1b37fe57507cbe1558966b87c4bb63c85c9cbc9349c97",
+              "bytes": 15903,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-042.png",
+              "sha256": "6aedec2d92ce370aa6baa36e046ee96e486d55615a47147573773a7eb08634c1",
+              "bytes": 17175,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-043.png",
+              "sha256": "4dde955ffbd4a418296ee49719a1714c75c251daffa3d96930ba560a7a8a7c36",
+              "bytes": 16501,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-044.png",
+              "sha256": "829cea023d45f32101e8eadae8d1f81e2f6eca07fb774d2a347e9b91f5269f49",
+              "bytes": 15837,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-045.png",
+              "sha256": "c5a69d8243250104ad8c283170bb4442b8bd7226842672db8c6ec6f403b84ec8",
+              "bytes": 14558,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-046.png",
+              "sha256": "394b01e11dd31cacbc9e77f4f247f89646a13bf2cbafc75126aa156e02804e1e",
+              "bytes": 14634,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-047.png",
+              "sha256": "762ebbf50a053333ca296ab2615cd71d34fbd1958735303ea04458ba98e4cc80",
+              "bytes": 13804,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-048.png",
+              "sha256": "9abf25dc8432340b704b1b37b78743858e148b05cfe9703a1fecb614a08040f1",
+              "bytes": 14712,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-049.png",
+              "sha256": "e8d6bdcc445d99f393a23251e23f65dd1be1a86f0f8699c185be2b5051ff59ac",
+              "bytes": 15606,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-050.png",
+              "sha256": "cacf4447aeb0bad140e589d346f36b999848f70533752b3f27614fc2fa0839e6",
+              "bytes": 18592,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-051.png",
+              "sha256": "dc7c65eda29be237090bb31866bc9917b7dfdc19f4309b84c5f5ac8f7ea712c3",
+              "bytes": 14403,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-052.png",
+              "sha256": "610e17b78aa347e1b767bf4e7ecdbaa5e78ee5cbd844cabb781286745c05991b",
+              "bytes": 12753,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-053.png",
+              "sha256": "cec726007ea7612ed0f739bc6842aae03d38c79a9d60b4b104a7c4191e228618",
+              "bytes": 16841,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-054.png",
+              "sha256": "85d74b2a997ba364026b44da86eebe28aa350a718699513e887124a335adb6cf",
+              "bytes": 16387,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-055.png",
+              "sha256": "3b935e69f7d10ea5a0a87b7553b8074f0959378642fef2a6cae79deeccfa2a74",
+              "bytes": 12506,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-056.png",
+              "sha256": "79bc98c3dc79e65b8dd9789509b27f1501188d382cbba5f4446f2d96942140fc",
+              "bytes": 18285,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-057.png",
+              "sha256": "ab30777af9cdcfd587f72534cae4f28a5193aa81c88c7ff7c9fbda8f1c8743c2",
+              "bytes": 13968,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-058.png",
+              "sha256": "5324d02bf3e9c531cd18de6f749f8761908795149de44e350b631f1f76424b4f",
+              "bytes": 16213,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-059.png",
+              "sha256": "fd0ee07d6484f59c0c5780380d2f1d8f4d86aa30e580ebacc602329fd09dc0aa",
+              "bytes": 15721,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-060.png",
+              "sha256": "af22463de85c17ee26c95034b8aba15cac81400cc56f3159630b0fc9c92c0d9f",
+              "bytes": 14834,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-061.png",
+              "sha256": "8e3bb04c5c949c5791163ac95db394d0bd972a05dcefae94c4faa4da2fbdc732",
+              "bytes": 16444,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-062.png",
+              "sha256": "cc27ab2aa4aa112d8d18fdd3f0474315dffee895f7c2776d2c515903731ccf68",
+              "bytes": 16583,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-063.png",
+              "sha256": "6fd9ef4edce2e9bd0f96e6165a176122b9e52d66976892012f0d8a2c283f2e86",
+              "bytes": 14086,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-064.png",
+              "sha256": "75486b59fbdf295160a2e77f9ff8bb39bc365a5584bfff01ffba6868cdb6162b",
+              "bytes": 14948,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-065.png",
+              "sha256": "ee366b3fc771953f8c6ab5a12067c05075de30f99919ed906972b660bf585ca2",
+              "bytes": 13898,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-066.png",
+              "sha256": "95b48623bb4bace38c71b0468c62a446a0d8cc2aec4d40d08ecb9f6f21ff507a",
+              "bytes": 16556,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-067.png",
+              "sha256": "4e66e985877c8702dd254f9a50caa3d1a943cd4cbf7db1e636db0b5292157fa6",
+              "bytes": 18461,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-068.png",
+              "sha256": "93ae0f664e7b56745fccbf7104074649f1e30c0600e199b9b774e08ad697cc4e",
+              "bytes": 17357,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-069.png",
+              "sha256": "a8493394c63168f56a916c9a6469cfebfae293db079e6e1598ac8175625deb79",
+              "bytes": 14443,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-070.png",
+              "sha256": "c0ab02620a47b99c40498822bad4bd04818355f87b72b6c377f477a76c686768",
+              "bytes": 15408,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-071.png",
+              "sha256": "f1bc47479bdad8cebf475a4b6531a8f6f6d6fc73fa4e458feb35c2b4de877454",
+              "bytes": 15029,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-072.png",
+              "sha256": "a73229802233938b3c8aa20bb948c6d49c26083da17ceb60c472ff3222d53bdc",
+              "bytes": 14742,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-073.png",
+              "sha256": "84db1be0ef1a783f55f832da46b0710a1a254791ade29f74816eddfb818d95c3",
+              "bytes": 11592,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-074.png",
+              "sha256": "98a0eb71f9de3b26329d404d7ffe16705b81eb5344dc6fbd12210968f2e32137",
+              "bytes": 14379,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-075.png",
+              "sha256": "66fb7fa66c418b654c54123535f04638ef6dfa52a4637b8b0bfcd06f1fd4155c",
+              "bytes": 15935,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-076.png",
+              "sha256": "7ebdc2a7c5b92d53fd320a5ffe71829a436c9a29b2e9c078e06fdcd1a9098366",
+              "bytes": 13872,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-077.png",
+              "sha256": "56b8985831f4cb056beee6a7bbd5a3fa1946a63063002be9473b47fc7beb71b7",
+              "bytes": 14848,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-078.png",
+              "sha256": "99b67418eeefd7938ebd1bb0a1f6f2b871db22c80e6ea14fe272a3f1f02a752d",
+              "bytes": 17149,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-079.png",
+              "sha256": "4f2efa87fd6358420b96fc426895705e464b2d599f49347caddf6c5c8a5b5e77",
+              "bytes": 13321,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-080.png",
+              "sha256": "55422eadc886c959b381ad71d4503027404e345f66813a0cc57612a6d3909360",
+              "bytes": 14553,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-081.png",
+              "sha256": "b400a49f2e6eb1cd8705decabafcf48b44f61cf7e9cb80b56e47aa03a06175f6",
+              "bytes": 12965,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-082.png",
+              "sha256": "9d79a0056375be5e34e9471168b75072f3e8f3bcf8c4f82e6bce76154cd3e158",
+              "bytes": 15303,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-083.png",
+              "sha256": "d68925fe1c8d1aee8d3a4d772899b168cb47bebb4e8745df105fc23ad85bfc57",
+              "bytes": 13980,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-084.png",
+              "sha256": "2c1448efa748096e2bf17b200dd0f2101c54181f88c2a99d56d2c64050054cc2",
+              "bytes": 15231,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-085.png",
+              "sha256": "d19c89d2fcd0cffcc8e96caf2fa8c17c2b8396f97c15473ea83554e825b4e22e",
+              "bytes": 15005,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-086.png",
+              "sha256": "2e9e7a165bfa57234b7b4bf4c171caf8dce746e3247c77832a8a4d726ed60f85",
+              "bytes": 14611,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-087.png",
+              "sha256": "b7725a343ec8e5d947cd00df5821d63e0311b20f913f138c9ff3651b729480a0",
+              "bytes": 14441,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-088.png",
+              "sha256": "434954c5c23afb8e3af6350ff805495eb372e8d647413eaaa7100d531feb07b5",
+              "bytes": 18638,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-089.png",
+              "sha256": "552a368dd1685b276fd8c4905887d1a995fcb70464fd88ff5f25be5b45039c8e",
+              "bytes": 15876,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-090.png",
+              "sha256": "08b379964adb31a837d35a0ccaf5be3be376013336978fab0863cec151fcac29",
+              "bytes": 15543,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-091.png",
+              "sha256": "52dc7a88539e780d018b524099083c3c472f1ba729e42d82176b9d9defcb3530",
+              "bytes": 14744,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-092.png",
+              "sha256": "6f128a3ce86dbbe2771ebdd1d35c52526365ec6cb64601c68353376ac69a8136",
+              "bytes": 14445,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-093.png",
+              "sha256": "39eb7892ac2eb402f24b7fc4876c5d1f55f80f2368dd647b737584d6b0137fd2",
+              "bytes": 13484,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-094.png",
+              "sha256": "e5b45b3ac4b4efe51d871224eba2d25c0b1b2787c3f403de70c34685d1379d13",
+              "bytes": 17075,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-095.png",
+              "sha256": "2128eb4ad1df3fac2a81b9bf2c3f46651ecce2aea995d132c0c003bc5de1166a",
+              "bytes": 17678,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-096.png",
+              "sha256": "2fd933cd8e309a477e0eca990fe53c242337ecf912c94b27adda2e29d3664c32",
+              "bytes": 17698,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-097.png",
+              "sha256": "816679c662fc978fdc6bc6de6b1d3e7908c82f22f582761904d7a61f9ca7aa56",
+              "bytes": 13760,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-098.png",
+              "sha256": "a141584b0822f33d6784a98920f9957f8cd3c8e164e4f84da9f2e32d5fc20516",
+              "bytes": 15432,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-099.png",
+              "sha256": "2296bc778ece41f1e8a065718f24c3cd9fe1b780eb8b14a93e72382015a9980f",
+              "bytes": 15972,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-100.png",
+              "sha256": "995a3dca0acacb60c22a931451640f2161f147df3897d170c1616bf49cff08e7",
+              "bytes": 13560,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-101.png",
+              "sha256": "8108101956e87cc065d96a6af2b4cd87c7f40c7de87e6cff4a7874726c04e3af",
+              "bytes": 16495,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-102.png",
+              "sha256": "10bb926e3c04afaa2c07e693dff15293a64c6faa156dd9796e1ef76e487d3a17",
+              "bytes": 13636,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-103.png",
+              "sha256": "7e658b4735b379bd2da3872d9c953de6073e665aa9c9d4d1dad8c9c0622f607a",
+              "bytes": 17073,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-104.png",
+              "sha256": "74b3fdfb9025fd1ff0c3f7b220c34fcd9481a8ea640dc175db1c80e89e0feef3",
+              "bytes": 15576,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-105.png",
+              "sha256": "4f9344da0645f044d729ac281d79f3e65728d41f376cc10e1b1e5d8e07ec5a96",
+              "bytes": 14495,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-106.png",
+              "sha256": "ef47389bcc71b923bd72211abea3cf49e481ca53673e138d9e085020edb9923e",
+              "bytes": 11624,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-107.png",
+              "sha256": "e1d20b8930a009b10ed5314f315795b3627d158d0ca466527c916f6f7d0e868e",
+              "bytes": 13646,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-108.png",
+              "sha256": "bb97a14b06d698e00ad867ca02b097ed170792f2e0d4a3830a202ddb0fd23398",
+              "bytes": 15488,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-109.png",
+              "sha256": "384ea787dda46529ec26287524081eae5da30eac23f20bccf0ac70d0a15f5248",
+              "bytes": 14527,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-110.png",
+              "sha256": "e7a3fb2e7407fdcf5f48033a770ec6b74240dc551d3a9a836e5980d25ccba00c",
+              "bytes": 15083,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-111.png",
+              "sha256": "c77c3d23fed7c3839e4cf2cdd1afc8b4655a0b00fedca81945a09b0fa2bfb8f0",
+              "bytes": 15043,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-112.png",
+              "sha256": "371272007014f62df932cf7252d3b7c8f4f783728f2672502e38019a3aa2759d",
+              "bytes": 15165,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-113.png",
+              "sha256": "ca030d771504c7c3c7afde564ce032ef3708b5b69538f7b2543496fea0a28930",
+              "bytes": 18500,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-114.png",
+              "sha256": "01d992f3d7d5e8239209b4704ce1cdd25d62953adbd10447a91410e19a4a99fa",
+              "bytes": 15537,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-115.png",
+              "sha256": "df67bfd08c038cf5fe369e25bc9e7ff968d7d8eeb30696fab10b3d87d5f387f9",
+              "bytes": 16976,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-116.png",
+              "sha256": "e41d174abbcd70d9a9b6a92e0a9792b009a3b36cc5b2c54865193de41483f35d",
+              "bytes": 15590,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-117.png",
+              "sha256": "e9f84c6626c6b61398978f09a0dc8757e03d036469aeb6ca50a521eb4ce4e446",
+              "bytes": 14858,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-118.png",
+              "sha256": "2500be7232d75982245249d229b980b5d01fcb9918d8188c9a6c9848f420d2d2",
+              "bytes": 14094,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-119.png",
+              "sha256": "90a6f7fb0b6e4fa9e327ce3b7c3e1264afc280a4a01c54e6fb60f80a275596ba",
+              "bytes": 13337,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-120.png",
+              "sha256": "e9be75bca54bdff00d76ac11a1ea10c36497c205730f6f58c41b4dd9ad9e0371",
+              "bytes": 16951,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-121.png",
+              "sha256": "e45da8d8c57bdc9cb83e139e1492754f1fcced87a9dcbd4b24865cc154cd947a",
+              "bytes": 16706,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-122.png",
+              "sha256": "25b71ecb7f914f8d3cd53ac2518a5eb70f415bcd4d11910d1b9f6b161dd2f981",
+              "bytes": 10753,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-123.png",
+              "sha256": "01725974a5399220c03cb1d5f46ff5d3a6f60040267f0298274a6388a2e1cfc7",
+              "bytes": 15299,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-124.png",
+              "sha256": "8b40faf0f841be8c2b0a955163ace20ebe105f9bf5f6bc6d81d353f8d286f710",
+              "bytes": 15019,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-125.png",
+              "sha256": "6f14c5676c7d86635b5474cef8d354dad07214a4e5769834796b8d3b8794ea98",
+              "bytes": 19992,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-126.png",
+              "sha256": "fec8c6b2322f08062ac2975da66d18b56fcee4ef05b4f4ded939f08caa4acb9a",
+              "bytes": 13367,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-127.png",
+              "sha256": "36af681600792bc7fe4645ea3837f3f6c4077de413ea34a550744d89fb67c513",
+              "bytes": 13280,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-128.png",
+              "sha256": "fa778e14fc37011c9a941086b30dbf913e006af7ff84232527091d6d0a9ce457",
+              "bytes": 15394,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-129.png",
+              "sha256": "efeb6dc88fcf639340125904dcd64ee3e390450cba4f96a7bf36902db6e51603",
+              "bytes": 13351,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-130.png",
+              "sha256": "6b3d497bfbdf26364dabe7acddc04b58142b9a51889df1bebad574bafdae4641",
+              "bytes": 15000,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-131.png",
+              "sha256": "be03e25bae4d4e67f6ed0c4b8610c009ce1502a4037d20209dd6b57d5aa01ee9",
+              "bytes": 13420,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-132.png",
+              "sha256": "2aac813c554b5e4af8e6f7298d6274bbd75233c57e2febf31fd62b941657c465",
+              "bytes": 14581,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-133.png",
+              "sha256": "b9777a0b30ad7891cdbaabc105ecfcbfdf272b49b19aa5969a4d4c015448a919",
+              "bytes": 18750,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-134.png",
+              "sha256": "390ccacb41c516738abfd1d409774b1cfaf9fd16b160ce9f5252e25c2991b0f7",
+              "bytes": 18015,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-135.png",
+              "sha256": "e25b3d3d5bd98e2b870cbf0ac908b47833ebbaec0d2e2d98276f7138f16825fb",
+              "bytes": 13448,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-136.png",
+              "sha256": "827a04a10d5e4fef4c28f278a6da086585131b562928c8989b0ada9c7d6188ac",
+              "bytes": 12206,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-137.png",
+              "sha256": "41bbe3ec58d650dd073f9d8f6585814c9e6ebc079b7b83d4ff17cb048c096247",
+              "bytes": 15754,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-138.png",
+              "sha256": "38d68eca6ad5d6970f2f604ac5c125183430206961f7122cf725a69bf82e9786",
+              "bytes": 16599,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-139.png",
+              "sha256": "066b6fb21d58420818181a488fc9b38e6c4d8d8e9b587c9df300ba8157873e0e",
+              "bytes": 12804,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-140.png",
+              "sha256": "4b79ab0f57edb21f195776e93fb875589113262561a6e69dac7b234b750cda5e",
+              "bytes": 15566,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-141.png",
+              "sha256": "943a01f011bf4db9fdd769d29720e5b02b0f1c66bdf8b64ee23062f508047034",
+              "bytes": 17081,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-142.png",
+              "sha256": "4d680467a4d4048457f0406859eb51865e27367af9221085a363b35dd71689e7",
+              "bytes": 16156,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-143.png",
+              "sha256": "1c979b48f00b59459d688e063f03b7a963040c878dfc7ebd32c4221f19dee209",
+              "bytes": 16910,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-144.png",
+              "sha256": "3552cc3c977e82b029e11ac343e21aa6c457263cdae43abd7371ed00cd0331f0",
+              "bytes": 15929,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-145.png",
+              "sha256": "2bb3ff944123338e0b1da8ac39a890b6df20d1e91d2cb942405660bfceaae5ce",
+              "bytes": 14401,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-146.png",
+              "sha256": "d8b2790e817c4e3dc7df7c2b927931c641c7d424662dd7c3482847c863c5456b",
+              "bytes": 15885,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-147.png",
+              "sha256": "646e640508601ea6e0a582a4ff569eba35a003738fba1e1ec02c0e2714d27ffe",
+              "bytes": 14975,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-148.png",
+              "sha256": "12c4bd2fc7478e866a45a72e5d4e1090d087bcbb659d0dc7b8e09e3bc2dc757c",
+              "bytes": 12454,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-149.png",
+              "sha256": "3e067c0344c6e3b624c28efb9e23be6ea0a86dd57d071deb5725ca611a726dd2",
+              "bytes": 16067,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-150.png",
+              "sha256": "cea9b04dd4ddb516c8b68bfee8a74b6bbb085de7f7037e68c9e9d5dd903295c6",
+              "bytes": 14880,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-151.png",
+              "sha256": "ddb681dbb0ad157acbf860024c37843f672d73c6f5d9d4a1bdb1b3de02cb7144",
+              "bytes": 17530,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-152.png",
+              "sha256": "02301c6cf705e0b3e8cff3f36973812e0d8875872de674c25c5becd952c7e824",
+              "bytes": 18893,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-153.png",
+              "sha256": "21cd641bc7390a344700cd0a4f92fcd518f2805d0be17edf222d2b0ccaf91b5d",
+              "bytes": 15637,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-154.png",
+              "sha256": "09754b7aab21afb34aa17b06bfaa4b379a7fd6e584434482e1ccb7d530037d8e",
+              "bytes": 14281,
+              "width": 580,
+              "height": 1011
+            }
+          ]
+        },
+        {
+          "name": "oga-pantagruel-demons/deemonz-transparent.tar.gz",
+          "url": "https://opengameart.org/sites/default/files/deemonz-transparent.tar.gz",
+          "sha256": "9240a46aa05ddf4cce0dba8197605c3f38f65fd66cd81b277d1d4ebe902baf3c",
+          "bytes": 3130946,
+          "width": null,
+          "height": null,
+          "description": "Same 120 pages as line art with transparent background (LA mode), 580×1011.",
+          "archiveMembers": [
+            {
+              "name": "output-035.png",
+              "sha256": "2c534d65481410a3570b8a414945accc842bb2ac24ba8dc1710a7d6f26e9330f",
+              "bytes": 31073,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-036.png",
+              "sha256": "c4fbff7494ed464f0247960ce5b0fe892879760ccf03303874fbc89e76611597",
+              "bytes": 30016,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-037.png",
+              "sha256": "9a0f76f09acfb16654c721f624b62a39eae2bb491fb8d94eb452fefd597bc2aa",
+              "bytes": 27791,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-038.png",
+              "sha256": "c2c11ab1a3cd8a9473fc9da44b3a77e57e9c8db59ed2bd38150f298b97ffe45a",
+              "bytes": 24825,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-039.png",
+              "sha256": "ee705115696a7e43259efefa5d2bb9285323f570c09a1f634637f33ab59901ab",
+              "bytes": 27968,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-040.png",
+              "sha256": "99f9ebf28f91ad719612f0704aeb85c03894ac09349fa270805a9acd5ffb42ce",
+              "bytes": 31039,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-041.png",
+              "sha256": "dfb5bd96cc7c3bab939a0c66b17ce7f8aa0859754c80485803091fd6a53cf810",
+              "bytes": 28569,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-042.png",
+              "sha256": "c07b04430400ae97872cf2d2493674b8084a629c6ced711d9ee68a58b6476073",
+              "bytes": 31213,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-043.png",
+              "sha256": "1597bd0df6321768ce1752e57cfc9b00f3db7ee61d66a73ee86393b61b171618",
+              "bytes": 29581,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-044.png",
+              "sha256": "38e6e1f0f7693b831e5cfd13aef2b0b862c4dd649003a447d05ad7b7f84b03a0",
+              "bytes": 28384,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-045.png",
+              "sha256": "205cff062c88f228e90374db96399eed357b4609200d524d6b70e45fa57f6c77",
+              "bytes": 27222,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-046.png",
+              "sha256": "b04211d48113d10b9aa489bd55d6dd54901903d41fea0ac8caa515d595e15c29",
+              "bytes": 26131,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-047.png",
+              "sha256": "bea0ec3d7ca516312d1433806ff76257a68a8ed98a0d125eafcb3d1d36ca82de",
+              "bytes": 25311,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-048.png",
+              "sha256": "2ac96b06790bd2193669372e0a08da9de203b13b4b6a622577ea33dab72fe03c",
+              "bytes": 26552,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-049.png",
+              "sha256": "86d8993fb9642ec702a752ca8c69b4f41eb46dfbde9b360068488ae60fe8a36f",
+              "bytes": 27162,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-050.png",
+              "sha256": "bfda35e48578fad576276ac664393f387a8d626a2afa4a124501735a57e29269",
+              "bytes": 33532,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-051.png",
+              "sha256": "3c110b2a68f3fa2c35c15cbdf15d38abaabac3e6c2f2d112ba0b93e29ed1f51f",
+              "bytes": 27082,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-052.png",
+              "sha256": "07aafa566baeb21a2ca1c4496dca0b728435a1ec83d6bf5aea87a2e3de56b63b",
+              "bytes": 24250,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-053.png",
+              "sha256": "06c59636324991942657137e46e97861520b01e502a59769a828a7659973872a",
+              "bytes": 31106,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-054.png",
+              "sha256": "e9a6def4cfd95ad6bb2f37dbd7038bd83b3d5b2fb81c095dfe5983ff4f72f124",
+              "bytes": 29697,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-055.png",
+              "sha256": "14e140a7b4a92c142d77c8964664ecd88e8ef05bb63d3273311166ae4a8d3431",
+              "bytes": 22939,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-056.png",
+              "sha256": "d759a89823da87859248f646641e7abdef05d041a62856c6ea307f4e87f43db1",
+              "bytes": 34660,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-057.png",
+              "sha256": "5868f0af7bc6e69771dd5af89ffa25bf08bae0f933b153fe88db018f51187510",
+              "bytes": 26467,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-058.png",
+              "sha256": "f39ba5a22005d6b3542a81d0818dd9ae0e0094e845a0f9d9e97eddd11955f3a0",
+              "bytes": 29288,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-059.png",
+              "sha256": "e47e1184122ebcd5f7b5cd4c13c57429fb851372d06bc77e16cd53514ec2ed33",
+              "bytes": 28625,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-060.png",
+              "sha256": "021830bea55bbafabdbacc98fbead003ace4565a53dd12753080b1f51838102b",
+              "bytes": 26579,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-061.png",
+              "sha256": "4888771c3d6c2687cb59919d74cc6a95babd69c1368d3182d8287220c2470927",
+              "bytes": 28377,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-062.png",
+              "sha256": "fd62caa5580f31dbb6517b1c9e7e4c8c8b84484ea6979be375d08cee1798bdc4",
+              "bytes": 30951,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-063.png",
+              "sha256": "0c640949fe394863039a395967356967623fae878ebe7b57e5695867acbacad6",
+              "bytes": 24491,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-064.png",
+              "sha256": "cd3cdf7041106a61f422fd42682af7384f8ab6f4cc7800848f445d0150fa95af",
+              "bytes": 27836,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-065.png",
+              "sha256": "592cb891b1aef288d9731f6a1bd7cd36c3bce3d5d489b75b5f48c11ce31bc591",
+              "bytes": 26627,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-066.png",
+              "sha256": "905007ab3f62186e818f4e505ce1ba01b7fe1f7ff20e20d08e7b9c639f2bfd76",
+              "bytes": 30482,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-067.png",
+              "sha256": "9f5759d380a22cd4d27f2f8dcb551b1e6219c9635a70ffbd5dc98f02ae7e7904",
+              "bytes": 35234,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-068.png",
+              "sha256": "c897946022a1264286a3c74faefce8079dbf38f003a7073e1bf6465040399778",
+              "bytes": 30834,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-069.png",
+              "sha256": "cbfaeb791f960a2068fcc0d0256aef97508d5cf9e56a55be1f2583529799c879",
+              "bytes": 25650,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-070.png",
+              "sha256": "45f905d5bc27fa329c254f97b23283cd1162a5eda6093b8feba0814d86011216",
+              "bytes": 28298,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-071.png",
+              "sha256": "4ad35a40ebb1b2eedc4bd1054555436cbf376cfe1b161f2750094c3acbfbab42",
+              "bytes": 28213,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-072.png",
+              "sha256": "ed2e49bcc940414c9b83b57838a09bf0ee66bd176f94d47a840a02572740b76b",
+              "bytes": 27562,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-073.png",
+              "sha256": "6af175f93e45774be0392a07c1d60d8bafe421ad3da9bb0d5e61f64ddeb89b38",
+              "bytes": 22617,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-074.png",
+              "sha256": "f686cc9f26586ab3b4026bd73c31bc32b3a01a9638b0fb393da88f856f3d80dd",
+              "bytes": 27418,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-075.png",
+              "sha256": "4cd97e0a783285d63be2c355e14525e801d2937154170a7fcc6b245dae00bc0d",
+              "bytes": 29699,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-076.png",
+              "sha256": "2e92be56fc1cad15744ca2443690be6f9ece378e2645c68ed7298e3fb51e307a",
+              "bytes": 26464,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-077.png",
+              "sha256": "0be359a41578e3f01bf909840aecf4173b69a804950e74cb1c8a9611ec2f5164",
+              "bytes": 26566,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-078.png",
+              "sha256": "2329a34b1d09cdb6789c46f0bff9691ba62f32724da235f9d3e7c92637653d4c",
+              "bytes": 32964,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-079.png",
+              "sha256": "dca8322792bf674a8ce68ab2c005357d6a89aeae92b5eaffe96ad86069e379d2",
+              "bytes": 23162,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-080.png",
+              "sha256": "ca62c319e90a4c1b89774743b4e31b61de62bd10a227feaa76fa56f2bbed55ff",
+              "bytes": 25987,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-081.png",
+              "sha256": "90e3ca03c8ba58f87332c2d5665348a88ca4b0fdd183ff8e55daa48104fc0f66",
+              "bytes": 24046,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-082.png",
+              "sha256": "d47cd071d38692b27a6456a73bc53e5e3f8e2e32ef8bff428028e6628ed537b8",
+              "bytes": 27106,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-083.png",
+              "sha256": "191366a97772b176c6fbfbe2d5097bda6dc93709483fe0d2f82e3acf383f3389",
+              "bytes": 25857,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-084.png",
+              "sha256": "def78799e1dfea84c66d840a4151f678004627f5eeb39f9fdb66efe82aef6242",
+              "bytes": 27239,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-085.png",
+              "sha256": "5bec2db86d2fafff9df69410b4812b96bf057f32c6359d37c42a94799f3ee4ea",
+              "bytes": 27187,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-086.png",
+              "sha256": "98b3bb02874c3843e55513d7a5e6f9cb61c89532c2c93a10adaf14aedc5f5326",
+              "bytes": 26375,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-087.png",
+              "sha256": "6b15304a72c90e0d0f52be020f0a5c2712ca5faa24ba5bdbabfc8388a7a92cd8",
+              "bytes": 27158,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-088.png",
+              "sha256": "f07f6a133ec45957fa09bf1d33964ec27a971b28b64ad8fd4628e5f4af66a764",
+              "bytes": 33497,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-089.png",
+              "sha256": "2ece9ef04fe703cbfa9b7a6827e8f5e5c5c7883490621a77153f69e2f2c82fb6",
+              "bytes": 29313,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-090.png",
+              "sha256": "dd8b2f12fa0210d5552cfb583a4b1108b7e951d084349654a32c40c4e00e1f2c",
+              "bytes": 28586,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-091.png",
+              "sha256": "1df5a9caacfd6ae2448a5c510be9233094ad6f2c9b70195f201e81bf8a1c4f02",
+              "bytes": 27150,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-092.png",
+              "sha256": "1e9793e2dfd5cfe852459c07e085b703fa12b5042304e494f409079935d51b03",
+              "bytes": 26554,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-093.png",
+              "sha256": "8c88329bee6bd9d84e962b68b9acb40c354fb809a964876551d3c83361394030",
+              "bytes": 25233,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-094.png",
+              "sha256": "c58da4fa9d54be0d7c7243295f7686ed37fe8b57841e4f574e28aa8088028472",
+              "bytes": 30922,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-095.png",
+              "sha256": "bb764f2ab28cda58948012f6d15d3a84a4c03e81f50eb224367b740699c6c614",
+              "bytes": 30653,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-096.png",
+              "sha256": "052bb7b0e47b295ff6c0d36d20fc5c4a75bb2bf1c5e112d9ae454540bfcdbeca",
+              "bytes": 30980,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-097.png",
+              "sha256": "916289a4c1b35af79bbaf609a0cba0cbe8b665610d3926f2dce9ac76a3b06a4a",
+              "bytes": 26001,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-098.png",
+              "sha256": "06c20351ca48b92922650088289d06cc21e651938dbf48626d82fe842a2dce6f",
+              "bytes": 28376,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-099.png",
+              "sha256": "1319b84e522550cb88c7154b9e8f85d9c7f5326150f7c2fa4d41b15bf6a7c430",
+              "bytes": 29577,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-100.png",
+              "sha256": "8b0a94bac17b674e74499786c129396debaf5d84904985a14cb71473aa49b9da",
+              "bytes": 25225,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-101.png",
+              "sha256": "f1b970a2917fa7f09a2d684fdc2b64ccc51e2f9bd9baff950c48638735722e24",
+              "bytes": 30219,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-102.png",
+              "sha256": "7febe7651fd049d02911ed5a675d01ec10081b5e46eb5187be037875a8165038",
+              "bytes": 25505,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-103.png",
+              "sha256": "84c984693d80fcd610ec5dfa8b5d63924334abfed698bdc5f6139f7bf1a5a149",
+              "bytes": 30708,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-104.png",
+              "sha256": "9961e4dd3f561d29c8ff93f3a037e7309cc8a08715c0a0a4b20bd286eb6f406a",
+              "bytes": 28860,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-105.png",
+              "sha256": "c064bb039b44b11557542f7ddf8e65336b2d267f79a1bd85b154e2ecf0f5eb34",
+              "bytes": 26782,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-106.png",
+              "sha256": "6fcf4aafdf8dff08cf46ffcf350d629b7476404cc151b6d0f89593d17b00e420",
+              "bytes": 22669,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-107.png",
+              "sha256": "0f2f24f0afcd38136d313cf88c4a33031a44fa93f8e94572392f5fbab57fbea2",
+              "bytes": 25248,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-108.png",
+              "sha256": "7c32f529ebf985130b078f19dc84bf4c755d52891fa0b632357395e19a7456cc",
+              "bytes": 27987,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-109.png",
+              "sha256": "9a1f2adb496e4a6c014ce55b7ad0b370f29a28ad0b0fc233985b0fe9269420d6",
+              "bytes": 25007,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-110.png",
+              "sha256": "88b72e9d4a5845c05be5a898984ccf34c6f935f27c81ad869e8533c9a5514606",
+              "bytes": 27169,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-111.png",
+              "sha256": "9cf663870023711bb0967efa76dde645d77435bab1cd44618ef001d5bcd056b9",
+              "bytes": 28079,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-112.png",
+              "sha256": "7a2ce76cd14444a4749a953fe83237eb9d9e6bd8573a3721c475ee5bc802d83c",
+              "bytes": 29558,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-113.png",
+              "sha256": "59f597a7c2bc2086e46aeb3702f43aa0043a71e87c14f4141698b07aee70daa4",
+              "bytes": 32577,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-114.png",
+              "sha256": "a10a5fcdb9942f478a848ee07748164364de09be25373d4b2351abfcd472d7a3",
+              "bytes": 28395,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-115.png",
+              "sha256": "144b18dbb1d414071fec31b046af6d89d0d02314d3118369a0ffecc4e3e6150c",
+              "bytes": 30453,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-116.png",
+              "sha256": "ec7620fbe0ddd52ffe4238b326bba03e6876daf5062ee1eddab8b108e6cba67c",
+              "bytes": 28744,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-117.png",
+              "sha256": "736623444cc652b71cc7ce9a9c9cd1cae69975b8f40742d20490b282b6f40025",
+              "bytes": 27290,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-118.png",
+              "sha256": "1a8fa3fa01835725325f086be2d8dce9785806307fea44fabde7770dc2ecd4be",
+              "bytes": 26414,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-119.png",
+              "sha256": "7bd613c63b86fad2c480795cb4aad4808a951382557eaf366ab35676b2353ba1",
+              "bytes": 24417,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-120.png",
+              "sha256": "123cab9712a632b9f9f219b761e44aeac97e626acc6950b2c7a637526a9d160f",
+              "bytes": 29551,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-121.png",
+              "sha256": "e0e5072bf0eb6143bc59f76ac21af87b26b2d92eb05df757433811f1cb02d540",
+              "bytes": 30535,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-122.png",
+              "sha256": "29434b7785c4fd6a8852fb863793d7a7d9f9e950552676ce2ed8056ec8dcd8c5",
+              "bytes": 20604,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-123.png",
+              "sha256": "c64b6b5cc27b9d70ed812404080f464deaa233ea947e3578c334020ca3358403",
+              "bytes": 27616,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-124.png",
+              "sha256": "5b09d835a15a6ff4778243f34221cc695693f03cf023ad002f347cc888f48f64",
+              "bytes": 26550,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-125.png",
+              "sha256": "b06628ad6410edee0ffd7adabfc965b96bf20075d1b49d013212bf2c3bd68554",
+              "bytes": 34376,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-126.png",
+              "sha256": "0e72b378c07900c2e5707516666154e1d2b16cdd33e7433692c6c9785e8d376f",
+              "bytes": 23654,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-127.png",
+              "sha256": "12cb2a9cb6e8099c6233d8fc24a776b175ab0536acabc217968121fc42817a92",
+              "bytes": 25655,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-128.png",
+              "sha256": "9bad2beb70316404427bca5cf0c87b70d2b9d2cfc1847e3a856383eef77c7272",
+              "bytes": 27368,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-129.png",
+              "sha256": "999cc98856f072ce65b5c0b18c9db94198a49d79b4b6a2ba53033d584404f1ee",
+              "bytes": 24737,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-130.png",
+              "sha256": "5e7ba4c31790b39f38565ed54c5929eb1bfe557b070efd634a912c57eb8210a8",
+              "bytes": 27344,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-131.png",
+              "sha256": "58cb654d45cfd3225ef81c06804f1469c1afd8e56e320fd43690336656d14871",
+              "bytes": 25590,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-132.png",
+              "sha256": "b05c5efba512f289f2ec25c7b304a623ecedca68f80aaee2941298b47e88c05c",
+              "bytes": 27729,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-133.png",
+              "sha256": "576b36175a2771fc49659c52094e8e358d37ec3289663ad602cabfdf03213ada",
+              "bytes": 33407,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-134.png",
+              "sha256": "a9318ea59d85ce0ddc6409a1b6dac8b176a515a216870e5ed13f4cacee277c16",
+              "bytes": 30875,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-135.png",
+              "sha256": "caa75405c5b08344aaea6b09747350a6d80a5e9ef21a82cfb0ad8f455dfa1866",
+              "bytes": 25344,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-136.png",
+              "sha256": "93eef7b31f1ce8d49e6985b3d1a95be3527b58d7e6d6f146e3eab7426636de80",
+              "bytes": 22901,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-137.png",
+              "sha256": "a55f7b55b877c8a8c6ce1c960af6cbe3d8155883c5740ce533bb1f0808ec675b",
+              "bytes": 29270,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-138.png",
+              "sha256": "d30f9564df809ae21b2cefc7410966614c0f979c83c9a30e3bef679cb9538459",
+              "bytes": 30922,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-139.png",
+              "sha256": "b7817bec6ba323c21c434d62585aca8bba26b53d61d997081421099e1c20c6ed",
+              "bytes": 23356,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-140.png",
+              "sha256": "ca6ade45ede3cc072067c0c259c6123d9d99485da0289acbd7a6812ee86decd6",
+              "bytes": 29603,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-141.png",
+              "sha256": "e8825e538f8fa182f9f3c453847745bc4e42fa374d25676850e44f4612b0cd89",
+              "bytes": 31348,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-142.png",
+              "sha256": "628a1908d6577ff3fa09e5a42ece86aae851272fa14fcaec0c8fc5f70117fc43",
+              "bytes": 30169,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-143.png",
+              "sha256": "82139efa76dbf5afe4f8b1eb9bf945ca93daca4367d1735d13cdcae9b9e4b174",
+              "bytes": 31811,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-144.png",
+              "sha256": "879dc6b68ec62b2a9f30a6ea6b9523f438f05693554d2e0aa943eb3fbcb2ae5c",
+              "bytes": 29693,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-145.png",
+              "sha256": "8ca007a1c5e971635c01e6641f19488cbcbd838afa4f6dc1d501b960ea63c1cd",
+              "bytes": 27608,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-146.png",
+              "sha256": "66fdc24f82749cc66599e8c7b8cb0073f5ecfc335b32c37baacc5620078fef0c",
+              "bytes": 28876,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-147.png",
+              "sha256": "6824877b22c4d514983e898cc0474fc0b7f410d1fe230cd5b59f8df282bc5443",
+              "bytes": 27666,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-148.png",
+              "sha256": "4fc3af7d035d003a3ddf586b9e4119f02d683833ea96652f4b6a13b304366924",
+              "bytes": 21855,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-149.png",
+              "sha256": "69fef840e3b123c8b3a7e08e5d0eae6d27240d576bce9f01d4d79672ec254a31",
+              "bytes": 29972,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-150.png",
+              "sha256": "19fb25af49ffbca91640cec3cb0cd6dd43038d500ebac0e409c2c3d31bf7cf8b",
+              "bytes": 28055,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-151.png",
+              "sha256": "3a23427f8df09a917f7ed97e5ca71d4d8197bd5825c36971720c9088518bd1b7",
+              "bytes": 29523,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-152.png",
+              "sha256": "c872d406261a14731c4b5c73a988b70eade6dc0c9641e884ab22b5cf03aef49b",
+              "bytes": 35555,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-153.png",
+              "sha256": "8de7608a44979bad25a64468c9223d694a40b7ae0c186bbf69a92f7791a4441d",
+              "bytes": 29378,
+              "width": 580,
+              "height": 1011
+            },
+            {
+              "name": "output-154.png",
+              "sha256": "c203b3c5740724a82eb936f95eeba3ec81211a4a9001d212ef59570f320c19d0",
+              "bytes": 27532,
+              "width": 580,
+              "height": 1011
+            }
+          ]
+        }
+      ],
+      "categories": [
+        "creature"
+      ],
+      "packs": [
+        "mono-manga",
+        "fantasy-action"
+      ],
+      "pieces": "120 creature figures, each in two variants (b/w and transparent line art). Page says 121; archives hold 120.",
+      "style": "Renaissance woodcut grotesques (Bosch-like); pure black line art.",
+      "notes": "Small coloured selection (deemonz-colored.zip) not downloaded. Low resolution (580×1011) but 1-bit line art scales cleanly when vectorised or upscaled nearest."
+    },
+    {
+      "sourceId": "oga-2dpixx-town-backgrounds",
+      "title": "2D Cartoon Backgrounds – Random Town Locations",
+      "creator": "Jana Ochse (2D!PIXX)",
+      "creatorUrl": "https://opengameart.org/users/2dpixx",
+      "sourceUrl": "https://opengameart.org/content/2d-cartoon-backgrounds-random-town-locations",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "OGA page licence field: CC-BY 4.0; LICENSE.TXT inside the zip states CC Attribution 4.0 and names Jana Ochse, 2D!PIXX.",
+      "published": "2020-05-28",
+      "humanAuthorshipEvidence": "Uploaded 2020-05-28; author describes it as older unused project work; vector-style art from a studio with a long OGA history.",
+      "attributionText": "\"2D Cartoon Backgrounds - Random Town Locations\" by Jana Ochse (2D!PIXX, www.2dpixx.de), CC BY 4.0, https://opengameart.org/content/2d-cartoon-backgrounds-random-town-locations",
+      "files": [
+        {
+          "name": "oga-2dpixx-town-backgrounds/2d_-_backgrounds_-_random_town_locations_0.zip",
+          "url": "https://opengameart.org/sites/default/files/2d_-_backgrounds_-_random_town_locations_0.zip",
+          "sha256": "288d6eea0a98cadf9acb8ebb2345d68d94fe94d186be511c022ad26987d04b17",
+          "bytes": 3071540,
+          "width": null,
+          "height": null,
+          "description": "Zip with 5 wide PNG backgrounds and LICENSE.TXT.",
+          "archiveMembers": [
+            {
+              "name": "LICENSE.TXT",
+              "sha256": "f094b2507aabf4d8d5390659dfa8ceb44a00424fd087a98bafa5e74c3a79436d",
+              "bytes": 308,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cinema_bg.png",
+              "sha256": "7b25a0cdecdc661f17619fa923f36245ca79e6687aa9a219f958522b392ea9ba",
+              "bytes": 450767,
+              "width": 3677,
+              "height": 884
+            },
+            {
+              "name": "park_bg.png",
+              "sha256": "7fe2693be5f05e5c91b2fbe416ca22bcebbca77a3e341f6f0ba64b1882b9e524",
+              "bytes": 548321,
+              "width": 3772,
+              "height": 921
+            },
+            {
+              "name": "pub_bg.png",
+              "sha256": "8ae7d38db65fa90b6c583f61634a07c2f6d58868011e6fa56dc4db076dfb6626",
+              "bytes": 1010315,
+              "width": 3976,
+              "height": 956
+            },
+            {
+              "name": "restroom_bg.png",
+              "sha256": "08e54b75c3ff232cb4aaaa76fb77973f9ab0a40e8f2965343af9b12d35da4251",
+              "bytes": 647358,
+              "width": 3772,
+              "height": 956
+            },
+            {
+              "name": "street_bg.png",
+              "sha256": "e73e177792e942c934ccd06bb6fdb39c9e6e13e676248bb654c333da673a390d",
+              "bytes": 470040,
+              "width": 3772,
+              "height": 921
+            }
+          ]
+        }
+      ],
+      "categories": [
+        "background"
+      ],
+      "packs": [
+        "school-city"
+      ],
+      "pieces": "5 backgrounds: cinema hall, night park, pub interior, public restroom, night street with cars.",
+      "style": "Flat cartoon vector, saturated colours; very wide panoramas (~3700–4000 × 880–960).",
+      "notes": "Panoramic aspect ratio suits wide panels; crop for standard panels. Different look from anime VN sets."
+    },
+    {
+      "sourceId": "oga-vn-backgrounds-queenofzan",
+      "title": "visual novel style backgrounds",
+      "creator": "queenofzan",
+      "creatorUrl": "https://opengameart.org/users/queenofzan",
+      "sourceUrl": "https://opengameart.org/content/visual-novel-style-backgrounds",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA page licence field: CC-BY 3.0.",
+      "published": "2016-03-25",
+      "humanAuthorshipEvidence": "Uploaded 2016-03-25; zip member timestamps Feb–Mar 2016; made for the author's visual novel.",
+      "attributionText": "\"visual novel style backgrounds\" by queenofzan, CC BY 3.0, https://opengameart.org/content/visual-novel-style-backgrounds",
+      "files": [
+        {
+          "name": "oga-vn-backgrounds-queenofzan/visual novel style backgrounds.zip",
+          "url": "https://opengameart.org/sites/default/files/visual%20novel%20style%20backgrounds.zip",
+          "sha256": "a68a630ad38947757cfc492f86a0fb40fdb04a014835a7da8e7a40bb7c4e1190",
+          "bytes": 1556310,
+          "width": null,
+          "height": null,
+          "description": "Zip with 4 PNG backgrounds, 4000×3000 (4:3).",
+          "archiveMembers": [
+            {
+              "name": "bar.png",
+              "sha256": "cad3c2597a1e724d424ef4c1de2f072d427c986370e4b4ffce13dc0c7d5d16d7",
+              "bytes": 648863,
+              "width": 4000,
+              "height": 3000
+            },
+            {
+              "name": "dressing room.png",
+              "sha256": "c92e73a204b9de70322d867f96d1582b8c5b950db6f814b7c7ae7cfe1bc07d53",
+              "bytes": 529566,
+              "width": 4000,
+              "height": 3000
+            },
+            {
+              "name": "green room.png",
+              "sha256": "0897078e7c167d93e78f2015c6eec203604e2a55d07f85d43e310680b43a76f2",
+              "bytes": 188628,
+              "width": 4000,
+              "height": 3000
+            },
+            {
+              "name": "outside.png",
+              "sha256": "06238d65d9bff303257c858ee16e92371ca7a6bb6873c24e6211f784c7bf9cf5",
+              "bytes": 272522,
+              "width": 4000,
+              "height": 3000
+            }
+          ]
+        }
+      ],
+      "categories": [
+        "background"
+      ],
+      "packs": [
+        "school-city"
+      ],
+      "pieces": "4 backgrounds: bar/lounge (night), dressing room, green room, back-alley exterior at night.",
+      "style": "Flat digital painting, soft pastel/purple palette, VN layout.",
+      "notes": "Simple shapes; good for quiet dialogue scenes."
+    },
+    {
+      "sourceId": "oga-vn-auditorium-frances",
+      "title": "Visual Novel Background: Auditorium",
+      "creator": "frances",
+      "creatorUrl": "https://opengameart.org/users/frances",
+      "sourceUrl": "https://opengameart.org/content/visual-novel-background-auditorium",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseEvidence": "OGA page licence field: CC-BY 3.0.",
+      "published": "2020-05-21",
+      "humanAuthorshipEvidence": "Uploaded 2020-05-21 (before Aug 2022); same author posted a VN girl sprite on 2020-05-25.",
+      "attributionText": "\"Visual Novel Background: Auditorium\" by frances, CC BY 3.0, https://opengameart.org/content/visual-novel-background-auditorium",
+      "files": [
+        {
+          "name": "oga-vn-auditorium-frances/audi_scaled_1.png",
+          "url": "https://opengameart.org/sites/default/files/audi_scaled_1.png",
+          "sha256": "ed2a5d17202d5d3c70cb17f941bd61979b64f6619acd5b72b77d41bab05286eb",
+          "bytes": 1621875,
+          "width": 1920,
+          "height": 1080,
+          "description": "School/event auditorium with stage and spotlights, 1920×1080."
+        }
+      ],
+      "categories": [
+        "background"
+      ],
+      "packs": [
+        "school-city"
+      ],
+      "pieces": "1 background (school auditorium/stage).",
+      "style": "Clean line + flat colour, light 3D-ish perspective.",
+      "notes": "Page lists audi_scaled_2.png too, but the archive returned byte-identical data, so only one file kept."
+    },
+    {
+      "sourceId": "oga-company-lobby-fsvieira",
+      "title": "The Company Lobby",
+      "creator": "fsvieira",
+      "creatorUrl": "https://opengameart.org/users/fsvieira",
+      "sourceUrl": "https://opengameart.org/content/the-company-lobby",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA page licence field lists OGA-BY 3.0 and CC0 (dual licence); taken under the CC0 option.",
+      "published": "2019-04-07",
+      "humanAuthorshipEvidence": "Uploaded 2019-04-07; zip includes the layered Krita source (lobby-final.kra) for the author's open-source game 'The Corporation'.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-company-lobby-fsvieira/lobby.zip",
+          "url": "https://opengameart.org/sites/default/files/lobby.zip",
+          "sha256": "2f31d6974a3270b6c519b67d6dabc3eba46e6cfdd2865b34e89fda13ddbb5507",
+          "bytes": 8143420,
+          "width": null,
+          "height": null,
+          "description": "Zip with lobby-final.kra (Krita source), lobby.png 1600×900, lobby-480x270.png.",
+          "archiveMembers": [
+            {
+              "name": "lobby/lobby-480x270.png",
+              "sha256": "b3d2c4645cd2dae7c90ecdb8573ee1bfc8b0ba31d25765777f3cf721143f1041",
+              "bytes": 168761,
+              "width": 480,
+              "height": 270
+            },
+            {
+              "name": "lobby/lobby-final.kra",
+              "sha256": "a95ea4545cf8f681f203d6c940a3de560f250ebbfea049c208c30af2352be344",
+              "bytes": 8228717,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "lobby/lobby.png",
+              "sha256": "92a7ab67853c86911102966fbe5e5235d31866a2de3f32160a0636ef68df5340",
+              "bytes": 1710532,
+              "width": 1600,
+              "height": 900
+            }
+          ]
+        }
+      ],
+      "categories": [
+        "background"
+      ],
+      "packs": [
+        "school-city"
+      ],
+      "pieces": "1 background (office/company lobby reception desk), with editable source.",
+      "style": "Painterly digital, warm sunset light.",
+      "notes": "Dual-licensed; record CC0 as the chosen licence. Only one scene."
+    },
+    {
+      "sourceId": "oga-fallingair-vn-sprites",
+      "title": "Visual novel Character Sprite",
+      "creator": "FALLiNG_AiR",
+      "creatorUrl": "https://opengameart.org/users/fallingair",
+      "sourceUrl": "https://opengameart.org/content/visual-novel-character-sprite",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OGA page licence field: CC0.",
+      "published": "2021-06-16",
+      "humanAuthorshipEvidence": "Uploaded 2021-06-16; ships layered PSD and Clip Studio (.clip) sources for every character, with Korean layer names.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "oga-fallingair-vn-sprites/character_5.zip",
+          "url": "https://opengameart.org/sites/default/files/character_5.zip",
+          "sha256": "df847f16d5ac45905023bfad0a12dccc71d614423d1505fde0d4d9e756dbfb11",
+          "bytes": 26170320,
+          "width": null,
+          "height": null,
+          "description": "Zip: 5 characters (cha 1–5) with expression PNGs (2000×3000 RGBA), body and face PSD/CLIP sources, plus group illustration illust.psd/.clip.",
+          "archiveMembers": [
+            {
+              "name": "cha 1/image/pl1 angry.png",
+              "sha256": "624b839ce7318f3ead3e5bda967fbaab68fffbc232bfa4ed305d5374ebc3e1fd",
+              "bytes": 102735,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 blink.png",
+              "sha256": "9dd3adcb6efe130e38f3c4e2c124a10d2f993361828cb5bc1c434e6fe4212089",
+              "bytes": 100692,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 concept.png",
+              "sha256": "993a8279b0a361aad843ab1b18587782cb4b51279bf06a88786b1908087ecf87",
+              "bytes": 101849,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 happy.png",
+              "sha256": "1b67ce80a4a9d4d6b8dbf054fe5f54d7ceda362716e97d1687ebe002efe474f2",
+              "bytes": 100908,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 hate.png",
+              "sha256": "aea4be1fb1d1246e0304ff702fd6d1f826973556dfef8c3612da297fa78220e3",
+              "bytes": 101525,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 plot.png",
+              "sha256": "f8522fd513bebaaa1cd23b9cea8e5ad1a1eb04f241826a5e4f702f7923dfaed3",
+              "bytes": 100533,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 sad.png",
+              "sha256": "223cd53c07995e5310dfa46e4cfae2c5f2af8687edb1972b283fa2ac3c1a9ba9",
+              "bytes": 102318,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 sadhappy.png",
+              "sha256": "11d82570337ca54751fdd4e9178f50351a2106cfe6a24582f3931117cd0f1d12",
+              "bytes": 102399,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 serious.png",
+              "sha256": "411846e9ef2e8b82e8ddd8052c280e8b531f09d1f84913daff1abd2dd9a7dbf7",
+              "bytes": 102138,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 surprise.png",
+              "sha256": "5a85cf22db3e152bbd0656152fc1a8c597b24cf2640237334bf8b59145e222a2",
+              "bytes": 101455,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wangry.png",
+              "sha256": "1ba1bda25910425c3084a6ad0035cc8ccfd747a7ebc21248ddc3aabaca147164",
+              "bytes": 142577,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wblink.png",
+              "sha256": "51c1845f36e530568a3b894e851e7db0b6de86c2f6ba85eed3294dd19bb72a29",
+              "bytes": 140317,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wconcept.png",
+              "sha256": "7902feeb9c8dc9f51bad59a3fd9ed7ec2b5f13960e62d919177b3924071c787a",
+              "bytes": 141587,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 whappy.png",
+              "sha256": "6e460ca26cb0e9a25c4f0b1e669a9c192674bdbd7aa8fbc03b4e3e0e60a44a2d",
+              "bytes": 140545,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 whate.png",
+              "sha256": "0b5e541af9317e09029bec60fade45794be4ff4adf31eb55bfca5817fe1194e2",
+              "bytes": 141229,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wplot.png",
+              "sha256": "fed92cb0711605424d5bc84c4316d7b277e6ccec85d6471a8250a08444714e81",
+              "bytes": 140038,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wsad.png",
+              "sha256": "f78072f0a73c4d648c16bd23eab0ed29805bbad5ea2bcdc56f9d5751b30f4b55",
+              "bytes": 142046,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wsadhappy.png",
+              "sha256": "fae518e76cd6cf816c0eacca860720d36335f1a2353642a33876ddf6377b6eef",
+              "bytes": 142128,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wserious.png",
+              "sha256": "5c367bcf2d485b652733b8e586eed5f5db55f3dd52b0a4dcda8c05b5f4ec4c2f",
+              "bytes": 141863,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/image/pl1 wsurprise.png",
+              "sha256": "a6ef226c66cf645bf01254ff13833af05d347e768c7c3a6a2e6ec16e91c5e9e7",
+              "bytes": 141149,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 1/pl1.clip",
+              "sha256": "d7ab457893241a619d312a973d0e2b872a7f994ede24a7171ba8902c7b10a1e6",
+              "bytes": 1539581,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 1/pl1.png",
+              "sha256": "dfe09c3a0d1188aef1dc7c48133aa799a1c913d54ffd5ddf0b84083d55d57cc5",
+              "bytes": 33688,
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "name": "cha 1/pl1.psd",
+              "sha256": "65d9a03ba7557060c381a33ea1049f04b9c4dcfa61ca29d897b28448a8f8b6e1",
+              "bytes": 1536790,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 angry.png",
+              "sha256": "30f8ed1c3c1ca3e4b661d718719acb5f19f8929b816c5503de2f1a0bc73ca248",
+              "bytes": 186340,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 blink.png",
+              "sha256": "89dc18996b6b41d3cb0c90b6cecab8c46b1c8a467d0b4ff43ed2f40e2f8191d7",
+              "bytes": 185795,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 concept.png",
+              "sha256": "10251006485d81f64ed887662cb2f6a78cb48a0274348f510a9200a88b238a79",
+              "bytes": 188155,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 happy.png",
+              "sha256": "dd65fb9c884e91f77725e16f123d948e9dc419f27d4d366a13383ad0273c7732",
+              "bytes": 185420,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 hate.png",
+              "sha256": "f80b76c83c31f9999853a97e0a12f37d05a8e368e29e47590accac55766afddc",
+              "bytes": 186707,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 plot.png",
+              "sha256": "2c383fbac30ef70db16cfd0fa2993233ccdbc63089f1263561cf5717d738d126",
+              "bytes": 185792,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 sad.png",
+              "sha256": "333fbc59abc4b9127518950fb58c7870ed561cbbfe42dee8669a16d2d923e10a",
+              "bytes": 187227,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 shy.png",
+              "sha256": "407ffb38882f232313cab2964cc719179d8fbd0a21387d545e8212710cc4231e",
+              "bytes": 186550,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 surprise.png",
+              "sha256": "c7c08a8a9a76971e0874936f4f9396330807dab2da609d00027e50d20933fc61",
+              "bytes": 185601,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/image/pl2 worry.png",
+              "sha256": "2794a10619e832f5d0cb6ebbb78a6014416f8977143ae6b5d93dcdd482ef615d",
+              "bytes": 186130,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/pl2 face.clip",
+              "sha256": "a63f9f0c1ec9837f859badf383d04fd7034a66c6cc3b3913559bd5d1b3d90556",
+              "bytes": 1215553,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 2/pl2 face.psd",
+              "sha256": "6a2c892bfc57fe3643be4a9b43669ba7946bb947b644325f6c70f43fe15ea70b",
+              "bytes": 1459524,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 2/pl2.clip",
+              "sha256": "6b6b672a6e4d0d1c820088157c4d9ce9722de30f1ab0122b3a73d4568f3d6ce7",
+              "bytes": 1855962,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 2/pl2.png",
+              "sha256": "349a2a58d8a6cc3372e67406ddbf457ce354a9f5682496d31d76d63bb259ccf6",
+              "bytes": 42039,
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "name": "cha 2/pl2.psd",
+              "sha256": "647cab7ed45a87bc62ba13db4269959d98661101d473db4088babe130c852606",
+              "bytes": 2178786,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 avoid.png",
+              "sha256": "a81a2ce46fc045c98e225bed1d2ae8d88ad82197486a10878a87066174ae61ee",
+              "bytes": 143642,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 blink.png",
+              "sha256": "f990d948af225ed8cc0fb3c954d413cb99b40e5cf864d30b4e0659dcff86ae63",
+              "bytes": 142747,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 concept.png",
+              "sha256": "5900f51f0db5e9d2596315b9803f346522ce4d123f0e8b7cac4c908c3b6ba2cb",
+              "bytes": 146091,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 confusion.png",
+              "sha256": "8b58d64185fa4e17cfc6b7bbf79ef2f4aaeeb7da2838ef5e3efcb552c1187422",
+              "bytes": 143176,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 doubt.png",
+              "sha256": "4c8a10ca03590c72caa107b0c047934b27e039cde52c9e57b8bfaa34fed1b9ee",
+              "bytes": 143403,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 happy.png",
+              "sha256": "090099aa37d4131213ff5f90a86bc4fbde96d1e8f195157c01ed6e85c4f2aca0",
+              "bytes": 143229,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 plot.png",
+              "sha256": "3f4311e9aab979470fa67f7e849174e9d76c9766853338c5f580b8edd1b56182",
+              "bytes": 144328,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 sad.png",
+              "sha256": "8106dc6bab40723832248d1aa42e9a3681d55029a3782a9bfecf7cb8c81d9835",
+              "bytes": 145007,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 shy.png",
+              "sha256": "0de0181fbef14d1e94d9c5a4fea5128809f12a6c0a87c025b6090c6526f17cdd",
+              "bytes": 144295,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/image/pl3 surprise.png",
+              "sha256": "717e7f4798b2c57369418780544843dda9f91e68af98727a66008406fcd44f87",
+              "bytes": 143223,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/pl3 face.clip",
+              "sha256": "53bd04b11c0e6bcfa40ee670e69597a3daa653469f7f0a779e186bcb17d52a29",
+              "bytes": 1259031,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 3/pl3 face.psd",
+              "sha256": "b8a2217f11c214137f259709054b52a92f7629ad5990102b3cc8292a8ac1c183",
+              "bytes": 1617762,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 3/pl3.clip",
+              "sha256": "4ad53a961f390aba4687dff0cd65ec53ebe4e2d5ddcbeddd5a9721022bee82f6",
+              "bytes": 1517261,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 3/pl3.png",
+              "sha256": "83fea8efd94b1cfe40463ca586e29c886eb1b32e4c3cc4c5bdb41446d26390fe",
+              "bytes": 33417,
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "name": "cha 3/pl3.psd",
+              "sha256": "ebe7bb5097e225223241e156e9d76a247fcd35e4922e1fb8dfe804fe1bf59339",
+              "bytes": 1909931,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 angry.png",
+              "sha256": "8efc6a199b8da4de54d5e564087679e92f9f6a2eb06c970da2ebda6079ccc740",
+              "bytes": 170724,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 blink.png",
+              "sha256": "47e5b8e4c68c4fad0a40b9747202f37d74caa594869e5f21cb7f79632b19b73c",
+              "bytes": 168961,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 concept.png",
+              "sha256": "a0fc54da29ec0e8a4f7dd465a0e5a3fcce46442fc4adde48b6b45a61bfa0e0db",
+              "bytes": 170895,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 happy.png",
+              "sha256": "23aa083370a84e9314ac7d5ecaa26bf9662592bd78bdb35ee848d1956cf281ba",
+              "bytes": 169838,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 normal.png",
+              "sha256": "24b42f9539fa485b1de96cd4b19aa50dca530771c497c08f3999cd25f2e20bab",
+              "bytes": 172681,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 plot.png",
+              "sha256": "dc38eebd95f89e3a3ec7dcfed8145d758daa8573e6302d4fb7432c4b89db9826",
+              "bytes": 168908,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 sad.png",
+              "sha256": "8550d74b59622a82b19c5fb11993c4d660e3fcc26ab647bacc6494b7118d79e6",
+              "bytes": 170521,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 scoff.png",
+              "sha256": "e55496032485c4cbf0df79cf5d3d4ac223ebb1bc49a8a54ac68bcdfffd747986",
+              "bytes": 169716,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 shy.png",
+              "sha256": "5479278f5d864dda0738db7b56e34687dc8edc6df5d121bda36cdacad3c1ca11",
+              "bytes": 171080,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 surprise.png",
+              "sha256": "901b5521595ef02c7f2915a44a88700d02ee8e0a3ba8e8833caf47ab20a1853b",
+              "bytes": 170174,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/image/pl4 worry.png",
+              "sha256": "24c1a589b8d2e066b8362fc7a1401af52fd160bf8a653aee64d242f597cc9409",
+              "bytes": 169713,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/pl4 face.clip",
+              "sha256": "a070e0d3bb414e83e9876cd3bba5a811bc7cac3242fd2deee2b036892a2a1a75",
+              "bytes": 1788338,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 4/pl4 face.psd",
+              "sha256": "7f7e4769c91eefc9963ca7db4182b14412e40aa67b2063934c85cf6cc23507dc",
+              "bytes": 1851162,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 4/pl4.clip",
+              "sha256": "fc9779941c9c4d281250a67e29d3221326f1c87dd417561a75eac60035fcbb0a",
+              "bytes": 2182235,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 4/pl4.png",
+              "sha256": "b232688579fb4431267bce673629a95631ca23ac32ffac1625ca4dbb6cdbd424",
+              "bytes": 36016,
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "name": "cha 4/pl4.psd",
+              "sha256": "6fffcef66c8d2410d63bbcfbb8bea78e69a8aaf5038c7d0f12f50a4147bab9b4",
+              "bytes": 2800643,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 blink.png",
+              "sha256": "ebe69c1584fae2574cc9dcfc3f40b7d81169f0d5a1144faa611662d3fe0e8a95",
+              "bytes": 122486,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 doubt.png",
+              "sha256": "7aaa49455c785837bd0ff6e01e999afa2e984bf6c9218510c755b81fb3e5aae7",
+              "bytes": 123162,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 hate.png",
+              "sha256": "75adb3c95a2b54c136ae4a21c159b82c51aa2399ebc02bd10fa8e647e76acce7",
+              "bytes": 132414,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 plot.png",
+              "sha256": "0ad05cf010c0e2573ea54de6e16e907ddcf6174d6c3d51152c757d754f14d856",
+              "bytes": 122837,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 sad.png",
+              "sha256": "886670df04c96713addce78844067e32d969a5c5388c9365cf5f1efb99eab5f6",
+              "bytes": 124893,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 scoff.png",
+              "sha256": "9320423ff9cf16e37dd2c87205de7b2337559e3d5f2db2f28a853849c52dc538",
+              "bytes": 123907,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 shy.png",
+              "sha256": "f6e382c9dbd2748c7436c8d2d46b5d5163ce86bb82ea5f5cc1258973b2dd3d02",
+              "bytes": 125675,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5 surprise.png",
+              "sha256": "13991fd5e9f87789fa39eeb899d48d381d0c13c825b775085ab48bc9ebe1216b",
+              "bytes": 123760,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/image/pl5.png",
+              "sha256": "edb91bed9f30d2cb2763f7c2ed836af80ed0fff611d1939aa8dce0713cc60c79",
+              "bytes": 123784,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/pl5 face.clip",
+              "sha256": "1971c4c3f3c1f7579e50e3a3e6d9596935b30f7681278130b0f4b6c1b8698af1",
+              "bytes": 1290711,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 5/pl5 face.psd",
+              "sha256": "9fc423932a2c493ae04db4991967b131df841fb424374ee13df51c4fe59119fd",
+              "bytes": 1683759,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "cha 5/pl5.clip",
+              "sha256": "6eb912a21c6eb351e201d76e207f5a9ed2fc7e1f3607cb8170c68b50f3fb6c83",
+              "bytes": 1444966,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "cha 5/pl5.png",
+              "sha256": "963b53816b0947625acdf2ede692a0fb0ff391b16568ab7846bc638fbf73933a",
+              "bytes": 24585,
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "name": "cha 5/pl5.psd",
+              "sha256": "996af8fbc404fad20e0bc2dbcf9cf408f60191423d13cc131e45b42b4a18d772",
+              "bytes": 2077326,
+              "width": 2000,
+              "height": 3000
+            },
+            {
+              "name": "illust.clip",
+              "sha256": "712a91753d40a9f7ad400278d051e0cc8aa4d7570ddfd4e75c35c7e5c1147e02",
+              "bytes": 4100046,
+              "width": null,
+              "height": null
+            },
+            {
+              "name": "illust.png",
+              "sha256": "fa05f83642466deb5d2f74565609526e9bdca40c5acea9cd968f190aaddf1f7a",
+              "bytes": 266449,
+              "width": 3000,
+              "height": 2000
+            },
+            {
+              "name": "illust.psd",
+              "sha256": "3c30442aba902131e56057f22018fd4c5ee118fc8ad2106d1d5abe2dc304a2f5",
+              "bytes": 3593473,
+              "width": 3000,
+              "height": 2000
+            }
+          ]
+        }
+      ],
+      "categories": [
+        "character"
+      ],
+      "packs": [
+        "school-city",
+        "mono-manga"
+      ],
+      "pieces": "5 characters; 60 expression PNGs (cha1 20 incl. variants, cha2 10, cha3 10, cha4 11, cha5 9), e.g. angry, blink, happy, sad, shy, surprise, worry, scoff; 1 group illustration.",
+      "style": "Anime/manhwa line art with flat single-hue tints (green, teal, orange, pink, grey); cha5 is grayscale.",
+      "notes": "Each character has a single body pose and the expressions change only the face. Tints are very light, so they recolour or desaturate easily. The cha2 design has an exaggerated bust, so review it before including it in a general pack."
+    },
+    {
+      "sourceId": "ambientcg-paper",
+      "title": "ambientCG Paper001–Paper004",
+      "creator": "Lennart Demes (ambientCG)",
+      "creatorUrl": "https://ambientcg.com/",
+      "sourceUrl": "https://ambientcg.com/list?q=paper",
+      "retrievedVia": "Direct (ambientcg.com API v2 full_json and /get downloads)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Each asset page (view?id=Paper00N) states all assets are released under CC0; ambientcg.com/license says the same for downloadable files.",
+      "published": "2018-01-20",
+      "humanAuthorshipEvidence": "Photo-based ('Approximation' technique) scans of real paper released 2018–2021 by a long-running CC0 texture library.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "ambientcg-paper/Paper001_2K-JPG.zip",
+          "url": "https://ambientcg.com/get?file=Paper001_2K-JPG.zip",
+          "sha256": "21b3b955d9cd8bd6c83ebac6a71f7dcbaea819d28b6a0f82a1a3805f67793dcb",
+          "bytes": 16201816,
+          "width": null,
+          "height": null,
+          "description": "White paper, fine grain. ambientCG Paper001 (2K, released 2018-01-20); zip has Color/Displacement/Normal/Roughness maps; use *_Color.jpg as page texture.",
+          "assetPage": "https://ambientcg.com/view?id=Paper001",
+          "archiveMembers": [
+            {
+              "name": "Paper001_2K-JPG_Color.jpg",
+              "sha256": "1ec1da7815c3e53e02f7f6f4c68b091dddd5d089ba9aa40ccebb7685e3032804",
+              "bytes": 1413518,
+              "width": 2048,
+              "height": 1201
+            },
+            {
+              "name": "Paper001_2K-JPG_Displacement.jpg",
+              "sha256": "579cf1f3984db5e7e210e2684179fca7d362d3e272388e283fc0ffd7166ab7b2",
+              "bytes": 1939256,
+              "width": 2048,
+              "height": 1201
+            },
+            {
+              "name": "Paper001_2K-JPG_NormalDX.jpg",
+              "sha256": "500ed139d146224c72e6ffaa787dbfe4e8c00f0f815a3c1ab48fae912be47385",
+              "bytes": 4901386,
+              "width": 2048,
+              "height": 1201
+            },
+            {
+              "name": "Paper001_2K-JPG_NormalGL.jpg",
+              "sha256": "16484650ca33080626a378f4a716099d4b24426eee4440df1339b03ec1295538",
+              "bytes": 4905427,
+              "width": 2048,
+              "height": 1201
+            },
+            {
+              "name": "Paper001_2K-JPG_Roughness.jpg",
+              "sha256": "e797c76f257b4f9ff7c50f7a7298c349e73806fb55a251f9a01436be047caf16",
+              "bytes": 1726250,
+              "width": 2048,
+              "height": 1201
+            }
+          ]
+        },
+        {
+          "name": "ambientcg-paper/Paper002_1K-JPG.zip",
+          "url": "https://ambientcg.com/get?file=Paper002_1K-JPG.zip",
+          "sha256": "15b07f4abef6960de4e8b890228cf96dbadd86522c2053b46f6eaa5000426110",
+          "bytes": 5579518,
+          "width": null,
+          "height": null,
+          "description": "Grey-brown cartonage board. ambientCG Paper002 (1K, released 2018-01-20); zip has Color/Displacement/Normal/Roughness maps; use *_Color.jpg as page texture.",
+          "assetPage": "https://ambientcg.com/view?id=Paper002",
+          "archiveMembers": [
+            {
+              "name": "Paper002_1K-JPG_Color.jpg",
+              "sha256": "15e45b65948f054d9c783dee72067b0a8029975de1b22984a2c3c084a4c6d460",
+              "bytes": 988898,
+              "width": 794,
+              "height": 1024
+            },
+            {
+              "name": "Paper002_1K-JPG_Displacement.jpg",
+              "sha256": "2c2eabeaedbf992d13d2798e076832dcb52a87847dd8b9901093f3d6622dce42",
+              "bytes": 519609,
+              "width": 794,
+              "height": 1024
+            },
+            {
+              "name": "Paper002_1K-JPG_NormalDX.jpg",
+              "sha256": "80fdb04af430a43ad59f6cc87eaa3f877082a5d8d42443bd52c1537452330582",
+              "bytes": 1224062,
+              "width": 794,
+              "height": 1024
+            },
+            {
+              "name": "Paper002_1K-JPG_NormalGL.jpg",
+              "sha256": "7d9f6f37210275cba3f72945a4d362a7fffe7465f43889b3ca725bf5dbf7954f",
+              "bytes": 1225333,
+              "width": 794,
+              "height": 1024
+            },
+            {
+              "name": "Paper002_1K-JPG_Roughness.jpg",
+              "sha256": "c54403673811acb9bfa2bb98a358b3258cf28eb1b3d2801b5d64eb2659f3e74f",
+              "bytes": 287298,
+              "width": 794,
+              "height": 1024
+            }
+          ]
+        },
+        {
+          "name": "ambientcg-paper/Paper003_2K-JPG.zip",
+          "url": "https://ambientcg.com/get?file=Paper003_2K-JPG.zip",
+          "sha256": "7939efd9c04e3da41341386730ad657034ed19dafc2211bad80e6f5182e89a2c",
+          "bytes": 7668597,
+          "width": null,
+          "height": null,
+          "description": "Creased/crumpled white paper. ambientCG Paper003 (2K, released 2018-08-30); zip has Color/Displacement/Normal/Roughness maps; use *_Color.jpg as page texture.",
+          "assetPage": "https://ambientcg.com/view?id=Paper003",
+          "archiveMembers": [
+            {
+              "name": "Paper003_2K-JPG_Color.jpg",
+              "sha256": "b4ca68a796c628944a6ab655459501b1e4d3644b9ded6e5d66e42af752421a80",
+              "bytes": 369706,
+              "width": 2048,
+              "height": 2048
+            },
+            {
+              "name": "Paper003_2K-JPG_Displacement.jpg",
+              "sha256": "ee0529af2c72f9c01ddfc8e4b4d20a5fc4dbd62ce39b3fa530aa4bee1a2666b8",
+              "bytes": 588896,
+              "width": 2048,
+              "height": 2048
+            },
+            {
+              "name": "Paper003_2K-JPG_NormalDX.jpg",
+              "sha256": "b179e8c178b901e1db80a46824f8e8bca06cb3fc9a990749fdf16ca3f924a8e6",
+              "bytes": 2532211,
+              "width": 2048,
+              "height": 2048
+            },
+            {
+              "name": "Paper003_2K-JPG_NormalGL.jpg",
+              "sha256": "bfee7dec0fc401ca05d32cd3ea737538b4694cb2dd52b0e227c27a860341eb12",
+              "bytes": 2517869,
+              "width": 2048,
+              "height": 2048
+            },
+            {
+              "name": "Paper003_2K-JPG_Roughness.jpg",
+              "sha256": "5ce98537c93acd1cad02871aee7dab79e3100ac4873546f8c00f8784c73f38a0",
+              "bytes": 409394,
+              "width": 2048,
+              "height": 2048
+            }
+          ]
+        },
+        {
+          "name": "ambientcg-paper/Paper004_1K-JPG.zip",
+          "url": "https://ambientcg.com/get?file=Paper004_1K-JPG.zip",
+          "sha256": "989536db3723c328da7fd7a1063cdf3f1e61d76622b220e790ea73f19b32109c",
+          "bytes": 7902488,
+          "width": null,
+          "height": null,
+          "description": "Brown kraft packing paper with ribbing. ambientCG Paper004 (1K, released 2021-06-27); zip has Color/Displacement/Normal/Roughness maps; use *_Color.jpg as page texture.",
+          "assetPage": "https://ambientcg.com/view?id=Paper004",
+          "archiveMembers": [
+            {
+              "name": "Paper004_1K-JPG_Color.jpg",
+              "sha256": "bd739ab300202b4138477cac34a6e11784319dcd3bd74165fe9a117a19d37c50",
+              "bytes": 1592347,
+              "width": 1024,
+              "height": 1024
+            },
+            {
+              "name": "Paper004_1K-JPG_Displacement.jpg",
+              "sha256": "6ecab04c934d26fa657af86afba4ba2cf40903a527dcb98939ce0313597b7249",
+              "bytes": 695226,
+              "width": 1024,
+              "height": 1024
+            },
+            {
+              "name": "Paper004_1K-JPG_NormalDX.jpg",
+              "sha256": "f31a42fad2e7f736b3625eeeca5ea264c93f312d32b0bbfef2d1da0479744108",
+              "bytes": 1808262,
+              "width": 1024,
+              "height": 1024
+            },
+            {
+              "name": "Paper004_1K-JPG_NormalGL.jpg",
+              "sha256": "ce9492125c294f6f19729661eb405067c6ce5f121c854e38a4ce8ed580cbd546",
+              "bytes": 1813460,
+              "width": 1024,
+              "height": 1024
+            },
+            {
+              "name": "Paper004_1K-JPG_Roughness.jpg",
+              "sha256": "e989c9032542205f67081cba2b27b14a90015e91b76594837d81c84ed30c5f08",
+              "bytes": 536961,
+              "width": 1024,
+              "height": 1024
+            }
+          ]
+        }
+      ],
+      "categories": [
+        "texture"
+      ],
+      "packs": [
+        "school-city",
+        "fantasy-action",
+        "mono-manga"
+      ],
+      "pieces": "4 paper textures: white, grey cartonage, crumpled white, brown kraft.",
+      "style": "Photographic paper surfaces.",
+      "notes": "Release dates 2018-01-20 (001, 002), 2018-08-30 (003), 2021-06-27 (004). Only *_Color.jpg is needed. The other maps, .blend, .usdc and .mtlx files are PBR extras."
+    },
+    {
+      "sourceId": "openclipart-comic-balloons-culturalibre",
+      "title": "Speech balloons (Conjunto de diferentes bocadillos de texto para cómic)",
+      "creator": "culturalibre",
+      "creatorUrl": "https://openclipart.org/artist/culturalibre",
+      "sourceUrl": "https://openclipart.org/detail/332367/speech-balloons",
+      "retrievedVia": "Direct (openclipart.org /download and /image/2000px)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Asset page JSON-LD 'license' is creativecommons.org/publicdomain/zero/1.0/.",
+      "published": "2021-07-21",
+      "humanAuthorshipEvidence": "Created 2021-07-21; SVG authored in Inkscape 0.92.3 (editable vector source).",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "openclipart-comic-balloons-culturalibre/speech-balloons.svg",
+          "url": "https://openclipart.org/download/332367",
+          "sha256": "bd7b2c1c0ded092b8b323647255c5be9dd0a79262f44a6b42bf30d3b10a24953",
+          "bytes": 256178,
+          "width": null,
+          "height": null,
+          "description": "SVG source with all balloons."
+        },
+        {
+          "name": "openclipart-comic-balloons-culturalibre/speech-balloons-2000px.png",
+          "url": "https://openclipart.org/image/2000px/332367",
+          "sha256": "9bd17da65eb865ec847dbe5186d83f97d5b84cce9e4f232296da1482df4dc864",
+          "bytes": 25213,
+          "width": 800,
+          "height": 507,
+          "description": "2000px PNG render from openclipart."
+        }
+      ],
+      "categories": [
+        "lettering"
+      ],
+      "packs": [
+        "school-city",
+        "fantasy-action",
+        "mono-manga"
+      ],
+      "pieces": "5 balloons: oval speech, square speech, rounded-rectangle speech, spiky shout burst, oval thought balloon with trailing bubbles.",
+      "style": "Classic black-outline white comic balloons.",
+      "notes": "Vector, so tails and outlines can be edited. Clean geometric outlines rather than hand-inked."
+    },
+    {
+      "sourceId": "openclipart-doodle-bubbles-kimabbott",
+      "title": "Speech and Thought Bubbles with Punctuation",
+      "creator": "KimAbbottDesign",
+      "creatorUrl": "https://openclipart.org/artist/KimAbbottDesign",
+      "sourceUrl": "https://openclipart.org/detail/299622/speech-and-thought-bubbles-with-punctuation",
+      "retrievedVia": "Direct (openclipart.org /download and /image/2000px)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Asset page JSON-LD 'license' is creativecommons.org/publicdomain/zero/1.0/.",
+      "published": "2018-03-31",
+      "humanAuthorshipEvidence": "Created 2018-03-31; description says hand-doodled with digital permanent marker; vector SVG source.",
+      "attributionText": null,
+      "files": [
+        {
+          "name": "openclipart-doodle-bubbles-kimabbott/Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation.svg",
+          "url": "https://openclipart.org/download/299622",
+          "sha256": "4d4a4f2fcff7ae092e61ab5d1cd3865d9f20970e2a69f48ea8d71987aa35c719",
+          "bytes": 346033,
+          "width": null,
+          "height": null,
+          "description": "SVG source (contains one <text> title element to remove)."
+        },
+        {
+          "name": "openclipart-doodle-bubbles-kimabbott/Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation-2000px.png",
+          "url": "https://openclipart.org/image/2000px/299622",
+          "sha256": "8c14a46d739829004aa7d7ac1ed9b59c082dad398e2a47242e1328a29b8bf3a8",
+          "bytes": 95624,
+          "width": 725,
+          "height": 366,
+          "description": "2000px PNG render from openclipart."
+        }
+      ],
+      "categories": [
+        "lettering",
+        "effect"
+      ],
+      "packs": [
+        "school-city"
+      ],
+      "pieces": "4 thought/speech cloud bubbles + heart, 2 arrows, punctuation marks (! ? quotes, brackets).",
+      "style": "Hand-drawn marker doodles with bright fills and offset outlines.",
+      "notes": "Colourful scrapbook look fits the school-city pack, not mono-manga. Strip the title text 'Permanent Marker Doodles with Punctuation / Thought & Speech Bubbles' from the SVG."
+    }
+  ],
+  "rejected": [
+    {
+      "title": "Abandoned School Backgrounds (FieraRyan)",
+      "url": "https://opengameart.org/content/abandoned-school-backgrounds",
+      "reason": "Page states images were generated by Midjourney AI."
+    },
+    {
+      "title": "Cyberpunk City Streetview Backgrounds (FieraRyan)",
+      "url": "https://opengameart.org/content/cyberpunk-city-streetview-backgrounds",
+      "reason": "Page states images were generated by Midjourney AI."
+    },
+    {
+      "title": "Ancient Library Backgrounds (FieraRyan)",
+      "url": "https://opengameart.org/content/ancient-library-backgrounds",
+      "reason": "Page states images were generated by Midjourney AI."
+    },
+    {
+      "title": "Nightclub Backgrounds (FieraRyan)",
+      "url": "https://opengameart.org/content/nightclub-backgrounds",
+      "reason": "Page states images were generated by Midjourney AI."
+    },
+    {
+      "title": "Tsukurimashyo's BGs (liltechdude)",
+      "url": "https://opengameart.org/content/tsukurimashyos-bgs",
+      "reason": "Page cites neural.love terms and model 'NL 1.0.3', so the images are AI-generated."
+    },
+    {
+      "title": "Lemmasoft Assets - Backgrounds (ShatteredReality)",
+      "url": "https://opengameart.org/content/lemmasoft-assets-backgrounds",
+      "reason": "2023 compilation by a non-author; page licence CC-BY-SA 3.0 with mixed per-zip licences; provenance per image not verifiable."
+    },
+    {
+      "title": "Tavern background (Nila122)",
+      "url": "https://opengameart.org/content/tavern-background",
+      "reason": "CC-BY-SA 3.0."
+    },
+    {
+      "title": "Forest Background Art (ramtam)",
+      "url": "https://opengameart.org/content/forest-background-art",
+      "reason": "CC-BY-SA 3.0."
+    },
+    {
+      "title": "Fortress background/storyboard image (JAP)",
+      "url": "https://opengameart.org/content/fortress-backgroundstoryboard-image",
+      "reason": "CC-BY-SA 3.0 / GPL only."
+    },
+    {
+      "title": "Autumn and Winter Village drawings (BW) (Q_x)",
+      "url": "https://opengameart.org/content/autumn-and-winter-village-drawings-bw",
+      "reason": "CC-BY-SA 3.0."
+    },
+    {
+      "title": "prison background sketch (devnewton)",
+      "url": "https://opengameart.org/content/prison-background-sketch",
+      "reason": "CC-BY-SA 3.0."
+    },
+    {
+      "title": "Fantasy Forest Backdrops (Brett Post Script)",
+      "url": "https://opengameart.org/content/fantasy-forest-backdrops",
+      "reason": "CC-BY-SA 4.0 (and posted 2023)."
+    },
+    {
+      "title": "mushroom forest background art (idlelegends)",
+      "url": "https://opengameart.org/content/mushroom-forest-background-art-hand-painted",
+      "reason": "Licence list mixes CC-BY with CC-BY-SA 3.0/4.0; posted Oct 2025."
+    },
+    {
+      "title": "Vector art anime facial expressions (Julius)",
+      "url": "https://opengameart.org/content/vector-art-anime-facial-expressions",
+      "reason": "CC-BY-SA 3.0 / GPL 2.0."
+    },
+    {
+      "title": "Japanese style simple backgrounds (Oyasumi)",
+      "url": "https://opengameart.org/content/japanese-style-simple-backgrounds",
+      "reason": "Posted 2025-04-14 with no source files or creator history to show human authorship."
+    },
+    {
+      "title": "Japanese Room (HachiStudio)",
+      "url": "https://opengameart.org/content/japanese-room",
+      "reason": "Posted 2023-09-27 with no description or source files; human authorship not verifiable."
+    },
+    {
+      "title": "Visual Novel House Backgrounds (spiral atlas)",
+      "url": "https://opengameart.org/content/visual-novel-house-backgrounds",
+      "reason": "Posted 2024-11-29; no pre-2022 publication or source files verified."
+    },
+    {
+      "title": "Visual Novel Character Trio (Brett Post Script)",
+      "url": "https://opengameart.org/content/visual-novel-character-trio",
+      "reason": "Posted 2023-04-18; 'old project' claim not backed by dates or source files."
+    },
+    {
+      "title": "Visual Novel characters (halloween pack) (madaidr)",
+      "url": "https://opengameart.org/content/visual-novel-characters-halloween-pack",
+      "reason": "Uploader credits a different artist (DastashIArt); uploader's right to license not verifiable."
+    },
+    {
+      "title": "Mixed Fantasy Backgrounds (ulfus)",
+      "url": "https://opengameart.org/content/mixed-fantasy-backgrounds",
+      "reason": "Commissioned from a DeviantArt artist (olracadejup) and released by the commissioner; rights transfer not verifiable."
+    },
+    {
+      "title": "Mouse-Drawn Backdrops (XCVG)",
+      "url": "https://opengameart.org/content/mouse-drawn-backdrops",
+      "reason": "Licence fine (CC0, 2019) but author calls them mostly low quality; preview confirms MSPaint look, unsuitable."
+    },
+    {
+      "title": "Male sprite for visual novels (LisadiKaprio)",
+      "url": "https://opengameart.org/content/male-sprite-for-visual-novels",
+      "reason": "Licence fine (CC-BY 4.0) but the set is built around nude/unclothed variants; not suitable for a general catalog without curation."
+    },
+    {
+      "title": "Server Room (Technopeasant)",
+      "url": "https://opengameart.org/content/server-room",
+      "reason": "Edited photograph from Commons, not illustration; posted 2023."
+    },
+    {
+      "title": "Bedroom (cemkalyoncu)",
+      "url": "https://opengameart.org/content/bedroom-0",
+      "reason": "3D Blender scene, not 2D illustrated art."
+    },
+    {
+      "title": "Speech balloons (liftarn, openclipart 325620)",
+      "url": "https://openclipart.org/detail/325620/speech-balloons",
+      "reason": "Re-upload of publicdomainvectors.org material by a non-author; original author/provenance unclear."
+    },
+    {
+      "title": "Speech balloons for comics (liftarn, openclipart 326848)",
+      "url": "https://openclipart.org/detail/326848/speech-balloons-for-comics",
+      "reason": "Re-upload of publicdomainvectors.org material by a non-author; original author/provenance unclear."
+    },
+    {
+      "title": "Commons Category:Gazu Hyakki Yagyō (Sekien scans)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Gazu_Hyakki_Yagy%C5%8D",
+      "reason": "Public domain but scans are ~400×520 px with mixed sourcing; replaced by the Met 2013.803 Sekien scans."
+    },
+    {
+      "title": "Commons speech-balloon categories (Empty SVG speech balloons, Spiky/Thought balloons)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Empty_SVG_speech_balloons",
+      "reason": "Mostly single icons under CC-BY-SA/GPL or photos; no coherent CC0/CC-BY hand-drawn set."
+    }
+  ]
+}
