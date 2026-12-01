@@ -1,5 +1,5 @@
 import type { Draft } from 'immer';
-import { layerBase, type ID, type Layer } from './types';
+import { layerBase, PANEL_WIDTH, type AssetMeta, type ID, type Layer } from './types';
 
 /** Deep copy that also works on Immer drafts. */
 export const clone = <T,>(x: T): T => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
@@ -69,3 +69,9 @@ export function cloneLayers(layers: Layer[], newId: (p: string) => ID, remap: (l
 
 export const paintLayer = (id: ID, name: string): Layer => ({ ...layerBase(id, name), kind: 'paint', tiles: {}, detachedFrom: null });
 export const groupLayer = (id: ID, name: string, children: Layer[] = []): Layer => ({ ...layerBase(id, name), kind: 'group', children, collapsed: false, blend: 'normal' });
+
+export function panelImageLayer(id: ID, asset: AssetMeta, panelHeight: number, offset = 0): Extract<Layer, { kind: 'image' }> {
+  const scale = Math.min(1, 400 / asset.width, Math.min(400, panelHeight) / asset.height);
+  return { ...layerBase(id, asset.name), kind: 'image', asset: asset.hash, space: 'panel',
+    x: PANEL_WIDTH / 2 + offset, y: panelHeight / 2 + offset, scale, rotation: 0, flipX: false };
+}

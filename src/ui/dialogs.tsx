@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { newId, previewContinuityEvent, previewDeletePanel, previewSceneChange, type Command } from '../domain/commands';
-import { layerBase, type AssetMeta, type AssetRole, type ID, type LookField, type Project } from '../domain/types';
+import { artInsertIndex, findLayer, panelImageLayer } from '../domain/layers';
+import { type AssetMeta, type ID, type LookField, type Project } from '../domain/types';
 import { evaluateContinuity, locatePanel, type ContinuityIssue } from '../domain/resolve';
 import { validateUpload, type ValidatedImage } from '../persistence/images';
 import { autoMapSpeakers, parseScript, previewToBeats, SAMPLE_SCRIPT, unresolvedCount, type ImportPreview, type PreviewLine } from '../script/parse';
@@ -586,55 +587,90 @@ export function SplitDialog({ store, lineId, onClose }: { store: EditorStore; li
 
 // ---------- Assets (backgrounds, props, image layers) ----------
 
-export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: () => void }) {
+export function AssetDialog({ store, imagesOnly, onClose, onCatalog }: {
+  store: EditorStore; imagesOnly?: boolean; onClose: () => void; onCatalog: () => void;
+}) {
   const project = useEditor(store, (s) => s.project);
   const panelId = useEditor(store, (s) => s.panelId);
   const sceneId = useEditor(store, (s) => s.sceneId);
-  const [img, setImg] = useState<ValidatedImage | null>(null);
+  const [images, setImages] = useState<(ValidatedImage & { name: string })[]>([]);
+  const [loading, setLoading] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<'background' | 'prop' | 'image'>('image');
   const [name, setName] = useState('');
   const [propId, setPropId] = useState<string>('__new');
   const [backdropScope, setBackdropScope] = useState(panelId ? 'panel' : 'scene');
-  const onFile = async (f?: File) => {
-    if (!f) return;
+  const img = images.length === 1 ? images[0] : null;
+
+  useEffect(() => {
+    if (!img) { setUrl(null); return; }
+    const preview = URL.createObjectURL(img.blob);
+    setUrl(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [img]);
+
+  const onFiles = async (files: File[]) => {
+    setImages([]);
     setError(null);
+    setLoading(true);
     try {
-      const v = await validateUpload(f);
-      setImg(v);
-      setUrl(URL.createObjectURL(v.blob));
-      setName(f.name.replace(/\.[^.]+$/, ''));
+      const validated = [];
+      for (const file of files) {
+        const image = await validateUpload(file);
+        validated.push({ ...image, name: file.name.replace(/\.[^.]+$/, '').trim().slice(0, 200) || 'Image' });
+      }
+      if (validated.length > 1) setRole('image');
+      setName(validated[0]?.name ?? '');
+      setImages(validated);
     } catch (e) {
-      setImg(null);
       setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
     }
   };
   const add = () => {
-    if (!img) return;
-    store.assets.add(img.hash, img.blob);
-    const meta: AssetMeta = { hash: img.hash, role: role as AssetRole, mime: img.mime as AssetMeta['mime'], width: img.width, height: img.height, name: name.trim() || 'Image', provenance: 'Uploaded by the author', anchors: role === 'prop' ? { hand: { x: img.width / 2, y: img.height / 2 } } : {} };
-    const cmds: Command[] = [{ type: 'registerAsset', meta }];
-    if (role === 'background') {
-      if (panelId && backdropScope === 'panel') cmds.push({ type: 'setPanelBackdrop', panelId, asset: img.hash });
-      else cmds.push({ type: 'setSceneBackdrop', sceneId, backgroundAsset: img.hash, scope: 'scene' });
+    if (!images.length || (role === 'image' && !panelId)) return;
+    const panel = panelId ? project.panels[panelId] : null;
+    const selection = store.getState().selection;
+    const active = panel && selection?.kind === 'layer' ? findLayer(panel.layers, selection.layerId) : null;
+    const index = active ? active.index + 1 : panel ? artInsertIndex(panel.layers) : 0;
+    const commands: Command[] = [];
+    let lastLayerId: ID | undefined;
+    for (const [i, image] of images.entries()) {
+      const meta: AssetMeta = {
+        hash: image.hash, role, mime: image.mime as AssetMeta['mime'], width: image.width, height: image.height,
+        name: img ? name.trim() || 'Image' : image.name, provenance: 'Uploaded by the author',
+        anchors: role === 'prop' ? { hand: { x: image.width / 2, y: image.height / 2 } } : {},
+      };
+      store.assets.add(image.hash, image.blob);
+      commands.push({ type: 'registerAsset', meta });
+      if (role === 'image' && panel) {
+        const offset = Math.min(i, 5) * 12;
+        const layer = panelImageLayer(newId('ly'), meta, panel.height, offset);
+        commands.push({ type: 'addLayer', panelId: panel.id, layer, parentId: active?.parentId, index: index + i });
+        lastLayerId = layer.id;
+      } else if (role === 'background') {
+        if (panelId && backdropScope === 'panel') commands.push({ type: 'setPanelBackdrop', panelId, asset: image.hash });
+        else commands.push({ type: 'setSceneBackdrop', sceneId, backgroundAsset: image.hash, scope: 'scene' });
+      } else if (role === 'prop') {
+        if (propId === '__new') commands.push({ type: 'addProp', name: meta.name, asset: image.hash });
+        else commands.push({ type: 'updateProp', propId, patch: { asset: image.hash } });
+      }
     }
-    if (role === 'prop') {
-      if (propId === '__new') cmds.push({ type: 'addProp', name: meta.name, asset: img.hash });
-      else cmds.push({ type: 'updateProp', propId, patch: { asset: img.hash } });
+    const label = images.length > 1 ? `Add ${images.length} image layers` : 'Add artwork';
+    const result = store.dispatch({ type: 'batch', label, commands });
+    if (!result.ok) { setError(result.error); return; }
+    if (lastLayerId) {
+      store.selectLayer(lastLayerId);
+      if (imagesOnly) store.setTool({ tool: 'move' });
     }
-    if (role === 'image' && panelId) {
-      const s = Math.min(1, 400 / img.width, 400 / img.height);
-      cmds.push({ type: 'addLayer', panelId, layer: { ...layerBase(newId('ly'), meta.name), kind: 'image', asset: img.hash, space: 'panel', x: 400, y: project.panels[panelId].height / 2, scale: +s.toFixed(3), rotation: 0, flipX: false } });
-    }
-    if (store.dispatch({ type: 'batch', label: 'Add artwork', commands: cmds }).ok) {
-      if (role === 'background' && panelId && backdropScope === 'panel') store.selectBackground(panelId);
-      onClose();
-    }
+    if (role === 'background' && panelId && backdropScope === 'panel') store.selectBackground(panelId);
+    onClose();
   };
   return (
     <Modal
-      title="Add artwork"
+      title={imagesOnly ? "Add image layers" : "Add artwork"}
       onClose={onClose}
       size="wide"
       footer={
@@ -642,15 +678,21 @@ export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: (
           <button className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn primary" disabled={!img || (role === 'image' && !panelId)} onClick={add}>
-            Add
+          <button className="btn primary" disabled={!images.length || loading || (role === 'image' && !panelId)} onClick={add}>
+            {images.length > 1 ? `Add ${images.length} layers` : 'Add'}
           </button>
         </>
       }
     >
-      <p className="muted small">PNG, JPEG or WebP, up to 8 MiB and 4096 pixels per side. Replacing art adds a new image and leaves the old one untouched. To add a character, use the Cast panel.</p>
-      <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose an image file" onChange={(e) => onFile(e.target.files?.[0])} />
-      {error && <div className="notice error">{error}</div>}
+      <p className="muted small">Choose one or more PNG, JPEG or WebP files. Select multiple files to add each one on its own layer. Up to 8 MiB and 4096 pixels per side per file.</p>
+      <div className="row">
+        <input type="file" multiple accept="image/png,image/jpeg,image/webp" aria-label="Choose image files" disabled={loading}
+          onChange={(e) => { const files = Array.from(e.currentTarget.files ?? []); e.currentTarget.value = ''; void onFiles(files); }} />
+        {imagesOnly && !images.length && !loading && <button className="btn sm" onClick={onCatalog}>Browse artwork catalog…</button>}
+      </div>
+      {loading && <p role="status">Reading images…</p>}
+      {error && <div className="notice error" role="alert">{error}</div>}
+      {images.length > 1 && <ul aria-label="Image layers to add">{images.map((image, i) => <li key={i}>{image.name} · {image.width}×{image.height}</li>)}</ul>}
       {img && url && (
         <div className="grid2">
           <div className="checker" style={{ borderRadius: 8, display: 'grid', placeItems: 'center', minHeight: 240 }}>
@@ -662,16 +704,16 @@ export function AssetDialog({ store, onClose }: { store: EditorStore; onClose: (
             </p>
             <div className="field">
               <label htmlFor="as-name">Name</label>
-              <input id="as-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
+              <input id="as-name" maxLength={200} type="text" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
-            <div className="field">
+            {!imagesOnly && <div className="field">
               <label htmlFor="as-role">Use as</label>
               <select id="as-role" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
                 <option value="image">Image layer in this panel</option>
                 <option value="background">Background</option>
                 <option value="prop">Prop art</option>
               </select>
-            </div>
+            </div>}
             {role === 'background' && panelId && <label>Apply backdrop to
               <select value={backdropScope} onChange={(e) => setBackdropScope(e.target.value)}><option value="panel">Selected panel</option><option value="scene">Whole scene</option></select>
             </label>}

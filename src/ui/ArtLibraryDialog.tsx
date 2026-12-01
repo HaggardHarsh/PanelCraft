@@ -13,6 +13,7 @@ const TABS: { kind: ArtKind; label: string }[] = [
 ];
 
 const MODE_TEXT: Record<InsertMode, string> = {
+  'image-layer': 'Adds this artwork as a separate image layer in the selected panel.',
   'scene-backdrop': 'Sets the backdrop for every panel in this scene. It moves with each panel’s camera.',
   'panel-background': 'Fills this panel behind the characters, replacing the backdrop here only.',
   overlay: 'Adds a layer over the characters and under the lettering in this panel.',
@@ -30,7 +31,7 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
   const [art, setArt] = useState<ArtPiece[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [target, setTarget] = useState(panelId ? 'panel' : 'scene');
+  const [target, setTarget] = useState<'panel' | 'scene' | 'layer'>(panelId ? 'panel' : 'scene');
   const [scope, setScope] = useState<'scene' | 'location'>('scene');
   const scene = project.scenes[sceneId];
   const location = scene?.locationId ? project.locations[scene.locationId] : null;
@@ -45,7 +46,8 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
   useEffect(() => () => thumbs.forEach((u) => URL.revokeObjectURL(u)), [thumbs]);
   const items = art.filter((a) => a.kind === kind);
   const piece = art.find((a) => a.key === picked) ?? null;
-  const mode = piece?.kind === 'backdrop' && target === 'panel' ? 'panel-background' : piece && lib ? lib.defaultMode(piece) : null;
+  const backdropModes = { panel: 'panel-background', scene: 'scene-backdrop', layer: 'image-layer' } as const;
+  const mode = piece?.kind === 'backdrop' ? backdropModes[target] : piece && lib ? lib.defaultMode(piece) : null;
   const needsPanel = mode !== null && mode !== 'scene-backdrop' && !panelId;
 
   const insert = async () => {
@@ -58,6 +60,10 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
       const r = store.dispatch({ type: 'batch', label, commands });
       if (r.ok) {
         if (piece.kind === 'backdrop' && panelId && target === 'panel') store.selectBackground(panelId);
+        if (mode === 'image-layer') {
+          const added = commands.find((command) => command.type === 'addLayer');
+          if (added && store.getState().panelId === added.panelId) store.selectLayer(added.layer.id);
+        }
         store.toast(`${label}.`);
         onClose();
       }
@@ -93,7 +99,11 @@ export function ArtLibraryDialog({ store, initialKind = 'backdrop', onClose }: {
         ))}
       </div>
       {piece?.kind === 'backdrop' && panelId && <label>Apply backdrop to
-        <select value={target} onChange={(e) => setTarget(e.target.value)}><option value="panel">Selected panel</option><option value="scene">Whole scene</option></select>
+        <select value={target} onChange={(e) => setTarget(e.target.value as typeof target)}>
+          <option value="panel">Selected panel</option>
+          <option value="layer">New image layer</option>
+          <option value="scene">Whole scene</option>
+        </select>
       </label>}
       {mode === 'scene-backdrop' && location && sharedWith.length > 0 && (
         <fieldset className="card row" style={{ gap: 14 }} aria-label="Backdrop scope">

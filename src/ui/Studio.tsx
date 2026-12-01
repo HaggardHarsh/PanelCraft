@@ -58,9 +58,9 @@ type DialogState =
   | { kind: 'resolve'; issueId: string }
   | { kind: 'continuity' }
   | { kind: 'split'; lineId: ID }
-  | { kind: 'asset' }
+  | { kind: 'asset'; imagesOnly?: boolean }
   | { kind: 'art'; initial?: ArtKind }
-  | { kind: 'catalog'; initial?: CatalogCategory; backdropScope?: 'panel' | 'scene'; keepOpen?: boolean }
+  | { kind: 'catalog'; initial?: CatalogCategory; backdropScope?: 'panel' | 'scene' | 'layer'; keepOpen?: boolean }
   | { kind: 'about' }
   | { kind: 'create'; source: CreateSource; target: CreateTarget }
   | { kind: 'sheet'; characterId: ID }
@@ -789,7 +789,7 @@ export function Studio({
               </div>
             </aside>
             {stage}
-            <LayersDock layers={<LayersPanel store={store} />} properties={<Inspector store={store} actions={actions} />} />
+            <LayersDock layers={<LayersPanel store={store} onAddImages={() => setDialog({ kind: 'asset', imagesOnly: true })} />} properties={<Inspector store={store} actions={actions} />} />
           </ResizableWorkspace>
         )}
         {workspace === 'publish' && <Publish store={store} renderer={renderer} />}
@@ -859,7 +859,8 @@ export function Studio({
         <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />
       )}
       {dialog?.kind === 'split' && <SplitDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'asset' && <AssetDialog store={store} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'asset' && <AssetDialog store={store} imagesOnly={dialog.imagesOnly} onClose={() => setDialog(null)}
+        onCatalog={() => setDialog({ kind: 'catalog', initial: 'background', backdropScope: 'layer', keepOpen: true })} />}
       {dialog?.kind === 'catalog' && <CatalogDialog store={store} backdropScope={dialog.backdropScope} keepOpen={dialog.keepOpen} initial={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'art' && <ArtLibraryDialog store={store} initialKind={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'about' && <AboutDialog onClose={() => setDialog(null)} />}

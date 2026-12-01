@@ -1,7 +1,7 @@
 // Built-in art library: turns generated SVG art into content-addressed assets and the commands that
 // use them (characters, backdrops, panel effects, overlays, props). Everything goes through commands.
 import { newId, type Command } from '../domain/commands';
-import { artInsertIndex, findLayer } from '../domain/layers';
+import { artInsertIndex, findLayer, panelImageLayer } from '../domain/layers';
 import { layerBase, SCENE_HEIGHT, SCENE_WIDTH, type AssetMeta, type BlendMode, type ID, type Layer, type Look, type Project } from '../domain/types';
 import { sha256Hex } from '../persistence/hash';
 import { ART, artByKey, type ArtPiece } from './art/backdrops';
@@ -94,7 +94,7 @@ export async function buildCharacter(design: CharacterDesign, opts: { id?: ID; n
 
 // ---------------------------------------------------------------- inserting library art
 
-export type InsertMode = 'scene-backdrop' | 'panel-background' | 'overlay' | 'prop' | 'creature';
+export type InsertMode = 'image-layer' | 'scene-backdrop' | 'panel-background' | 'overlay' | 'prop' | 'creature';
 
 export function defaultMode(a: ArtPiece): InsertMode {
   return a.kind === 'backdrop' ? 'scene-backdrop' : a.kind === 'effect' ? 'panel-background' : a.kind === 'overlay' ? 'overlay' : a.kind === 'prop' ? 'prop' : 'creature';
@@ -123,7 +123,10 @@ export function insertArtCommands(project: Project, a: ArtPiece, meta: AssetMeta
   const layerId = opts.layerId ?? newId('ly');
   let layer: Layer;
   let index: number;
-  if (mode === 'creature') {
+  if (mode === 'image-layer') {
+    layer = panelImageLayer(layerId, meta, panel.height);
+    index = artInsertIndex(panel.layers);
+  } else if (mode === 'creature') {
     const s = Math.min(1, (SCENE_HEIGHT * 0.8) / meta.height);
     layer = { ...layerBase(layerId, a.name), kind: 'image', asset: meta.hash, space: 'scene', x: SCENE_WIDTH / 2, y: SCENE_HEIGHT - 30 - (meta.height * s) / 2, scale: s, rotation: 0, flipX: false };
     const bg = panel.layers.findIndex((l) => l.kind === 'background');
@@ -140,5 +143,5 @@ export function insertArtCommands(project: Project, a: ArtPiece, meta: AssetMeta
     }
   }
   if (findLayer(panel.layers, layerId)) throw new Error('That layer already exists.');
-  return { label: `${mode === 'overlay' ? 'Overlay' : mode === 'creature' ? 'Add' : 'Panel background'}: ${a.name}`, commands: [...reg, { type: 'addLayer', panelId: panel.id, layer, index }] };
+  return { label: `${mode === 'image-layer' ? 'Image layer' : mode === 'overlay' ? 'Overlay' : mode === 'creature' ? 'Add' : 'Panel background'}: ${a.name}`, commands: [...reg, { type: 'addLayer', panelId: panel.id, layer, index }] };
 }

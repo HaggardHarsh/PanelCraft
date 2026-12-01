@@ -1,6 +1,6 @@
 // Open artwork catalog client: manifest, verified downloads, offline packs, insertion and credits.
 import { newId, type Command } from '../domain/commands';
-import { artInsertIndex, findLayerWhere } from '../domain/layers';
+import { artInsertIndex, findLayerWhere, panelImageLayer } from '../domain/layers';
 import { layerBase, SCENE_HEIGHT, SCENE_WIDTH, type AssetLicense, type AssetMeta, type ID, type Project } from '../domain/types';
 import { sha256Hex } from '../persistence/hash';
 import type { CatalogArt, CatalogEntry, CatalogKitVariant, CatalogManifest } from './types';
@@ -109,7 +109,8 @@ function assetMeta(m: CatalogManifest, e: CatalogEntry, art: CatalogArt, role: A
 const reg = (p: Project, meta: AssetMeta): Command[] => (p.assets[meta.hash] ? [] : [{ type: 'registerAsset', meta }]);
 
 export interface InsertTarget {
-  backdropScope?: 'panel' | 'scene';
+  asImageLayer?: boolean;
+  backdropScope?: 'panel' | 'scene' | 'layer';
   sceneId: ID;
   panelId: ID | null;
 }
@@ -123,6 +124,14 @@ const FIGURE_HEIGHT = 470;
  */
 export function catalogInsertCommands(p: Project, m: CatalogManifest, e: CatalogEntry, t: InsertTarget, variant?: CatalogKitVariant): { label: string; commands: Command[] } {
   const scene = p.scenes[t.sceneId];
+  if (t.asImageLayer || (e.category === 'background' && t.backdropScope === 'layer')) {
+    if (!t.panelId) throw new Error('Select a panel first.');
+    const panel = p.panels[t.panelId];
+    const art = variant?.art ?? e.art ?? e.kit!.variants[0].art;
+    const meta = assetMeta(m, e, art, e.category === 'background' ? 'background' : 'image');
+    const layer = panelImageLayer(newId('ly'), meta, panel.height);
+    return { label: `Image layer: ${e.name}`, commands: [...reg(p, meta), { type: 'addLayer', panelId: panel.id, layer, index: artInsertIndex(panel.layers) }] };
+  }
   if (e.category === 'background') {
     const meta = assetMeta(m, e, e.art!, 'background');
     if (t.panelId && t.backdropScope !== 'scene') {

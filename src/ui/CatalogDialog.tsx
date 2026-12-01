@@ -35,7 +35,7 @@ export function CatalogDialog({
   store: EditorStore;
   initial?: CatalogCategory | 'all';
   keepOpen?: boolean;
-  backdropScope?: 'scene' | 'panel';
+  backdropScope?: 'scene' | 'panel' | 'layer';
   onClose: () => void;
 }) {
   const panelId = useEditor(store, (s) => s.panelId);
@@ -52,7 +52,7 @@ export function CatalogBrowser({
   initial?: CatalogCategory | 'all';
   initialEntry?: string;
   onClose: () => void;
-  editor?: { store: EditorStore; sceneId: string; panelId: string | null; backdropScope?: 'scene' | 'panel'; keepOpen?: boolean };
+  editor?: { store: EditorStore; sceneId: string; panelId: string | null; backdropScope?: 'scene' | 'panel' | 'layer'; keepOpen?: boolean };
 }) {
   const panelId = editor?.panelId;
   const resultsId = useId();
@@ -69,7 +69,7 @@ export function CatalogBrowser({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [insertMessage, setInsertMessage] = useState('');
   const [darkPreview, setDarkPreview] = useState(false);
-  const [scope, setScope] = useState<'scene' | 'panel'>(editor?.backdropScope ?? (panelId ? 'panel' : 'scene'));
+  const [scope, setScope] = useState<'scene' | 'panel' | 'layer'>(editor?.backdropScope ?? (panelId ? 'panel' : 'scene'));
   const [variant, setVariant] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [offline, setOffline] = useState<Record<string, boolean>>({});
@@ -110,18 +110,27 @@ export function CatalogBrowser({
       setVariant(0);
     }
   }, [picked, shown]);
-  const needsPanel = picked && !['background', 'prop', 'character'].includes(picked.category);
+  const asImageLayer = editor?.backdropScope === 'layer';
+  const needsPanel = asImageLayer || picked && !['background', 'prop', 'character'].includes(picked.category);
   const insert = async () => {
     if (!m || !picked || !editor) return;
     const { store, sceneId, panelId, keepOpen } = editor;
     setBusy('insert');
     setError(null);
     try {
-      for (const a of entryArts(picked)) if (!store.assets.has(a.sha256)) store.assets.add(a.sha256, await fetchArt(a));
       const v: CatalogKitVariant | undefined = picked.kit?.variants[variant];
-      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope }, v);
+      const assets = asImageLayer ? [v?.art ?? picked.art ?? picked.kit!.variants[0].art] : entryArts(picked);
+      for (const a of assets) if (!store.assets.has(a.sha256)) store.assets.add(a.sha256, await fetchArt(a));
+      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope, asImageLayer }, v);
       if (store.dispatch({ type: 'batch', label, commands }).ok) {
         if (picked.category === 'background' && scope === 'panel' && panelId) store.selectBackground(panelId);
+        if (asImageLayer || (picked.category === 'background' && scope === 'layer')) {
+          const added = commands.find((command) => command.type === 'addLayer');
+          if (added && store.getState().panelId === added.panelId) {
+            store.selectLayer(added.layer.id);
+            if (asImageLayer) store.setTool({ tool: 'move' });
+          }
+        }
         store.toast(`${label}. Its licence record was copied into this comic.`);
         if (keepOpen) setInsertMessage(label + ' inserted');
         else onClose();
@@ -162,7 +171,7 @@ export function CatalogBrowser({
               onClick={() => void insert()}
               title={needsPanel && !panelId ? 'Select a panel first' : undefined}
             >
-              {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} Insert
+              {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} {asImageLayer ? 'Add image layer' : 'Insert'}
             </button>
           )}
         </>
@@ -289,12 +298,13 @@ export function CatalogBrowser({
                   <button className="btn sm" aria-pressed={darkPreview} onClick={() => setDarkPreview(!darkPreview)}>
                     Dark preview background
                   </button>
-                  {picked.category === 'background' && panelId && (
+                  {picked.category === 'background' && panelId && !asImageLayer && (
                     <label>
                       Apply backdrop to{' '}
                       <select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
                         <option value="scene">Whole scene</option>
                         <option value="panel">Selected panel</option>
+                        <option value="layer">New image layer</option>
                       </select>
                     </label>
                   )}
