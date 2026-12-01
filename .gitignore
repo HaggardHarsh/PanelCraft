@@ -10,3 +10,8 @@ test-results
 catalog/raw/
 catalog/notes/
 scripts/__pycache__/
+
+# Local secrets (API keys). Never commit these.
+.env
+.env.*
+!.env.example

@@ -13,10 +13,11 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
     "test": "vitest --run",
     "e2e": "playwright test",
-    "server": "node --no-warnings server/main.ts",
-    "ai:smoke": "node --no-warnings server/smoke.ts",
-    "ai:approve": "node --no-warnings server/smoke.ts --approve",
-    "perf": "PERF=1 playwright test e2e/perf.spec.ts --reporter=line"
+    "server": "node --env-file-if-exists=.env --no-warnings server/main.ts",
+    "ai:smoke": "node --env-file-if-exists=.env --no-warnings server/smoke.ts",
+    "ai:approve": "node --env-file-if-exists=.env --no-warnings server/smoke.ts --approve",
+    "perf": "PERF=1 playwright test e2e/perf.spec.ts --reporter=line",
+    "start:ai": "npm run build && npm run server"
   },
   "dependencies": {
     "@fontsource/bangers": "^5.3.0",
