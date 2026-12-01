@@ -137,3 +137,48 @@ test('crop an inserted character by dragging an edge, then restore the full figu
   await crop.selectOption('none');
   await expect.poll(async () => (await pixels()) === full).toBe(true);
 });
+
+test('resize a cropped character on the canvas and undo the entire drag', async ({ page }) => {
+  await newComic(page, 'Vertical episode', true);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await insertFromCatalog(page, 'Cast', 'kuudere');
+  await page.locator('.layer-row', { hasText: 'Kuudere student' }).click();
+  await page.getByLabel('Crop', { exact: true }).selectOption('head');
+  const scale = page.getByRole('spinbutton', { name: 'Scale', exact: true });
+  const initialScale = await scale.inputValue();
+  const startDrag = async (corner: string, ratio: number) => {
+    const handle = page.locator(`[data-resize-corner="${corner}"]`);
+    await handle.scrollIntoViewIfNeeded();
+    const box = (await page.locator('.canvas-overlay .sel-box').boundingBox())!;
+    const h = (await handle.boundingBox())!;
+    const x = h.x + h.width / 2;
+    const y = h.y + h.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + box.width * ratio * (corner.endsWith('right') ? 1 : -1),
+      y + box.height * ratio * (corner.startsWith('bottom') ? 1 : -1), { steps: 5 });
+    await expect.poll(async () => (await page.locator('.sel-box').boundingBox())!.width / box.width).toBeCloseTo(1 + ratio, 1);
+  };
+  await page.getByRole('button', { name: 'Panel', exact: true }).click();
+  const pixels = () => page.locator('.canvas-base').evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  const original = await pixels();
+  await startDrag('bottom-right', 0.25);
+  await expect.poll(async () => (await pixels()) !== original).toBe(true);
+  expect(await scale.inputValue()).toBe(initialScale);
+  await page.mouse.up();
+  expect(Number(await scale.inputValue())).toBeCloseTo(Number(initialScale) * 1.25, 1);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(scale).toHaveValue(initialScale);
+  await expect(page.getByLabel('Crop', { exact: true })).toHaveValue('head');
+
+  await page.getByRole('button', { name: 'Episode', exact: true }).click();
+  await startDrag('top-left', -0.3);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(scale).toHaveValue(initialScale);
+  await startDrag('top-left', -0.3);
+  await page.mouse.up();
+  expect(Number(await scale.inputValue())).toBeCloseTo(Number(initialScale) * 0.7, 1);
+  await page.getByRole('checkbox', { name: 'Lock', exact: true }).check();
+  await expect(page.locator('[data-resize-corner]')).toHaveCount(0);
+});

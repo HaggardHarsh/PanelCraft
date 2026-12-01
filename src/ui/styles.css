@@ -199,6 +199,8 @@ input[aria-invalid='true'] { border-color: var(--err); background: var(--err-sof
 .canvas-base, .canvas-live, .canvas-overlay { position: absolute; inset: 0; display: block; }
 .canvas-live, .canvas-overlay { pointer-events: none; }
 .canvas-overlay { overflow: visible; }
+.character-resize-handle { pointer-events: all; }
+.character-resize-handle .handle-mark { fill: var(--panel); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .sel-box { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 6 4; }
 .move-ghost { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ants { fill: none; stroke: #000; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 5 5; }
