@@ -1,9 +1,10 @@
 import { Download, Heart, Loader2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { catalogInsertCommands, downloadPack, entryArts, favorites, fetchArt, isPackOffline, loadManifest, thumbUrl, toggleFavorite } from '../catalog/client';
 import type { CatalogCategory, CatalogEntry, CatalogKitVariant, CatalogManifest } from '../catalog/types';
 import { HOME_ART } from '../assets/homeArt';
+import { ChoiceTabs } from './ChoiceTabs';
 import { Modal } from './common';
 
 const CATEGORY_LABEL: Record<CatalogCategory, string> = {
@@ -15,6 +16,12 @@ const CATEGORY_LABEL: Record<CatalogCategory, string> = {
   lettering: 'Balloons & SFX',
   texture: 'Paper & texture',
 };
+const categoryChoices = [
+  { value: 'all', label: 'All' },
+  { value: 'favorites', label: 'Favorites' },
+  ...(Object.keys(CATEGORY_LABEL) as CatalogCategory[]).map((value) => ({ value, label: CATEGORY_LABEL[value] })),
+] as const;
+
 const LICENSE_LABEL: Record<string, string> = { 'CC0-1.0': 'CC0 1.0', 'CC-BY-3.0': 'CC BY 3.0', 'CC-BY-4.0': 'CC BY 4.0', 'public-domain': 'Public domain' };
 
 /** Open artwork catalog: human-made art under CC0, CC BY or public domain, with its licence record. */
@@ -46,6 +53,7 @@ export function CatalogBrowser({
   editor?: { store: EditorStore; sceneId: string; panelId: string | null; keepOpen?: boolean };
 }) {
   const panelId = editor?.panelId;
+  const resultsId = useId();
   const [m, setM] = useState<CatalogManifest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -206,13 +214,7 @@ export function CatalogBrowser({
               <option value="mono">Monochrome</option>
             </select>
           </div>
-          <div className="art-tabs" role="tablist" aria-label="Category">
-            {(['all', 'favorites', ...Object.keys(CATEGORY_LABEL)] as const).map((c) => (
-              <button key={c} role="tab" aria-selected={cat === c} className={`btn sm ${cat === c ? 'primary' : ''}`} onClick={() => setCat(c as typeof cat)}>
-                {c === 'all' ? 'All' : c === 'favorites' ? 'Favorites' : CATEGORY_LABEL[c as CatalogCategory]}
-              </button>
-            ))}
-          </div>
+          <ChoiceTabs label="Category" panelId={resultsId} choices={categoryChoices} selected={cat} onSelect={setCat} />
           <p className="catalog-count small muted" role="status">
             {shown.length} of {m.entries.length} entries
           </p>
@@ -248,7 +250,7 @@ export function CatalogBrowser({
               </div>
             ))}
           </details>
-          <div className="catalog-body">
+          <div className="catalog-body" id={resultsId} role="tabpanel" aria-label={categoryChoices.find((choice) => choice.value === cat)?.label}>
             <ul className="art-grid" aria-label="Catalog entries">
               {shown.map((e) => (
                 <li key={e.id}>

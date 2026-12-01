@@ -193,3 +193,82 @@ test('the landing page leads to creation, AI details, and contact on a phone', a
   await expect(footer.getByRole('heading', { name: 'Contact' })).toBeInViewport();
   await expect(footer.getByRole('link', { name: 'harshit989111@gmail.com' })).toHaveAttribute('href', 'mailto:harshit989111@gmail.com');
 });
+
+test('homepage dialogs isolate the background and restore keyboard focus', async ({ page }) => {
+  await page.goto('/');
+  for (const name of ['Start creating', 'Browse all', 'Browse demos', 'Letter a comic', 'About the studio']) {
+    const opener = page.getByRole('button', { name, exact: true });
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.locator('.home-inner')).toHaveJSProperty('inert', true);
+    await opener.evaluate((button) => button.focus());
+    await expect.poll(() => page.getByRole('dialog').evaluate((dialog) => dialog.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('main')).toBeVisible();
+    await expect(opener).toBeFocused();
+  }
+});
+
+test('format and catalog tabs follow arrow keys, wrap, and use one tab stop', async ({ page }) => {
+  await page.goto('/');
+  for (const [opener, group, first, second] of [
+    ['Start creating', 'Comic family', 'Manga', 'Manhwa / webtoon'],
+    ['Browse all', 'Category', 'All', 'Favorites'],
+  ]) {
+    await page.getByRole('button', { name: opener }).click();
+    const tabs = page.getByRole('tablist', { name: group }).getByRole('tab');
+    await tabs.first().focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(tabs.last()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: first, exact: true, selected: true })).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: second, exact: true, selected: true })).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: second, exact: true })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(tabs.nth(2)).not.toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(tabs.nth(1)).toBeFocused();
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('cancel and delete return focus inside the project drawer, including after the last deletion', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole('button', { name: 'Letter a comic' }).click();
+    await page.getByRole('button', { name: 'Edit this comic' }).click();
+    await page.getByRole('button', { name: 'Back to projects' }).click();
+  }
+  const drawer = await openProjects(page);
+  const rows = drawer.getByRole('listitem');
+  const remove = rows.nth(1).getByRole('button', { name: /^Delete / });
+  await remove.click();
+  await page.keyboard.press('Escape');
+  await expect(remove).toBeFocused();
+  for (const index of [1, 1, 0]) {
+    await rows.nth(index).getByRole('button', { name: /^Delete / }).click();
+    await page.getByRole('button', { name: 'Delete permanently' }).click();
+    if (index === 1) await expect(rows.last().getByRole('button', { name: /^Open / })).toBeFocused();
+  }
+  await expect(drawer.getByRole('button', { name: 'Close dialog' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(drawer.getByRole('button', { name: 'Import .panelcraft' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('link', { name: 'Continue with your projects' })).toBeFocused();
+});
+
+test('the projects fragment opens a single drawer and Escape focuses its link', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start creating' }).click();
+  await page.goto('/#projects');
+  await expect(page.getByRole('dialog', { name: 'Your projects' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('link', { name: 'Continue with your projects' })).toBeFocused();
+  await expect(page).not.toHaveURL(/#projects$/);
+});

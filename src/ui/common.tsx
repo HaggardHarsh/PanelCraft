@@ -4,10 +4,25 @@ import type { ID, Project } from '../domain/types';
 import { buildRenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]';
+
+function tabStops(root: HTMLElement) {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (item) => item.tabIndex >= 0 && item.getClientRects().length > 0 && !item.closest('[inert]'),
+  );
+}
 
 /** Accessible dialog: moves focus in, traps Tab, closes on Escape, restores focus on close. */
-export function Modal(props: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'normal' | 'wide' | 'full' | 'drawer'; id?: string; label?: string }) {
+export function Modal(props: {
+  title: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  size?: 'normal' | 'wide' | 'full' | 'drawer';
+  id?: string;
+  label?: string;
+  fallbackFocus?: () => HTMLElement | null;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const onClose = useRef(props.onClose);
@@ -15,13 +30,14 @@ export function Modal(props: { title: ReactNode; onClose: () => void; children: 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const el = ref.current!;
-    (el.querySelector<HTMLElement>('.body ' + FOCUSABLE.split(', ').join(', .body ')) ?? el.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+    const stops = tabStops(el);
+    (stops.find((item) => item.closest('.body')) ?? stops[0])?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
         onClose.current();
       } else if (e.key === 'Tab') {
-        const items = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null);
+        const items = tabStops(el);
         if (!items.length) return;
         const i = items.indexOf(document.activeElement as HTMLElement);
         if (e.shiftKey && i <= 0) {
@@ -36,8 +52,8 @@ export function Modal(props: { title: ReactNode; onClose: () => void; children: 
     el.addEventListener('keydown', onKey);
     return () => {
       el.removeEventListener('keydown', onKey);
-      if (opener && document.contains(opener)) opener.focus();
-      else document.querySelector<HTMLElement>('h1')?.focus();
+      if (opener?.isConnected && opener !== document.body && !opener.closest('[inert]')) opener.focus();
+      else (props.fallbackFocus?.() ?? document.querySelector<HTMLElement>('h1'))?.focus();
     };
   }, []);
   return (

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { layoutFrames, VERTICAL_PANELS, customTemplate, layoutName, PAGE_LAYOUTS, PRESETS, VERTICAL_LAYOUT, type CustomSize } from '../publish/presets';
+import { ChoiceTabs } from './ChoiceTabs';
 import { Modal } from './common';
 
 const FAMILIES = ['Manga', 'Manhwa / webtoon', 'Manhua', 'Western / custom'] as const;
+const familyChoices = FAMILIES.map((value) => ({ value, label: value }));
 const describe = (id: string) => (id === VERTICAL_LAYOUT.id ? VERTICAL_LAYOUT.description : PAGE_LAYOUTS.find((l) => l.id === id)?.description);
 
 /** New Comic: browse by manga / manhwa / manhua / western, pick the real format, then blank or a sample layout. */
@@ -17,6 +19,7 @@ export function NewComicDialog({
   onCreate: (presetId: string, layoutId: string | null, custom?: CustomSize) => void;
   onClose: () => void;
 }) {
+  const panelId = useId();
   const first = PRESETS.find((p) => p.id === initialPreset) ?? PRESETS[0];
   const [family, setFamily] = useState<(typeof FAMILIES)[number]>(first.family);
   const [picked, setPicked] = useState(first.id);
@@ -69,20 +72,17 @@ export function NewComicDialog({
         </>
       }
     >
-      <div className="art-tabs" role="tablist" aria-label="Comic family">
-        {FAMILIES.map((f) => (
-          <button
-            key={f}
-            role="tab"
-            aria-selected={family === f}
-            className={`btn sm ${family === f ? 'primary' : ''}`}
-            onClick={() => (setFamily(f), pick(PRESETS.find((p) => p.family === f)!.id))}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-      <div className="preset-workbench">
+      <ChoiceTabs
+        label="Comic family"
+        panelId={panelId}
+        choices={familyChoices}
+        selected={family}
+        onSelect={(value) => {
+          setFamily(value);
+          pick(PRESETS.find((preset) => preset.family === value)!.id);
+        }}
+      />
+      <div className="preset-workbench" id={panelId} role="tabpanel" aria-label={family}>
         <div className="preset-options">
           <ul className="demo-grid" aria-label="Formats">
             {PRESETS.filter((p) => p.family === family).map((p) => (

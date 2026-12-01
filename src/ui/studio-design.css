@@ -49,6 +49,9 @@
 .btn.sm {
   border-radius: 4px;
 }
+.art-tabs [role='tab'] {
+  transition-property: border-color;
+}
 .btn.primary {
   font-weight: 650;
 }

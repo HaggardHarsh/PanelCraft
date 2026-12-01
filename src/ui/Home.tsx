@@ -1,5 +1,5 @@
 import { ArrowUpRight, FileUp, Library, Moon, Sun, SunMoon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AssetStore } from '../app/store';
 import type { ThemeSetting } from '../app/theme';
 import type { RenderService } from '../render/service';
@@ -13,6 +13,11 @@ import { StudioIntro, AiHighlight, StudioFeatures, HomeFooter } from './HomeHigh
 import { ArtWall, HomeTools, LetteringStudio } from './HomeStudio';
 import { CatalogBrowser } from './CatalogDialog';
 import type { CatalogCategory } from '../catalog/types';
+
+type HomeDialog =
+  | { kind: 'create'; preset?: string; layout?: string }
+  | { kind: 'catalog'; category: CatalogCategory | 'all'; entryId?: string }
+  | { kind: 'projects' | 'lettering' | 'gallery' | 'about' };
 
 export function Home(props: {
   onOpen: (id: string) => void;
@@ -28,16 +33,19 @@ export function Home(props: {
   renderer: RenderService;
   assets: AssetStore;
 }) {
-  const [chooser, setChooser] = useState<{ preset?: string; layout?: string } | null>(null);
-  const [catalog, setCatalog] = useState<{ category: CatalogCategory | 'all'; entryId?: string } | null>(null);
-  const [lettering, setLettering] = useState(false);
-  const [projectsOpen, setProjectsOpen] = useState(() => window.location.hash === '#projects');
-  const [gallery, setGallery] = useState(false);
+  const [dialog, setDialog] = useState<HomeDialog | null>(() => (window.location.hash === '#projects' ? { kind: 'projects' } : null));
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [about, setAbout] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  function closeProjects() {
-    setProjectsOpen(false);
+  useEffect(() => {
+    function followProjectsLink() {
+      if (window.location.hash === '#projects') setDialog({ kind: 'projects' });
+      else setDialog((current) => (current?.kind === 'projects' ? null : current));
+    }
+    window.addEventListener('hashchange', followProjectsLink);
+    return () => window.removeEventListener('hashchange', followProjectsLink);
+  }, []);
+  function closeDialog() {
+    setDialog(null);
     if (window.location.hash === '#projects') window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }
   const t = props.theme;
@@ -53,12 +61,12 @@ export function Home(props: {
           const f = e.target.files?.[0];
           e.target.value = '';
           if (f) {
-            closeProjects();
+            closeDialog();
             props.onImport(f);
           }
         }}
       />
-      <div className="home-inner" inert={projectsOpen}>
+      <div className="home-inner" inert={!!dialog}>
         <header className="row">
           <span className="brand-mark" aria-hidden="true">
             P
@@ -72,11 +80,11 @@ export function Home(props: {
             className="projects-link"
             href="#projects"
             aria-haspopup="dialog"
-            aria-expanded={projectsOpen}
+            aria-expanded={dialog?.kind === 'projects'}
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              setProjectsOpen(true);
+              setDialog({ kind: 'projects' });
             }}
           >
             Continue with your projects <ArrowUpRight size={15} />
@@ -101,15 +109,15 @@ export function Home(props: {
               {props.notice}
             </div>
           )}
-          <StudioIntro onStart={() => setChooser({})} />
+          <StudioIntro onStart={() => setDialog({ kind: 'create' })} />
           <div className="studio-highlights">
-            <ArtWall onBrowse={(category, entryId) => setCatalog({ category, entryId })} />
+            <ArtWall onBrowse={(category, entryId) => setDialog({ kind: 'catalog', category, entryId })} />
             <AiHighlight />
           </div>
           <StudioFeatures />
-          <HomeTools onFormat={(preset, layout) => setChooser({ preset, layout })} onLetter={() => setLettering(true)} />
+          <HomeTools onFormat={(preset, layout) => setDialog({ kind: 'create', preset, layout })} onLetter={() => setDialog({ kind: 'lettering' })} />
           <nav className="studio-extras" aria-label="More ways to start">
-            <button className="btn ghost" aria-label="Browse demos" onClick={() => setGallery(true)}>
+            <button className="btn ghost" aria-label="Browse demos" onClick={() => setDialog({ kind: 'gallery' })}>
               <Library size={15} /> Browse demos
             </button>
             <button className="btn ghost" onClick={() => fileRef.current?.click()}>
@@ -117,40 +125,40 @@ export function Home(props: {
             </button>
           </nav>
         </main>
-        <HomeFooter onAbout={() => setAbout(true)} />
+        <HomeFooter onAbout={() => setDialog({ kind: 'about' })} />
       </div>
-      {projectsOpen && (
+      {dialog?.kind === 'projects' && (
         <ProjectDrawer
           onOpen={(id) => {
-            closeProjects();
+            closeDialog();
             props.onOpen(id);
           }}
-          onClose={closeProjects}
+          onClose={closeDialog}
           onImport={() => fileRef.current?.click()}
           onDelete={props.onDelete}
           assets={props.assets}
           renderer={props.renderer}
         />
       )}
-      {chooser && <NewComicDialog initialPreset={chooser.preset} initialLayout={chooser.layout} onClose={() => setChooser(null)} onCreate={props.onNew} />}
-      {lettering && (
-        <Modal title="Letter a comic" size="wide" onClose={() => setLettering(false)}>
+      {dialog?.kind === 'create' && <NewComicDialog initialPreset={dialog.preset} initialLayout={dialog.layout} onClose={closeDialog} onCreate={props.onNew} />}
+      {dialog?.kind === 'lettering' && (
+        <Modal title="Letter a comic" size="wide" onClose={closeDialog}>
           <LetteringStudio
             onOpen={props.onFeatured}
             onError={(message) => {
-              setLettering(false);
+              closeDialog();
               setLoadError(message);
             }}
           />
         </Modal>
       )}
-      {catalog && <CatalogBrowser initial={catalog.category} initialEntry={catalog.entryId} onClose={() => setCatalog(null)} />}
-      {about && (
+      {dialog?.kind === 'catalog' && <CatalogBrowser initial={dialog.category} initialEntry={dialog.entryId} onClose={closeDialog} />}
+      {dialog?.kind === 'about' && (
         <Modal
           title="About PanelCraft Studio"
-          onClose={() => setAbout(false)}
+          onClose={closeDialog}
           footer={
-            <button className="btn" onClick={() => setAbout(false)}>
+            <button className="btn" onClick={closeDialog}>
               Close
             </button>
           }
@@ -158,7 +166,7 @@ export function Home(props: {
           <AboutContent />
         </Modal>
       )}
-      {gallery && <DemoGallery renderer={props.renderer} assets={props.assets} onOpen={props.onDemo} onClose={() => setGallery(false)} />}
+      {dialog?.kind === 'gallery' && <DemoGallery renderer={props.renderer} assets={props.assets} onOpen={props.onDemo} onClose={closeDialog} />}
     </div>
   );
 }

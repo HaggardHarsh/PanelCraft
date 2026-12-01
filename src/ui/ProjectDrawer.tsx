@@ -1,5 +1,5 @@
 import { FileUp, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AssetStore } from '../app/store';
 import { listProjects } from '../persistence/db';
 import type { RenderService } from '../render/service';
@@ -20,6 +20,8 @@ export function ProjectDrawer(props: {
   const [confirm, setConfirm] = useState<ProjectRow | null>(null);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const drawer = useRef<HTMLDivElement>(null);
+  const afterDelete = useRef<HTMLElement | null>(null);
   useEffect(() => {
     let active = true;
     listProjects()
@@ -34,6 +36,10 @@ export function ProjectDrawer(props: {
     };
   }, []);
   async function remove(project: ProjectRow) {
+    const cards = Array.from(drawer.current?.querySelectorAll<HTMLButtonElement>('.stack-open') ?? []);
+    const index = rows?.findIndex((row) => row.id === project.id) ?? -1;
+    afterDelete.current = cards[index + 1] ?? cards[index - 1] ?? drawer.current?.querySelector<HTMLButtonElement>('header button') ?? null;
+    setError('');
     setDeleting(true);
     try {
       await props.onDelete(project.id);
@@ -47,7 +53,7 @@ export function ProjectDrawer(props: {
   }
   return (
     <>
-      <div inert={!!confirm}>
+      <div ref={drawer} inert={!!confirm}>
         <Modal
           id="projects"
           size="drawer"
@@ -60,6 +66,7 @@ export function ProjectDrawer(props: {
             </>
           }
           onClose={props.onClose}
+          fallbackFocus={() => document.querySelector<HTMLAnchorElement>('.projects-link')}
           footer={
             <>
               <p className="muted small">Saved in this browser. Back up a comic from File in the editor.</p>
@@ -103,6 +110,7 @@ export function ProjectDrawer(props: {
       {confirm && (
         <Modal
           title={`Delete “${confirm.title}”?`}
+          fallbackFocus={() => afterDelete.current}
           onClose={() => {
             if (!deleting) setConfirm(null);
           }}
