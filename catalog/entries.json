@@ -365,6 +365,475 @@
    "mods": null
   },
   {
+   "id": "bg-town-street-night",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Town street at night",
+   "sourceId": "oga-2dpixx-town-backgrounds",
+   "file": "2d_-_backgrounds_-_random_town_locations_0.zip!street_bg.png",
+   "genres": [
+    "slice-of-life",
+    "romance"
+   ],
+   "tags": [
+    "street",
+    "night",
+    "town"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": [
+    0.3,
+    0,
+    0.7,
+    1
+   ],
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-town-park-night",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Park at night",
+   "sourceId": "oga-2dpixx-town-backgrounds",
+   "file": "2d_-_backgrounds_-_random_town_locations_0.zip!park_bg.png",
+   "genres": [
+    "romance",
+    "slice-of-life"
+   ],
+   "tags": [
+    "park",
+    "night"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": [
+    0.3,
+    0,
+    0.7,
+    1
+   ],
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-town-pub",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Pub interior",
+   "sourceId": "oga-2dpixx-town-backgrounds",
+   "file": "2d_-_backgrounds_-_random_town_locations_0.zip!pub_bg.png",
+   "genres": [
+    "slice-of-life",
+    "comedy"
+   ],
+   "tags": [
+    "pub",
+    "interior"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": [
+    0.3,
+    0,
+    0.7,
+    1
+   ],
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-alley-outside",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Back alley",
+   "sourceId": "oga-vn-backgrounds-queenofzan",
+   "file": "visual novel style backgrounds.zip!outside.png",
+   "genres": [
+    "drama",
+    "horror"
+   ],
+   "tags": [
+    "alley",
+    "night",
+    "city"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-bar",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Bar",
+   "sourceId": "oga-vn-backgrounds-queenofzan",
+   "file": "visual novel style backgrounds.zip!bar.png",
+   "genres": [
+    "drama",
+    "romance"
+   ],
+   "tags": [
+    "bar",
+    "night",
+    "interior"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-dressing-room",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Dressing room",
+   "sourceId": "oga-vn-backgrounds-queenofzan",
+   "file": "visual novel style backgrounds.zip!dressing room.png",
+   "genres": [
+    "slice-of-life",
+    "drama"
+   ],
+   "tags": [
+    "backstage",
+    "mirror"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-green-room",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Green room",
+   "sourceId": "oga-vn-backgrounds-queenofzan",
+   "file": "visual novel style backgrounds.zip!green room.png",
+   "genres": [
+    "slice-of-life"
+   ],
+   "tags": [
+    "backstage",
+    "sofa"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-office-lobby",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Office lobby",
+   "sourceId": "oga-company-lobby-fsvieira",
+   "file": "lobby.zip!lobby/lobby.png",
+   "genres": [
+    "drama",
+    "slice-of-life"
+   ],
+   "tags": [
+    "office",
+    "lobby",
+    "city"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-fantasy-forest",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Misty forest",
+   "sourceId": "oga-ardentryst-backdrops-trudgett",
+   "file": "ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Background_Forest_Backing.png",
+   "genres": [
+    "fantasy",
+    "adventure"
+   ],
+   "tags": [
+    "forest",
+    "trees"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-ice-cave",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Ice cave",
+   "sourceId": "oga-ardentryst-backdrops-trudgett",
+   "file": "ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Background_SnowCave_Backing.png",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "cave",
+    "ice",
+    "magic"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-frozen-lake",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Frozen lake",
+   "sourceId": "oga-ardentryst-backdrops-trudgett",
+   "file": "ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Background_Snow_Backing.png",
+   "genres": [
+    "fantasy",
+    "adventure"
+   ],
+   "tags": [
+    "snow",
+    "mountain",
+    "lake"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-forest-altar",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Forest altar",
+   "sourceId": "oga-ardentryst-backdrops-trudgett",
+   "file": "ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Altar_Entarya.png",
+   "genres": [
+    "fantasy"
+   ],
+   "tags": [
+    "altar",
+    "forest",
+    "shrine"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-sky-dawn",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Sky at dawn",
+   "sourceId": "oga-ardentryst-backdrops-trudgett",
+   "file": "ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-End.png",
+   "genres": [
+    "fantasy",
+    "romance"
+   ],
+   "tags": [
+    "sky",
+    "clouds"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-mono-fuji-view",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Mount Fuji view (Hokusai)",
+   "sourceId": "met-hokusai-fugaku-hyakkei",
+   "file": "2013_732_a_c_a_06.jpg",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "tags": [
+    "mountain",
+    "fuji"
+   ],
+   "style": "woodblock",
+   "color": "mono",
+   "viewpoint": "high",
+   "crop": [
+    0.08,
+    0.1,
+    0.48,
+    0.9
+   ],
+   "mono": true,
+   "mods": "Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px"
+  },
+  {
+   "id": "bg-mono-fuji-crowd",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Crowd under Fuji (Hokusai)",
+   "sourceId": "met-hokusai-fugaku-hyakkei",
+   "file": "2013_732_a_c_a_08.jpg",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "tags": [
+    "crowd",
+    "town"
+   ],
+   "style": "woodblock",
+   "color": "mono",
+   "viewpoint": "high",
+   "crop": [
+    0.52,
+    0.1,
+    0.92,
+    0.9
+   ],
+   "mono": true,
+   "mods": "Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px"
+  },
+  {
+   "id": "bg-mono-fuji-bamboo",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Bamboo grove (Hokusai)",
+   "sourceId": "met-hokusai-fugaku-hyakkei",
+   "file": "2013_732_a_c_b_05.jpg",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "tags": [
+    "bamboo",
+    "forest"
+   ],
+   "style": "woodblock",
+   "color": "mono",
+   "viewpoint": "high",
+   "crop": [
+    0.52,
+    0.1,
+    0.92,
+    0.9
+   ],
+   "mono": true,
+   "mods": "Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px"
+  },
+  {
+   "id": "bg-mono-fuji-waves",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Great waves (Hokusai)",
+   "sourceId": "met-hokusai-fugaku-hyakkei",
+   "file": "2013_732_a_c_b_10.jpg",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "tags": [
+    "sea",
+    "waves"
+   ],
+   "style": "woodblock",
+   "color": "mono",
+   "viewpoint": "high",
+   "crop": [
+    0.08,
+    0.1,
+    0.48,
+    0.9
+   ],
+   "mono": true,
+   "mods": "Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px"
+  },
+  {
+   "id": "bg-mono-sekien-mirage",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Mirage palace (Sekien)",
+   "sourceId": "met-sekien-hyakki-shui",
+   "file": "MET_2013_803_07.jpg",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "tags": [
+    "sea",
+    "palace",
+    "yokai"
+   ],
+   "style": "woodblock",
+   "color": "mono",
+   "viewpoint": "high",
+   "crop": [
+    0.08,
+    0.1,
+    0.48,
+    0.9
+   ],
+   "mono": true,
+   "mods": "Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px"
+  },
+  {
+   "id": "bg-mono-sekien-merfolk",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Merfolk in waves (Sekien)",
+   "sourceId": "met-sekien-hyakki-shui",
+   "file": "MET_2013_803_09.jpg",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "tags": [
+    "sea",
+    "yokai"
+   ],
+   "style": "woodblock",
+   "color": "mono",
+   "viewpoint": "high",
+   "crop": [
+    0.08,
+    0.1,
+    0.48,
+    0.9
+   ],
+   "mono": true,
+   "mods": "Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px"
+  },
+  {
    "id": "prop-sword-falcata",
    "pack": "fantasy-action",
    "category": "prop",
@@ -574,6 +1043,329 @@
    ],
    "tags": [
     "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-sword-broad",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Broad sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 7,
+   "grip": 0.82,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-sword-leaf",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Leaf-blade sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 10,
+   "grip": 0.82,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-sword-short-2",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Infantry sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 12,
+   "grip": 0.82,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-sword-cleaver",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Cleaver sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 13,
+   "grip": 0.88,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-axe-hand",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Hand axe",
+   "sourceId": "oga-ancient-armory",
+   "file": "axes.png",
+   "comp": 1,
+   "grip": 0.8,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "axe"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-axe-double",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Double axe",
+   "sourceId": "oga-ancient-armory",
+   "file": "axes.png",
+   "comp": 3,
+   "grip": 0.8,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "axe"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-axe-long",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Long axe",
+   "sourceId": "oga-ancient-armory",
+   "file": "axes.png",
+   "comp": 4,
+   "grip": 0.8,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "axe"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-spear-broad",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Broad spear",
+   "sourceId": "oga-ancient-armory",
+   "file": "spears_2.png",
+   "comp": 1,
+   "grip": 0.65,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "spear",
+    "polearm"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-spear-war",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "War spear",
+   "sourceId": "oga-ancient-armory",
+   "file": "spears_2.png",
+   "comp": 2,
+   "grip": 0.65,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "spear",
+    "polearm"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-shield-round-2",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Boss shield",
+   "sourceId": "oga-ancient-armory",
+   "file": "shields_4.png",
+   "comp": 1,
+   "grip": "center",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-shield-kite",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Kite shield",
+   "sourceId": "oga-ancient-armory",
+   "file": "shields_4.png",
+   "comp": 4,
+   "grip": "center",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-shield-painted",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Painted shield",
+   "sourceId": "oga-ancient-armory",
+   "file": "shields_4.png",
+   "comp": 5,
+   "grip": "center",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-shield-small",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Small shield",
+   "sourceId": "oga-ancient-armory",
+   "file": "shields_4.png",
+   "comp": 6,
+   "grip": "center",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-knife-dagger",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Dagger",
+   "sourceId": "oga-ancient-armory",
+   "file": "knives_0.png",
+   "comp": 0,
+   "grip": 0.8,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "knife",
+    "dagger"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-knife-curved",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Curved knife",
+   "sourceId": "oga-ancient-armory",
+   "file": "knives_0.png",
+   "comp": 1,
+   "grip": 0.8,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "knife",
+    "dagger"
    ],
    "style": "vector",
    "color": "color",
@@ -853,6 +1645,186 @@
    "tags": [
     "sparkle",
     "romance"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-crossed-slashes",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Crossed slashes",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--crossed-slashes.svg",
+   "svgFill": "#ff3355",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "slash",
+    "sword"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-focused-lightning",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Focused lightning",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--focused-lightning.svg",
+   "svgFill": "#7fe8ff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "lightning",
+    "magic"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-impact-point",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Impact point",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--impact-point.svg",
+   "svgFill": "#ffb31a",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "impact",
+    "hit"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-dust-cloud",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Dust cloud",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--dust-cloud.svg",
+   "svgFill": "#d9c7a3",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "dust",
+    "speed"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-fire-wave",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Fire wave",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--fire-wave.svg",
+   "svgFill": "#ff5a1f",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "fire",
+    "magic"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-cracked-glass",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Cracked glass",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--cracked-glass.svg",
+   "svgFill": "#e8f4ff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "shock",
+    "break"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-star-swirl",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Star swirl",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--star-swirl.svg",
+   "svgFill": "#ffe066",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "dizzy",
+    "comedy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-explosion-rays",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Explosion rays",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--explosion-rays.svg",
+   "svgFill": "#ff7a00",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "explosion",
+    "reveal"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-ink-swirl",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Ink swirl",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--ink-swirl.svg",
+   "svgFill": "#1d1a24",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "ink",
+    "mood"
    ],
    "style": "vector",
    "color": "color",
@@ -1418,6 +2390,388 @@
    ]
   },
   {
+   "id": "char-fa-1",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Green-haired student",
+   "sourceId": "oga-fallingair-vn-sprites",
+   "genres": [
+    "school",
+    "drama"
+   ],
+   "tags": [
+    "girl",
+    "student"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "happy",
+     "file": "character_5.zip!cha 1/image/pl1 happy.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "serious",
+     "file": "character_5.zip!cha 1/image/pl1 serious.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "surprise",
+     "file": "character_5.zip!cha 1/image/pl1 surprise.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "sad",
+     "file": "character_5.zip!cha 1/image/pl1 sad.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "angry",
+     "file": "character_5.zip!cha 1/image/pl1 angry.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "blink",
+     "file": "character_5.zip!cha 1/image/pl1 blink.png"
+    }
+   ]
+  },
+  {
+   "id": "char-fa-3",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Fox-hood girl",
+   "sourceId": "oga-fallingair-vn-sprites",
+   "genres": [
+    "school",
+    "drama"
+   ],
+   "tags": [
+    "girl",
+    "cute"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "happy",
+     "file": "character_5.zip!cha 3/image/pl3 happy.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "shy",
+     "file": "character_5.zip!cha 3/image/pl3 shy.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "surprise",
+     "file": "character_5.zip!cha 3/image/pl3 surprise.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "sad",
+     "file": "character_5.zip!cha 3/image/pl3 sad.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "doubt",
+     "file": "character_5.zip!cha 3/image/pl3 doubt.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "confusion",
+     "file": "character_5.zip!cha 3/image/pl3 confusion.png"
+    }
+   ]
+  },
+  {
+   "id": "char-fa-4",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Twin-tail girl",
+   "sourceId": "oga-fallingair-vn-sprites",
+   "genres": [
+    "school",
+    "drama"
+   ],
+   "tags": [
+    "girl",
+    "idol"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "normal",
+     "file": "character_5.zip!cha 4/image/pl4 normal.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "happy",
+     "file": "character_5.zip!cha 4/image/pl4 happy.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "shy",
+     "file": "character_5.zip!cha 4/image/pl4 shy.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "angry",
+     "file": "character_5.zip!cha 4/image/pl4 angry.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "worry",
+     "file": "character_5.zip!cha 4/image/pl4 worry.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "surprise",
+     "file": "character_5.zip!cha 4/image/pl4 surprise.png"
+    }
+   ]
+  },
+  {
+   "id": "char-fa-5",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Silver-haired boy",
+   "sourceId": "oga-fallingair-vn-sprites",
+   "genres": [
+    "school",
+    "drama"
+   ],
+   "tags": [
+    "boy",
+    "student"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "blink",
+     "file": "character_5.zip!cha 5/image/pl5 blink.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "shy",
+     "file": "character_5.zip!cha 5/image/pl5 shy.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "surprise",
+     "file": "character_5.zip!cha 5/image/pl5 surprise.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "sad",
+     "file": "character_5.zip!cha 5/image/pl5 sad.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "doubt",
+     "file": "character_5.zip!cha 5/image/pl5 doubt.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "scoff",
+     "file": "character_5.zip!cha 5/image/pl5 scoff.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-demon-40",
+   "pack": "mono-manga",
+   "category": "creature",
+   "name": "Woodcut demon 1",
+   "sourceId": "oga-pantagruel-demons",
+   "genres": [
+    "fantasy",
+    "horror",
+    "historical"
+   ],
+   "tags": [
+    "demon",
+    "yokai",
+    "woodcut"
+   ],
+   "style": "woodcut",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "deemonz-transparent.tar.gz!output-040.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-demon-60",
+   "pack": "mono-manga",
+   "category": "creature",
+   "name": "Woodcut demon 2",
+   "sourceId": "oga-pantagruel-demons",
+   "genres": [
+    "fantasy",
+    "horror",
+    "historical"
+   ],
+   "tags": [
+    "demon",
+    "yokai",
+    "woodcut"
+   ],
+   "style": "woodcut",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "deemonz-transparent.tar.gz!output-060.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-demon-80",
+   "pack": "mono-manga",
+   "category": "creature",
+   "name": "Woodcut demon 3",
+   "sourceId": "oga-pantagruel-demons",
+   "genres": [
+    "fantasy",
+    "horror",
+    "historical"
+   ],
+   "tags": [
+    "demon",
+    "yokai",
+    "woodcut"
+   ],
+   "style": "woodcut",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "deemonz-transparent.tar.gz!output-080.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-demon-100",
+   "pack": "mono-manga",
+   "category": "creature",
+   "name": "Woodcut demon 4",
+   "sourceId": "oga-pantagruel-demons",
+   "genres": [
+    "fantasy",
+    "horror",
+    "historical"
+   ],
+   "tags": [
+    "demon",
+    "yokai",
+    "woodcut"
+   ],
+   "style": "woodcut",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "deemonz-transparent.tar.gz!output-100.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-demon-120",
+   "pack": "mono-manga",
+   "category": "creature",
+   "name": "Woodcut demon 5",
+   "sourceId": "oga-pantagruel-demons",
+   "genres": [
+    "fantasy",
+    "horror",
+    "historical"
+   ],
+   "tags": [
+    "demon",
+    "yokai",
+    "woodcut"
+   ],
+   "style": "woodcut",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "deemonz-transparent.tar.gz!output-120.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-demon-140",
+   "pack": "mono-manga",
+   "category": "creature",
+   "name": "Woodcut demon 6",
+   "sourceId": "oga-pantagruel-demons",
+   "genres": [
+    "fantasy",
+    "horror",
+    "historical"
+   ],
+   "tags": [
+    "demon",
+    "yokai",
+    "woodcut"
+   ],
+   "style": "woodcut",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "deemonz-transparent.tar.gz!output-140.png"
+    }
+   ]
+  },
+  {
    "id": "cr-dragon",
    "pack": "fantasy-action",
    "category": "creature",
@@ -1613,6 +2967,31 @@
      "outfit": "default",
      "expression": "default",
      "file": "Spider_1.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-plant",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster plant",
+   "sourceId": "oga-monster-pack-ironthunder",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "plant"
+   ],
+   "style": "painterly",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Plant.png"
     }
    ]
   }

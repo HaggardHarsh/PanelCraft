@@ -17,7 +17,8 @@ test('home shows no demo until asked; a new comic starts blank', async ({ page }
   await expect(page.locator('img')).toHaveCount(0);
   await expect(page.getByText(/No comics yet/)).toBeVisible();
   await page.getByRole('button', { name: 'New comic' }).click();
-  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode/ }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('tab', { name: 'Manhwa / webtoon' }).click();
+  await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode \(WEBTOON/ }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
   await page.getByRole('tab', { name: 'Draw' }).click();

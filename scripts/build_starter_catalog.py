@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'catalog', 'raw')
 OUT = os.path.join(ROOT, 'public', 'catalog')
-VERSION = '2026.12.01-1'
+VERSION = '2026.12.01-2'
 GENERATED = '2026-12-01T00:00:00Z'
 BY = ('CC-BY-3.0', 'CC-BY-4.0')
 
@@ -42,6 +42,25 @@ ENTRIES = [
     bg('bg-mono-snow', 'mono-manga', 'Clear weather after snow (Hiroshige)', 'met-hiroshige-tokaido', 'DP123228.jpg', ['historical', 'fantasy'], ['snow', 'mountain', 'castle'], style='ukiyo-e', crop=(0.06, 0.08, 0.94, 0.92), mono=True),
     bg('bg-mono-shower', 'mono-manga', 'Sudden shower (Hiroshige)', 'met-hiroshige-tokaido', 'DP123216.jpg', ['historical', 'action'], ['rain', 'road'], style='ukiyo-e', crop=(0.06, 0.08, 0.94, 0.92), mono=True),
     bg('bg-mono-manga-street', 'mono-manga', 'Manga street sketch', 'oga-manga-bg-kutejnikov', 'manga_bg.jpg', ['slice-of-life'], ['street', 'ink'], style='ink', mono=True),
+    bg('bg-town-street-night', 'school-city', 'Town street at night', 'oga-2dpixx-town-backgrounds', '2d_-_backgrounds_-_random_town_locations_0.zip!street_bg.png', ['slice-of-life', 'romance'], ['street', 'night', 'town'], style='vector', crop=(0.3, 0, 0.7, 1)),
+    bg('bg-town-park-night', 'school-city', 'Park at night', 'oga-2dpixx-town-backgrounds', '2d_-_backgrounds_-_random_town_locations_0.zip!park_bg.png', ['romance', 'slice-of-life'], ['park', 'night'], style='vector', crop=(0.3, 0, 0.7, 1)),
+    bg('bg-town-pub', 'school-city', 'Pub interior', 'oga-2dpixx-town-backgrounds', '2d_-_backgrounds_-_random_town_locations_0.zip!pub_bg.png', ['slice-of-life', 'comedy'], ['pub', 'interior'], style='vector', crop=(0.3, 0, 0.7, 1)),
+    bg('bg-alley-outside', 'school-city', 'Back alley', 'oga-vn-backgrounds-queenofzan', 'visual novel style backgrounds.zip!outside.png', ['drama', 'horror'], ['alley', 'night', 'city']),
+    bg('bg-bar', 'school-city', 'Bar', 'oga-vn-backgrounds-queenofzan', 'visual novel style backgrounds.zip!bar.png', ['drama', 'romance'], ['bar', 'night', 'interior']),
+    bg('bg-dressing-room', 'school-city', 'Dressing room', 'oga-vn-backgrounds-queenofzan', 'visual novel style backgrounds.zip!dressing room.png', ['slice-of-life', 'drama'], ['backstage', 'mirror']),
+    bg('bg-green-room', 'school-city', 'Green room', 'oga-vn-backgrounds-queenofzan', 'visual novel style backgrounds.zip!green room.png', ['slice-of-life'], ['backstage', 'sofa']),
+    bg('bg-office-lobby', 'school-city', 'Office lobby', 'oga-company-lobby-fsvieira', 'lobby.zip!lobby/lobby.png', ['drama', 'slice-of-life'], ['office', 'lobby', 'city']),
+    bg('bg-fantasy-forest', 'fantasy-action', 'Misty forest', 'oga-ardentryst-backdrops-trudgett', 'ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Background_Forest_Backing.png', ['fantasy', 'adventure'], ['forest', 'trees'], style='painterly'),
+    bg('bg-ice-cave', 'fantasy-action', 'Ice cave', 'oga-ardentryst-backdrops-trudgett', 'ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Background_SnowCave_Backing.png', ['fantasy', 'action'], ['cave', 'ice', 'magic'], style='painterly'),
+    bg('bg-frozen-lake', 'fantasy-action', 'Frozen lake', 'oga-ardentryst-backdrops-trudgett', 'ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Background_Snow_Backing.png', ['fantasy', 'adventure'], ['snow', 'mountain', 'lake'], style='painterly'),
+    bg('bg-forest-altar', 'fantasy-action', 'Forest altar', 'oga-ardentryst-backdrops-trudgett', 'ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-Altar_Entarya.png', ['fantasy'], ['altar', 'forest', 'shrine'], style='painterly'),
+    bg('bg-sky-dawn', 'fantasy-action', 'Sky at dawn', 'oga-ardentryst-backdrops-trudgett', 'ardentryst-storysceneimages_v2.7z!Ardentryst-StorySceneImages_v2/Ardentryst-End.png', ['fantasy', 'romance'], ['sky', 'clouds'], style='painterly'),
+    bg('bg-mono-fuji-view', 'mono-manga', 'Mount Fuji view (Hokusai)', 'met-hokusai-fugaku-hyakkei', '2013_732_a_c_a_06.jpg', ['historical', 'fantasy'], ['mountain', 'fuji'], style='woodblock', viewpoint='high', crop=(0.08, 0.1, 0.48, 0.9), mono=True, mods='Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px'),
+    bg('bg-mono-fuji-crowd', 'mono-manga', 'Crowd under Fuji (Hokusai)', 'met-hokusai-fugaku-hyakkei', '2013_732_a_c_a_08.jpg', ['historical', 'fantasy'], ['crowd', 'town'], style='woodblock', viewpoint='high', crop=(0.52, 0.1, 0.92, 0.9), mono=True, mods='Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px'),
+    bg('bg-mono-fuji-bamboo', 'mono-manga', 'Bamboo grove (Hokusai)', 'met-hokusai-fugaku-hyakkei', '2013_732_a_c_b_05.jpg', ['historical', 'fantasy'], ['bamboo', 'forest'], style='woodblock', viewpoint='high', crop=(0.52, 0.1, 0.92, 0.9), mono=True, mods='Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px'),
+    bg('bg-mono-fuji-waves', 'mono-manga', 'Great waves (Hokusai)', 'met-hokusai-fugaku-hyakkei', '2013_732_a_c_b_10.jpg', ['historical', 'fantasy'], ['sea', 'waves'], style='woodblock', viewpoint='high', crop=(0.08, 0.1, 0.48, 0.9), mono=True, mods='Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px'),
+    bg('bg-mono-sekien-mirage', 'mono-manga', 'Mirage palace (Sekien)', 'met-sekien-hyakki-shui', 'MET_2013_803_07.jpg', ['historical', 'fantasy'], ['sea', 'palace', 'yokai'], style='woodblock', viewpoint='high', crop=(0.08, 0.1, 0.48, 0.9), mono=True, mods='Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px'),
+    bg('bg-mono-sekien-merfolk', 'mono-manga', 'Merfolk in waves (Sekien)', 'met-sekien-hyakki-shui', 'MET_2013_803_09.jpg', ['historical', 'fantasy'], ['sea', 'yokai'], style='woodblock', viewpoint='high', crop=(0.08, 0.1, 0.48, 0.9), mono=True, mods='Cropped one page from the book spread (paper edge and gutter removed); converted to grayscale with auto-contrast; scaled to fit 2400 px'),
     # Props: Ancient Armory sheets (blades up, grips at the bottom)
     *[dict(id=f'prop-{k}', pack='fantasy-action', category='prop', name=n, sourceId='oga-ancient-armory', file=f, comp=i, grip=g, genres=['fantasy', 'action', 'historical'], tags=t, style='vector', color='color', viewpoint='side')
       for (k, n, f, i, g, t) in [
@@ -55,6 +74,21 @@ ENTRIES = [
           ('shield-round', 'Round shield', 'shields_4.png', 0, 'center', ['shield']),
           ('shield-tall', 'Tall shield', 'shields_4.png', 2, 'center', ['shield']),
           ('shield-oval', 'Oval shield', 'shields_4.png', 3, 'center', ['shield']),
+          ('sword-broad', 'Broad sword', 'swords_3.png', 7, 0.82, ['sword', 'blade']),
+          ('sword-leaf', 'Leaf-blade sword', 'swords_3.png', 10, 0.82, ['sword', 'blade']),
+          ('sword-short-2', 'Infantry sword', 'swords_3.png', 12, 0.82, ['sword', 'blade']),
+          ('sword-cleaver', 'Cleaver sword', 'swords_3.png', 13, 0.88, ['sword', 'blade']),
+          ('axe-hand', 'Hand axe', 'axes.png', 1, 0.8, ['axe']),
+          ('axe-double', 'Double axe', 'axes.png', 3, 0.8, ['axe']),
+          ('axe-long', 'Long axe', 'axes.png', 4, 0.8, ['axe']),
+          ('spear-broad', 'Broad spear', 'spears_2.png', 1, 0.65, ['spear', 'polearm']),
+          ('spear-war', 'War spear', 'spears_2.png', 2, 0.65, ['spear', 'polearm']),
+          ('shield-round-2', 'Boss shield', 'shields_4.png', 1, 'center', ['shield']),
+          ('shield-kite', 'Kite shield', 'shields_4.png', 4, 'center', ['shield']),
+          ('shield-painted', 'Painted shield', 'shields_4.png', 5, 'center', ['shield']),
+          ('shield-small', 'Small shield', 'shields_4.png', 6, 'center', ['shield']),
+          ('knife-dagger', 'Dagger', 'knives_0.png', 0, 0.8, ['knife', 'dagger']),
+          ('knife-curved', 'Curved knife', 'knives_0.png', 1, 0.8, ['knife', 'dagger']),
       ]],
     # Effects: game-icons.net (recoloured, transparent) and the kaboom explosion
     *[dict(id=f'fx-{k}', pack='fantasy-action', category='effect', name=n, sourceId=s, file=f, svgFill=c, genres=['action', 'fantasy'], tags=t, style='vector', color='color', viewpoint=None)
@@ -73,6 +107,15 @@ ENTRIES = [
           ('vortex', 'Vortex', 'game-icons-lorc', 'lorc--vortex.svg', '#b06bff', ['magic', 'portal']),
           ('water-splash', 'Water splash', 'game-icons-lorc', 'lorc--water-splash.svg', '#4db8ff', ['water']),
           ('sparkles', 'Sparkles', 'game-icons-delapouite', 'delapouite--sparkles.svg', '#fff27a', ['sparkle', 'romance']),
+          ('crossed-slashes', 'Crossed slashes', 'game-icons-lorc', 'lorc--crossed-slashes.svg', '#ff3355', ['slash', 'sword']),
+          ('focused-lightning', 'Focused lightning', 'game-icons-lorc', 'lorc--focused-lightning.svg', '#7fe8ff', ['lightning', 'magic']),
+          ('impact-point', 'Impact point', 'game-icons-lorc', 'lorc--impact-point.svg', '#ffb31a', ['impact', 'hit']),
+          ('dust-cloud', 'Dust cloud', 'game-icons-lorc', 'lorc--dust-cloud.svg', '#d9c7a3', ['dust', 'speed']),
+          ('fire-wave', 'Fire wave', 'game-icons-lorc', 'lorc--fire-wave.svg', '#ff5a1f', ['fire', 'magic']),
+          ('cracked-glass', 'Cracked glass', 'game-icons-lorc', 'lorc--cracked-glass.svg', '#e8f4ff', ['shock', 'break']),
+          ('star-swirl', 'Star swirl', 'game-icons-lorc', 'lorc--star-swirl.svg', '#ffe066', ['dizzy', 'comedy']),
+          ('explosion-rays', 'Explosion rays', 'game-icons-lorc', 'lorc--explosion-rays.svg', '#ff7a00', ['explosion', 'reveal']),
+          ('ink-swirl', 'Ink swirl', 'game-icons-lorc', 'lorc--ink-swirl.svg', '#1d1a24', ['ink', 'mood']),
           ('laser-burst', 'Laser burst', 'game-icons-skoll', 'skoll--laser-burst.svg', '#ff3fd2', ['sci-fi', 'energy']),
       ]],
     dict(id='fx-kaboom', pack='fantasy-action', category='effect', name='Comic explosion', sourceId='oga-comic-explosion-kaboom-beyer', file='Explosion_0.png', genres=['action', 'comedy'], tags=['explosion', 'kaboom'], style='vector', color='color', viewpoint=None),
@@ -98,6 +141,17 @@ KITS = [
       ]],
     dict(id='char-codel', pack='school-city', category='character', name='Codel', sourceId='oga-codel-sprite-lisadikaprio', genres=['school', 'romance'], tags=['boy'], style='anime', singlePose=True,
          variants=[dict(pose='standing', outfit='default', expression=f'expression {i}', file=f'Codel_sprite.zip!Codel{i}.png') for i in [1, 2, 3, 4, 5, 6]]),
+    *[dict(id=f'char-fa-{i}', pack='school-city', category='character', name=n, sourceId='oga-fallingair-vn-sprites', genres=['school', 'drama'], tags=t, style='anime', singlePose=True,
+           variants=[dict(pose='standing', outfit='default', expression=e, file=f'character_5.zip!cha {i}/image/pl{i} {e}.png') for e in ex])
+      for (i, n, t, ex) in [
+          (1, 'Green-haired student', ['girl', 'student'], ['happy', 'serious', 'surprise', 'sad', 'angry', 'blink']),
+          (3, 'Fox-hood girl', ['girl', 'cute'], ['happy', 'shy', 'surprise', 'sad', 'doubt', 'confusion']),
+          (4, 'Twin-tail girl', ['girl', 'idol'], ['normal', 'happy', 'shy', 'angry', 'worry', 'surprise']),
+          (5, 'Silver-haired boy', ['boy', 'student'], ['blink', 'shy', 'surprise', 'sad', 'doubt', 'scoff']),
+      ]],
+    *[dict(id=f'cr-demon-{n}', pack='mono-manga', category='creature', name=f'Woodcut demon {k}', sourceId='oga-pantagruel-demons', genres=['fantasy', 'horror', 'historical'], tags=['demon', 'yokai', 'woodcut'], style='woodcut', singlePose=True,
+           variants=[dict(pose='single pose', outfit='default', expression='default', file=f'deemonz-transparent.tar.gz!output-{n:03d}.png')])
+      for k, n in enumerate([40, 60, 80, 100, 120, 140], 1)],
     *[dict(id=f'cr-{k}', pack='fantasy-action', category='creature', name=n, sourceId=s, genres=['fantasy', 'action'], tags=t, style=st, singlePose=True, variants=[dict(pose='single pose', outfit='default', expression='default', file=f)])
       for (k, n, s, f, t, st) in [
           ('dragon', 'Dragon portrait', 'oga-dragon-portrait-metashinryu', 'Dalenos.png', ['dragon'], 'pencil'),
@@ -108,6 +162,7 @@ KITS = [
           ('lizard', 'Monster lizard', 'oga-monster-pack-ironthunder', 'Lizard_1.png', ['monster', 'lizard'], 'painterly'),
           ('snake', 'Monster snake', 'oga-monster-pack-ironthunder', 'Snake_2.png', ['monster', 'snake'], 'painterly'),
           ('spider', 'Monster spider', 'oga-monster-pack-ironthunder', 'Spider_1.png', ['monster', 'spider'], 'painterly'),
+          ('plant', 'Monster plant', 'oga-monster-pack-ironthunder', 'Plant.png', ['monster', 'plant'], 'painterly'),
       ]],
 ]
 
@@ -124,7 +179,9 @@ def read(src, ref):
     data = open(os.path.join(RAW, src, parts[0]), 'rb').read()
     for m in parts[1:]:
         bio = io.BytesIO(data)
-        if zipfile.is_zipfile(bio):
+        if parts[0].endswith('.7z') and m is parts[1]:
+            data = subprocess.run(['7z', 'x', '-so', os.path.join(RAW, src, parts[0]), m], capture_output=True, check=True).stdout
+        elif zipfile.is_zipfile(bio):
             data = zipfile.ZipFile(bio).read(m)
         else:
             data = tarfile.open(fileobj=io.BytesIO(data)).extractfile(m).read()

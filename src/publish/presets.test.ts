@@ -3,21 +3,56 @@ import { createBlankProject } from '../assets/blank';
 import { executeCommand } from '../domain/commands';
 import { validateProject } from '../domain/schema';
 import { autoLayout, pageSizePx, slotGeometry } from './print';
-import { createFromPreset, PRESETS } from './presets';
+import { addPageCommands, createFromPreset, PRESETS } from './presets';
 
 describe('New Comic presets', () => {
   for (const p of PRESETS)
-    for (const sample of [false, true])
-      it(`${p.id} (${sample ? 'sample' : 'blank'}) validates and saves its output profile`, () => {
-        const proj = createFromPreset(p.id, sample);
-        expect(validateProject(proj).ok).toBe(true);
+    for (const layout of [null, ...p.layouts])
+      it(`${p.id} (${layout ?? 'blank'}) validates, saves its profile and fits frames in the page`, () => {
+        const proj = createFromPreset(p.id, layout);
+        const v = validateProject(proj);
+        expect(v.ok, v.ok ? '' : v.errors.join('; ')).toBe(true);
         expect(proj.output.presetId).toBe(p.id);
         expect(proj.revision).toBe(0);
-        if (sample) expect(Object.keys(proj.panels).length).toBe(5);
+        if (layout === 'classic' || layout === 'episode-opener') expect(Object.keys(proj.panels).length).toBe(5);
+        const pl = Object.values(proj.printLayouts)[0];
+        if (pl && layout) {
+          const t = pl.template;
+          for (const s of pl.pages[0].slots) {
+            expect(s.x).toBeGreaterThanOrEqual(-t.bleed - 0.01);
+            expect(s.x + s.w).toBeLessThanOrEqual(t.pageW + t.bleed + 0.01);
+            expect(s.y + s.h).toBeLessThanOrEqual(t.pageH + t.bleed + 0.01);
+          }
+        }
       });
 
+  it('custom sizes in pixels give exact page pixels', () => {
+    const p = createFromPreset('custom', 'four-grid', { custom: { width: 1600, height: 2400, unit: 'px', ppi: 300, bleed: 3, reading: 'rtl' } });
+    const pl = Object.values(p.printLayouts)[0];
+    expect(pageSizePx(pl.template)).toMatchObject({ w: 1600, h: 2400 });
+    expect(pl.reading).toBe('rtl');
+  });
+
+  it('manhua digital pages export at 1600 × 2400 px', () => {
+    const pl = Object.values(createFromPreset('manhua-pages', 'six-panel').printLayouts)[0];
+    expect(pageSizePx(pl.template)).toMatchObject({ w: 1600, h: 2400 });
+    expect(pl.pages[0].slots).toHaveLength(6);
+  });
+
+  it('adding a page appends frames as new panels', () => {
+    let p = createFromPreset('manga-b5', 'classic');
+    const r = executeCommand(p, { type: 'batch', label: 'x', commands: addPageCommands(p, 'sc_1', 'splash') });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    p = r.project;
+    const pl = Object.values(p.printLayouts)[0];
+    expect(pl.pages).toHaveLength(2);
+    expect(pl.pages[1].slots[0]).toMatchObject({ x: -3, y: -3, w: 188, h: 263 });
+    expect(Object.keys(p.panels)).toHaveLength(6);
+  });
+
   it('the B5 manga sample is a right-to-left page at the published size', () => {
-    const proj = createFromPreset('manga-b5', true);
+    const proj = createFromPreset('manga-b5', 'classic');
     const layout = Object.values(proj.printLayouts)[0];
     expect(layout.reading).toBe('rtl');
     // 200 × 275 mm sheet (trim + 3 mm bleed + 6 mm slug per side) at 600 PPI.
@@ -45,7 +80,7 @@ describe('New Comic presets', () => {
   });
 
   it('v3 projects migrate to v4 with their layouts and a vertical profile', () => {
-    const p = createFromPreset('manga-b5', true);
+    const p = createFromPreset('manga-b5', 'classic');
     const { output: _o, ...rest } = p;
     void _o;
     const v3 = { ...rest, schemaVersion: 3, printLayouts: Object.fromEntries(Object.entries(p.printLayouts).map(([k, { reading: _r, ...l }]) => (void _r, [k, l]))) };

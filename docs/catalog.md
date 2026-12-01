@@ -9,31 +9,39 @@ PanelCraft ships a starter catalog of human-made artwork that creators can inser
 - Every source records its creator, original page, how the files were retrieved, the licence and its URL, the publication date, the authorship evidence and the SHA-256 of every creator file (`catalog/sources.json`). Rejections and reasons are kept in `catalog/sources.json` and `catalog/candidates.json`.
 - PanelCraft's own generated demo art (`src/assets/art/`) is not part of this catalog.
 
-## Contents (manifest 2026.12.01-1)
+## Contents (manifest 2026.12.01-2)
 
-69 entries from 23 sources: 16 background, 5 character, 8 creature, 16 effect, 12 lettering, 10 prop, 2 texture. Character and creature kits count once, however many poses and expressions they include; single-pose art is marked. Props carry grip anchors; effects and lettering insert as separate transparent layers.
+123 entries from 31 sources: 35 background, 9 character, 15 creature, 25 effect, 12 lettering, 25 prop, 2 texture. Character and creature kits count once, however many poses and expressions they include; single-pose art is marked. Props carry grip anchors; effects and lettering insert as separate transparent layers.
 
 | Source | Creator | Licence | Published | Entries |
 |---|---|---|---|---|
 | ambientCG Paper001–Paper004 | Lennart Demes (ambientCG) | CC0-1.0 | 2018-01-20 | 2 |
 | game-icons.net icons by Delapouite (2 SVGs) | Delapouite | CC-BY-3.0 | 2019-03-03 | 1 |
-| game-icons.net icons by Lorc (35 SVGs) | Lorc | CC-BY-3.0 | 2019-03-03 | 13 |
+| game-icons.net icons by Lorc (35 SVGs) | Lorc | CC-BY-3.0 | 2019-03-03 | 22 |
 | game-icons.net icons by Skoll (2 SVGs) | Skoll | CC-BY-3.0 | 2019-03-03 | 1 |
 | The Fifty-three Stations of the Tōkaidō (Hoeidō edition), Me | Utagawa Hiroshige (1797–1858); images by | CC0-1.0 | 1833 | 3 |
-| Ancient Armory | 2D Historical Weapons | JoeRaig | CC0-1.0 | 2023-06-26 | 10 |
+| One Hundred Views of Mount Fuji (Fugaku hyakkei), Met 2013.7 | Katsushika Hokusai (1760–1849); images b | CC0-1.0 | 1849 | 4 |
+| Konjaku Hyakki Shūi (One Hundred Monsters Ancient and Modern | Toriyama Sekien (1712–1788); images by T | CC0-1.0 | 1781 | 2 |
+| 2D Cartoon Backgrounds – Random Town Locations | Jana Ochse (2D!PIXX) | CC-BY-4.0 | 2020-05-28 | 3 |
+| Ancient Armory | 2D Historical Weapons | JoeRaig | CC0-1.0 | 2023-06-26 | 25 |
 | Anime school background | Homunculus | CC-BY-3.0 | 2013-10-16 | 1 |
+| Backdrops for story and level (Ardentryst) | Elle Trudgett (submitted by qubodup) | CC-BY-3.0 | 2012-08-24 | 5 |
 | Classroom 002 | Midnight68 | CC0-1.0 | 2022-10-06 | 4 |
 | Codel Visual Novel Sprite | LisadiKaprio | CC-BY-4.0 | 2019-10-05 | 1 |
 | Comic explosion (Kaboom) | Lucas Beyer (OGA user Pompei2) | CC-BY-3.0 | 2013-11-30 | 1 |
 | Comic speech balloons | Rawdanitsu | CC0-1.0 | 2013-12-17 | 10 |
+| The Company Lobby | fsvieira | CC0-1.0 | 2019-04-07 | 1 |
 | Dragon Portrait | MetaShinryu | CC-BY-3.0 | 2014-07-20 | 1 |
+| Visual novel Character Sprite | FALLiNG_AiR | CC0-1.0 | 2021-06-16 | 4 |
 | Hallway (day+night) Background for visual novels | LisadiKaprio | CC-BY-4.0 | 2020-09-13 | 2 |
 | Kuudere VIsual novel Sprite | LisadiKaprio | CC-BY-4.0 | 2020-09-13 | 1 |
 | Manga-style background | Kutejnikov (Pavel Kutejnikov) | CC0-1.0 | 2023-05-15 | 1 |
 | Interior01 | Midnight68 | CC0-1.0 | 2011-06-15 | 1 |
-| Monster pack | Ironthunder | CC-BY-4.0 | 2019-09-11 | 4 |
+| Monster pack | Ironthunder | CC-BY-4.0 | 2019-09-11 | 5 |
 | Oil painting landscapes | JAP | CC0-1.0 | 2011-01-23 | 3 |
+| Dolatic Dreams of Pantagruel – 121 demon designs in b/w or l | null-painter-error (extraction/cleanup)  | CC0-1.0 | 2022-04-21 | 6 |
 | Visual Novel Background: Auditorium | frances | CC-BY-3.0 | 2020-05-21 | 1 |
+| visual novel style backgrounds | queenofzan | CC-BY-3.0 | 2016-03-25 | 4 |
 | VN Characters | Cabbit | CC0-1.0 | 2017-11-19 | 3 |
 | Watercolour Monster Pack by Robin Gibson | Robin Gibson (metalsnail); uploaded by S | CC-BY-4.0 | 2019-03-29 | 3 |
 | Speech balloons (Conjunto de diferentes bocadillos de texto  | culturalibre | CC0-1.0 | 2021-07-21 | 1 |

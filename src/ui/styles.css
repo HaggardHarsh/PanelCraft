@@ -388,7 +388,7 @@ input[aria-invalid='true'] { border-color: var(--err); background: var(--err-sof
 .preset-facts dd { margin: 0; }
 
 /* Draw on Page */
-.view-switch { position: absolute; z-index: 5; margin: 8px 12px; }
+.view-switch { position: absolute; z-index: 5; left: 12px; bottom: 150px; background: var(--panel); box-shadow: var(--shadow); }
 .center { position: relative; }
 .page-guides rect { fill: none; vector-effect: non-scaling-stroke; }
 .page-guides .guide-bleed { stroke: #e04a5f; stroke-width: 1; stroke-dasharray: 6 4; }

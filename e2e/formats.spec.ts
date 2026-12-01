@@ -21,7 +21,7 @@ async function strokeAt(page: Page, x: number, y: number) {
 
 test('manga B5: draw on the page, switch to panel view, same layer and undo; export at 600 PPI', async ({ page }) => {
   const w = watch(page);
-  await newComic(page, 'Manga page', true);
+  await newComic(page, 'Manga print (JIS B5)', true);
   await page.getByRole('tab', { name: 'Draw' }).click();
   await expect(page.getByRole('button', { name: 'Draw on Page' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('application', { name: /Page 1 of 1/ })).toBeVisible();
@@ -95,4 +95,23 @@ test('vertical episode: WEBTOON CANVAS strips are 800 px wide and at most 1,280 
   // Panels plus gaps: 4400 + 440 = 4840 px of strip in total.
   expect(out.reduce((a, s) => a + s.h, 0)).toBe(4840);
   expect(w.errors).toEqual([]);
+});
+
+test('add a splash page, then browse pages; Tapas profile shows its limits', async ({ page }) => {
+  await newComic(page, 'Manga print (A5)', true);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await page.getByLabel('Add page with layout').selectOption({ label: 'Splash page' });
+  await expect(page.getByRole('application', { name: /Page 2 of 2/ })).toBeVisible();
+  await expect(page.locator('.frame-mark')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Previous page' }).click();
+  await expect(page.getByRole('application', { name: /Page 1 of 2/ })).toBeVisible();
+  await expect(page.locator('.frame-mark')).toHaveCount(5);
+  await page.getByRole('button', { name: 'Back to projects' }).click();
+  await expect(page.getByRole('button', { name: 'New comic' })).toBeVisible();
+
+  await newComic(page, 'Vertical episode (Tapas)', true);
+  await page.getByRole('tab', { name: 'Publish' }).click();
+  await page.getByRole('tab', { name: /Webtoon strips/ }).click();
+  await expect(page.getByLabel('Export destination')).toContainText('Tapas: 940 px wide');
+  await expect(page.getByLabel('Export destination')).toContainText('10 MB per file');
 });

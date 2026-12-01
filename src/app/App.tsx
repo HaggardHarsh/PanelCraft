@@ -152,7 +152,7 @@ export function App() {
       renderer={renderer}
       assets={assets}
       onOpen={open}
-      onNew={(presetId, sample) => openStore(createFromPreset(presetId, sample), null)}
+      onNew={(presetId, layoutId, custom) => openStore(createFromPreset(presetId, layoutId, { custom }), null)}
       onDemo={async (key) => {
         // Demos are built only when asked for, as a new comic the author can keep or delete.
         const { buildDemo } = await import('../assets/demos');

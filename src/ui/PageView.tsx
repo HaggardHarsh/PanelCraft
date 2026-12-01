@@ -6,6 +6,7 @@ import { rasterSize, type ID, type PrintLayout, type PrintSlot, type Project } f
 import { BrushStroke } from '../draw/brush';
 import { surfaceFor } from '../draw/ops';
 import { pageSizePx, slotGeometry, type SlotGeometry } from '../publish/print';
+import { addPageCommands, PAGE_LAYOUTS } from '../publish/presets';
 import { buildRenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
 
@@ -220,5 +221,37 @@ function FrameMark({ slot, g, n, active, dpr }: { slot: PrintSlot; g: SlotGeomet
         {n}
       </text>
     </g>
+  );
+}
+
+/** Insert another page in a chosen layout (frames become new panels at the end of the scene). */
+export function AddPageMenu({ store, sceneId }: { store: EditorStore; sceneId: ID }) {
+  return (
+    <select
+      aria-label="Add page with layout"
+      value=""
+      onChange={(e) => {
+        const id = e.target.value;
+        if (!id) return;
+        try {
+          const r = store.dispatch({ type: 'batch', label: `Add page: ${PAGE_LAYOUTS.find((l) => l.id === id)?.name}`, commands: addPageCommands(store.project, sceneId, id) });
+          if (r.ok) {
+            const layout = Object.values(r.project.printLayouts).find((l) => l.chapterId === r.project.scenes[sceneId].chapterId);
+            const first = layout?.pages.at(-1)?.slots[0]?.panelId;
+            if (first) store.selectPanel(first);
+            store.set({ drawView: 'page' });
+          }
+        } catch (err) {
+          store.toast(err instanceof Error ? err.message : String(err), 'error');
+        }
+      }}
+    >
+      <option value="">+ Add page…</option>
+      {PAGE_LAYOUTS.map((l) => (
+        <option key={l.id} value={l.id}>
+          {l.name}
+        </option>
+      ))}
+    </select>
   );
 }

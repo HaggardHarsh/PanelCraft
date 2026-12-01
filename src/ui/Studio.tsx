@@ -19,7 +19,7 @@ import type { ArtKind } from '../assets/art/backdrops';
 import type { CatalogCategory } from '../catalog/types';
 import { ArtLibraryDialog } from './ArtLibraryDialog';
 import { CatalogDialog } from './CatalogDialog';
-import { PageView, pageFor } from './PageView';
+import { AddPageMenu, PageView, pageFor } from './PageView';
 import { AssetDialog, ContinuityDialog, DeletePanelDialog, DeleteSceneDialog, ImportDialog, RemoveLineDialog, ResolveIssueDialog, ScenePreviewDialog, SplitDialog } from './dialogs';
 import { Inspector, type InspectorActions } from './Inspector';
 import { LayersPanel } from './LayersPanel';
@@ -352,12 +352,30 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
           <button aria-pressed={drawView === 'panel'} onClick={() => store.set({ drawView: 'panel' })} disabled={!panelId}>
             Draw Panel by Panel
           </button>
+          {pageInfo.layout.pages.length > 1 && (
+            <>
+              <button aria-label="Previous page" disabled={pageInfo.page === 0} onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page - 1].slots[0]?.panelId ?? null)}>
+                ‹
+              </button>
+              <button aria-label="Next page" disabled={pageInfo.page >= pageInfo.layout.pages.length - 1} onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page + 1].slots[0]?.panelId ?? null)}>
+                ›
+              </button>
+            </>
+          )}
+          <AddPageMenu store={store} sceneId={sceneId} />
         </div>
       )}
       {workspace === 'draw' && pageInfo && drawView === 'page' ? (
         <PageView store={store} renderer={renderer} layout={pageInfo.layout} pageIndex={pageInfo.page} />
       ) : panelId ? (
         <Viewport store={store} renderer={renderer} onStatus={setRenderMs} />
+      ) : project.output.format === 'paged' ? (
+        <div className="viewport">
+          <div className="empty-state" style={{ maxWidth: 440 }}>
+            <p>This chapter has no pages yet. Add a page in one of the layouts; every frame becomes a panel you can draw and letter.</p>
+            <AddPageMenu store={store} sceneId={sceneId} />
+          </div>
+        </div>
       ) : (
         <div className="viewport">
           <div className="empty-state" style={{ maxWidth: 440 }}>

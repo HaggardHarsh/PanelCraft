@@ -24,7 +24,9 @@ export async function newComic(page: Page, format = 'Vertical episode', sample =
   await page.goto('/');
   await page.getByRole('button', { name: 'New comic' }).click();
   const d = page.getByRole('dialog', { name: 'New comic' });
-  await d.getByRole('button', { name: new RegExp(format) }).click();
+  const family = /Vertical|Tapas/.test(format) ? 'Manhwa / webtoon' : /Manhua/.test(format) ? 'Manhua' : /Manga/.test(format) ? 'Manga' : 'Western / custom';
+  await d.getByRole('tab', { name: family }).click();
+  await d.getByRole('button', { name: new RegExp(format.replace(/[()]/g, '.')) }).first().click();
   await d.getByRole('button', { name: sample ? 'Start from sample' : 'Start blank' }).click();
   await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
 }

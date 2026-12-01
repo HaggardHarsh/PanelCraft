@@ -8,12 +8,13 @@ import { AboutContent } from './About';
 import { Modal } from './common';
 import { DemoGallery } from './DemoGallery';
 import { NewComicDialog } from './NewComicDialog';
+import type { CustomSize } from '../publish/presets';
 
 type Row = Awaited<ReturnType<typeof listProjects>>[number];
 
 export function Home(props: {
   onOpen: (id: string) => void;
-  onNew: (presetId: string, sample: boolean) => void;
+  onNew: (presetId: string, layoutId: string | null, custom?: CustomSize) => void;
   onDemo: (key: string) => Promise<void>;
   onImport: (file: File) => void;
   onDelete: (id: string) => Promise<void>;
@@ -186,7 +187,7 @@ export function Home(props: {
           <AboutContent />
         </Modal>
       )}
-      {chooser && <NewComicDialog onClose={() => setChooser(false)} onCreate={(id, sample) => (setChooser(false), props.onNew(id, sample))} />}
+      {chooser && <NewComicDialog onClose={() => setChooser(false)} onCreate={(id, layout, custom) => (setChooser(false), props.onNew(id, layout, custom))} />}
       {gallery && <DemoGallery renderer={props.renderer} assets={props.assets} onOpen={props.onDemo} onClose={() => setGallery(false)} />}
     </div>
   );
