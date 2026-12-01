@@ -19,7 +19,7 @@ test('edit a featured balloon, reopen offline, then make a fresh copy', async ({
   await page.getByRole('tab', { name: 'Write' }).click();
   await expect(page.getByLabel('Dialogue for Fisher').first()).toHaveValue('A storm is coming.');
   await page.getByRole('button', { name: 'Back to projects' }).click();
-  await page.getByRole('button', { name: 'Explore starters' }).click();
+  await expect(page.getByRole('heading', { name: 'Previous Projects' })).toBeVisible();
   await page.getByRole('button', { name: /Edit this panel · 2/ }).click();
   await expect(page.locator('#balloon-text')).toHaveValue('Do you hear that?');
   expect(observed.errors).toEqual([]);
@@ -99,4 +99,57 @@ test('a vertical Manhua has an editable episode and a phone reader', async ({ pa
   await page.getByRole('button', { name: 'Close drawer' }).click();
   await expect(page.getByLabel('Layers and properties')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('home lettering updates the preview and carries edits into the new comic', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Dialogue', { exact: true }).fill('The tide is turning.');
+  await expect(page.locator('.spread-panel').nth(2)).toContainText('The tide is turning.');
+  await page.getByRole('button', { name: 'Preview panel 1' }).click();
+  await page.getByLabel('Caption', { exact: true }).fill('Early that morning.');
+  await page.getByRole('button', { name: 'Edit this comic' }).click();
+  await expect(page.locator('#balloon-text')).toHaveValue('Early that morning.');
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await expect(page.getByLabel('Dialogue for Fisher').last()).toHaveValue('The tide is turning.');
+});
+
+test('home shortcuts open the matching sample or browse artwork without creating a project', async ({ page }) => {
+  await page.goto('/');
+  const modal = page.getByRole('dialog');
+  for (const [name, family, layout] of [
+    ['Manga', 'Manga', 'classic'],
+    ['Manhwa', 'Manhwa / webtoon', 'episode-opener'],
+    ['Manhua', 'Manhua', 'dialogue'],
+    ['Western', 'Western / custom', 'six-panel'],
+  ]) {
+    await page.getByRole('region', { name: 'Format starters' }).getByRole('button', { name: new RegExp(name) }).click();
+    await expect(modal.getByRole('tab', { name: family, exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(modal.getByLabel('Sample layout')).toHaveValue(layout);
+    await page.keyboard.press('Escape');
+  }
+  await page.getByRole('button', { name: 'Characters', exact: true }).click();
+  await expect(modal.getByRole('tab', { name: 'Cast' })).toHaveAttribute('aria-selected', 'true');
+  await modal.getByLabel('Catalog entries').getByRole('button').first().click();
+  await modal.getByRole('button', { name: 'Add to favorites' }).click();
+  await expect(modal.getByRole('button', { name: 'Insert', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Browse all' }).click();
+  await modal.getByRole('tab', { name: 'Favorites' }).click();
+  await expect(modal.getByLabel('Catalog entries').getByRole('button')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Previous Projects' })).toContainText('No comics yet.');
+});
+
+test('previous projects shows the most recent three until expanded', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole('button', { name: 'Edit this comic' }).click();
+    await page.getByRole('button', { name: 'Back to projects' }).click();
+  }
+  const previous = page.getByRole('region', { name: 'Previous Projects' });
+  await expect(previous.getByRole('listitem')).toHaveCount(3);
+  await previous.getByRole('button', { name: 'View all 4' }).click();
+  await expect(previous.getByRole('listitem')).toHaveCount(4);
+  await previous.getByRole('button', { name: 'Show fewer' }).click();
+  await expect(previous.getByRole('listitem')).toHaveCount(3);
 });

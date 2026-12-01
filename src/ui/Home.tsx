@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, FileUp, Library, Moon, Plus, Sun, SunMoon, Trash2 } from 'lucide-react';
+import { BookOpen, FileUp, Library, Moon, Plus, Sun, SunMoon, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { AssetStore } from '../app/store';
 import type { ThemeSetting } from '../app/theme';
@@ -10,14 +10,15 @@ import { DemoGallery } from './DemoGallery';
 
 import { NewComicDialog } from './NewComicDialog';
 import { ComicCover } from './ComicCover';
-import { CURATED, FEATURED_KEYS } from '../assets/curated';
-import { FEATURE_LINES, FEATURE_TITLE } from '../assets/studioStarters';
+import { HomeTools, LetteringStudio } from './HomeStudio';
+import { CatalogBrowser } from './CatalogDialog';
+import type { CatalogCategory } from '../catalog/types';
 type Row = Awaited<ReturnType<typeof listProjects>>[number];
 
 export function Home(props: {
   onOpen: (id: string) => void;
   onNew: React.ComponentProps<typeof NewComicDialog>['onCreate'];
-  onFeatured: (index: number) => Promise<void>;
+  onFeatured: (index: number, lines: string[]) => Promise<void>;
   onDemo: (key: string) => Promise<void>;
   onImport: (file: File) => void;
   onDelete: (id: string) => Promise<void>;
@@ -28,9 +29,9 @@ export function Home(props: {
   renderer: RenderService;
   assets: AssetStore;
 }) {
-  const [chooser, setChooser] = useState(false);
-  const [explore, setExplore] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [chooser, setChooser] = useState<{ preset?: string; layout?: string } | null>(null);
+  const [catalog, setCatalog] = useState<CatalogCategory | 'all' | null>(null);
+  const [allProjects, setAllProjects] = useState(false);
   const [gallery, setGallery] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -56,6 +57,17 @@ export function Home(props: {
             <span className="brand-mark">P</span> PanelCraft Studio
           </span>
           <span className="spacer" />
+          <nav className="home-actions" aria-label="Comic actions">
+            <button className="btn primary" onClick={() => setChooser({})}>
+              <Plus size={16} /> New comic
+            </button>
+            <button className="btn ghost" aria-label="Import .panelcraft" onClick={() => fileRef.current?.click()}>
+              <FileUp size={15} /> Import<span className="action-detail"> .panelcraft</span>
+            </button>
+            <button className="btn ghost" aria-label="Browse demos" onClick={() => setGallery(true)}>
+              <Library size={15} /> Demos
+            </button>
+          </nav>
           <button className="btn ghost sm" onClick={() => setAbout(true)}>
             <BookOpen size={14} /> About
           </button>
@@ -69,75 +81,20 @@ export function Home(props: {
           </button>
         </header>
         <main>
-          <div className="home-heading">
-            <h1>{rows?.length && !explore ? 'Your comics' : 'Make a comic'}</h1>
-            <div className="row">
-              <button className="btn primary" onClick={() => setChooser(true)}>
-                <Plus size={16} /> New comic
-              </button>
-              <button className="btn" onClick={() => fileRef.current?.click()}>
-                <FileUp size={15} /> Import .panelcraft
-              </button>
-              <input
-                ref={fileRef}
-                hidden
-                type="file"
-                accept=".panelcraft,application/zip"
-                aria-label="Import a PanelCraft project file"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = '';
-                  if (f) props.onImport(f);
-                }}
-              />
-            </div>
-          </div>
-          {rows && (!rows.length || explore) && (
-            <section className="feature-spread" aria-label="Editable starter comic">
-              <div className="spread-title">
-                <h2>{FEATURE_TITLE}</h2>
-                <span>Choose a panel to make your copy.</span>
-              </div>
-              <div className="spread-panels">
-                {FEATURED_KEYS.map((key, index) => {
-                  const art = CURATED.find((a) => a.key === key)!;
-                  return (
-                    <button
-                      key={key}
-                      className="spread-panel"
-                      disabled={loading}
-                      aria-label={'Edit this panel · ' + (index + 1) + ' · ' + art.name}
-                      onClick={async () => {
-                        setLoading(true);
-                        try {
-                          await props.onFeatured(index);
-                        } catch (e) {
-                          setLoadError(String(e));
-                        } finally {
-                          setLoading(false);
-                        }
-                      }}
-                    >
-                      <img src={art.image} alt={art.name} />
-                      <span className={'spread-letter line-' + index}>{FEATURE_LINES[index]}</span>
-                      <span className="spread-edit">
-                        Edit this panel <ArrowUpRight size={15} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="spread-credit">
-                <span>Artwork by Katsushika Hokusai · The Metropolitan Museum of Art</span>
-                <a href="/art/CREDITS.txt">Art credits</a>
-              </div>
-            </section>
-          )}
-          {rows && rows.length > 0 && (
-            <button className="btn" aria-expanded={explore} onClick={() => setExplore(!explore)}>
-              {explore ? 'Hide starters' : 'Explore starters'}
-            </button>
-          )}
+          <input
+            ref={fileRef}
+            hidden
+            type="file"
+            accept=".panelcraft,application/zip"
+            aria-label="Import a PanelCraft project file"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) props.onImport(f);
+            }}
+          />
+          <LetteringStudio onOpen={props.onFeatured} onError={setLoadError} />
+          <HomeTools onFormat={(preset, layout) => setChooser({ preset, layout })} onCatalog={setCatalog} />
           {(props.error || loadError) && (
             <div className="notice error" role="alert" style={{ marginBottom: 16 }}>
               {props.error ?? loadError}
@@ -148,53 +105,61 @@ export function Home(props: {
               {props.notice}
             </div>
           )}
-          <div className="shelf-heading">
-            <h2>{rows?.length ? 'Projects on this device' : 'Your comics'}</h2>
-            <button className="btn ghost" onClick={() => setGallery(true)}>
-              <Library size={16} /> Browse demos
-            </button>
-          </div>
-          {rows === null ? (
-            <p className="muted">Loading…</p>
-          ) : rows.length === 0 ? (
-            <div className="empty-state">
-              No comics yet. Start a new comic, import a .panelcraft file, or browse the demos to see finished examples.
+          <section className="previous-projects" aria-labelledby="previous-projects-title">
+            <div className="shelf-heading">
+              <h2 id="previous-projects-title">Previous Projects</h2>
+              {rows && rows.length > 3 && (
+                <button className="btn sm ghost" aria-expanded={allProjects} onClick={() => setAllProjects(!allProjects)}>
+                  {allProjects ? 'Show fewer' : 'View all ' + rows.length}
+                </button>
+              )}
             </div>
-          ) : (
-            <ul className="project-list" aria-label="Your comics">
-              {rows.map((r, i) => (
-                <li key={r.id} className="project-card">
-                  <ComicCover id={r.id} title={r.title} renderer={props.renderer} assets={props.assets} />
-                  <h3 className="truncate" title={r.title}>
-                    {r.title}
-                  </h3>
-                  <span className="muted small">
-                    {r.chapterCount} chapter{r.chapterCount === 1 ? '' : 's'} · {r.panelCount} panel{r.panelCount === 1 ? '' : 's'} ·{' '}
-                    {new Date(r.updatedAt).toLocaleString()}
-                  </span>
-                  <div className="row">
-                    <button
-                      className="btn primary sm"
-                      onClick={() => props.onOpen(r.id)}
-                      aria-label={i === 0 ? `Continue drawing · Open ${r.title}` : `Open ${r.title}`}
-                    >
-                      {i === 0 ? 'Continue drawing' : 'Open'}
-                    </button>
-                    <button className="btn sm ghost danger" onClick={() => setConfirm(r)} aria-label={`Delete ${r.title}`}>
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="faint small" style={{ marginTop: 24 }}>
-            Comics and character libraries are stored in this browser. Browsers can clear site data, so download a .panelcraft backup from File in the
-            editor.
-          </p>
+            {rows === null ? (
+              <p className="muted">Loading…</p>
+            ) : rows.length === 0 ? (
+              <p className="small muted">No comics yet. Comics you save on this device will appear here.</p>
+            ) : (
+              <ul className="project-list" aria-label="Your comics">
+                {(allProjects ? rows : rows.slice(0, 3)).map((r, i) => (
+                  <li key={r.id} className="project-card">
+                    <ComicCover id={r.id} title={r.title} renderer={props.renderer} assets={props.assets} />
+                    <div className="project-summary">
+                      <h3 className="truncate" title={r.title}>
+                        {r.title}
+                      </h3>
+                      <span className="muted small">
+                        {r.chapterCount} chapter{r.chapterCount === 1 ? '' : 's'} · {r.panelCount} panel{r.panelCount === 1 ? '' : 's'} ·{' '}
+                        {new Date(r.updatedAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="row">
+                      <button
+                        className="btn primary sm"
+                        onClick={() => props.onOpen(r.id)}
+                        aria-label={i === 0 ? `Continue drawing · Open ${r.title}` : `Open ${r.title}`}
+                      >
+                        {i === 0 ? (
+                          <>
+                            Continue<span className="action-detail">drawing</span>
+                          </>
+                        ) : (
+                          'Open'
+                        )}
+                      </button>
+                      <button className="btn sm ghost danger" onClick={() => setConfirm(r)} aria-label={`Delete ${r.title}`}>
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <p className="faint small home-storage">Saved in this browser. Download a backup from File in the editor.</p>
         </main>
       </div>
-      {chooser && <NewComicDialog onClose={() => setChooser(false)} onCreate={props.onNew} />}
+      {chooser && <NewComicDialog initialPreset={chooser.preset} initialLayout={chooser.layout} onClose={() => setChooser(null)} onCreate={props.onNew} />}
+      {catalog && <CatalogBrowser initial={catalog} onClose={() => setCatalog(null)} />}
       {confirm && (
         <Modal
           title={`Delete “${confirm.title}”?`}

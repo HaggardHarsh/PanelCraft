@@ -30,6 +30,19 @@ export function CatalogDialog({
 }) {
   const panelId = useEditor(store, (s) => s.panelId);
   const sceneId = useEditor(store, (s) => s.sceneId);
+  return <CatalogBrowser initial={initial} onClose={onClose} editor={{ store, sceneId, panelId, keepOpen }} />;
+}
+
+export function CatalogBrowser({
+  initial,
+  onClose,
+  editor,
+}: {
+  initial?: CatalogCategory | 'all';
+  onClose: () => void;
+  editor?: { store: EditorStore; sceneId: string; panelId: string | null; keepOpen?: boolean };
+}) {
+  const panelId = editor?.panelId;
   const [m, setM] = useState<CatalogManifest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -85,7 +98,8 @@ export function CatalogDialog({
   }, [picked, shown]);
   const needsPanel = picked && !['background', 'prop', 'character'].includes(picked.category);
   const insert = async () => {
-    if (!m || !picked) return;
+    if (!m || !picked || !editor) return;
+    const { store, sceneId, panelId, keepOpen } = editor;
     setBusy('insert');
     setError(null);
     try {
@@ -118,19 +132,23 @@ export function CatalogDialog({
             </span>
           )}
           <span className="small muted catalog-footnote" style={{ flex: 1 }}>
-            Open, human-made art (CC0, CC BY, public domain). Inserted art and its licence travel inside your comic and its .panelcraft file.
+            {editor
+              ? 'Inserted art and its licence travel inside your comic and its .panelcraft file.'
+              : 'Save favorites here, then insert them from the library while drawing.'}
           </span>
           <button className="btn" onClick={onClose}>
             Close
           </button>
-          <button
-            className="btn primary"
-            disabled={!picked || !!busy || (!!needsPanel && !panelId)}
-            onClick={() => void insert()}
-            title={needsPanel && !panelId ? 'Select a panel first' : undefined}
-          >
-            {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} Insert
-          </button>
+          {editor && (
+            <button
+              className="btn primary"
+              disabled={!picked || !!busy || (!!needsPanel && !panelId)}
+              onClick={() => void insert()}
+              title={needsPanel && !panelId ? 'Select a panel first' : undefined}
+            >
+              {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} Insert
+            </button>
+          )}
         </>
       }
     >
@@ -281,7 +299,7 @@ export function CatalogDialog({
                       <Heart size={13} fill={favs.has(picked.id) ? 'currentColor' : 'none'} />
                     </button>
                   </div>
-                  {picked.kit && (
+                  {editor && picked.kit && (
                     <div className="field">
                       <label htmlFor="cat-variant">{picked.kit.singlePose ? 'Expression (single pose)' : 'Pose and expression'}</label>
                       <select id="cat-variant" value={variant} onChange={(e) => setVariant(Number(e.target.value))}>

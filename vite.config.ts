@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { HOME_ART } from './src/assets/homeArt.ts';
 import { CURATED, FEATURED_KEYS } from './src/assets/curated.ts';
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
@@ -12,7 +13,7 @@ function serviceWorker(): Plugin {
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
       const featured = FEATURED_KEYS.map((key) => CURATED.find((a) => a.key === key)!.image);
-      const artFiles = [...featured, '/art/CREDITS.txt', '/catalog/manifest.json'];
+      const artFiles = [...featured, ...HOME_ART.map((a) => a.thumb), '/art/CREDITS.txt', '/catalog/manifest.json'];
       const hash = createHash('sha256').update(files.sort().join('|'));
       for (const path of artFiles) hash.update(readFileSync('public' + path));
       const version = hash.digest('hex').slice(0, 12);

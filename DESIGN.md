@@ -63,7 +63,7 @@ components:
 
 ## Overview
 
-Artists can enter the studio by choosing a panel in a credited comic spread. Its lettering, cropping and gutters introduce the same decisions they will make on their own pages. Returning creators see their projects as illustrated covers.
+Artists can enter the studio by choosing a panel in a credited comic spread. Its lettering, cropping and gutters introduce the same decisions they will make on their own pages. Visitors can reletter the spread, start from a format, or browse credited artwork. Previous Projects shows the three most recent local comics in compact rows.
 
 ## Colors
 
@@ -71,11 +71,11 @@ Warm paper and ink frame the home and project shelf. Vermilion identifies the pr
 
 ## Typography
 
-Use Georgia for the project shelf and home heading, Bangers for the featured comic title, and Comic Neue for the dialogue on the spread. Use the interface sans serif for controls, attribution, measurements and other instructions.
+Use Georgia for the home heading and format and library titles, Bangers for the small panel numbers, and Comic Neue for dialogue on the spread. Use the interface sans serif for controls, attribution, measurements and other instructions.
 
 ## Layout
 
-The home header spans the window. Its controls and the project shelf share a 12–24 px side inset. The three panels of the starter share a baseline and read from left to right. On phones they stack in that order. On the desktop drawing surface the tool rail, cast or script, canvas, and layer inspector occupy separate columns. At 1100 px and below, tools and inspectors open on demand. At 680 px and below, they open at the bottom and primary buttons have a minimum height of 44 px.
+The home header spans the window. Its controls and the project shelf share a 12–24 px side inset. The three panels of the starter share a baseline and read from left to right. The selected panel widens. On phones the strip sits above its lettering controls. On the desktop drawing surface the tool rail, cast or script, canvas, and layer inspector occupy separate columns. At 1100 px and below, tools and inspectors open on demand. At 680 px and below, they open at the bottom and primary buttons have a minimum height of 44 px.
 
 ## Elevation & Depth
 
