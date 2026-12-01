@@ -13,7 +13,7 @@ import type { RenderService } from '../render/service';
 import { VariantArt } from './CastDrawer';
 import { AssetImg, Modal, PanelThumb } from './common';
 
-function useCapabilities() {
+export function useCapabilities() {
   const [report, setReport] = useState<CapabilityReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {

@@ -36,6 +36,7 @@ import { LayersPanel } from './LayersPanel';
 import { EpisodeDrawing } from './EpisodeDrawing';
 import { creditsText, projectCredits } from '../catalog/client';
 import { ResizableWorkspace, LayersDock } from './ResizableWorkspace';
+import { GenerateImageDialog } from './GenerateImageDialog';
 import { PanelSizeDialog } from './PanelSizeDialog';
 import { Publish } from './Publish';
 import { ScriptSuggestDialog } from './suggest';
@@ -50,6 +51,7 @@ const PsdDialog = lazy(() => import('./psdDialog').then((m) => ({ default: m.Psd
 
 type DialogState =
   | { kind: 'import' }
+  | { kind: 'generateImage'; sceneId: ID; panelId: ID | null }
   | { kind: 'panelSize'; panelId: ID }
   | { kind: 'scene'; change: { sceneId: ID; characterId: ID; field: LookField; value: string } }
   | { kind: 'deletePanel'; panelId: ID }
@@ -389,6 +391,9 @@ export function Studio({
   const pageInfo = pageFor(project, loc?.chapterId ?? project.scenes[sceneId]?.chapterId, panelId);
   const scenePanelIds = project.scenes[sceneId]?.beatIds.map((b) => project.beats[b].panelId) ?? [];
 
+  const canGenerate = !!panelId || project.output.format === 'vertical';
+  const openGenerator = () => setDialog({ kind: 'generateImage', sceneId, panelId });
+
   const filmstrip = (
     <nav className="filmstrip" aria-label="Panels in this scene">
       {scenePanelIds.map((pid, i) => (
@@ -464,6 +469,9 @@ export function Studio({
                 </button>
               </div>
             )}
+            <button className="btn sm" disabled={!canGenerate} onClick={openGenerator} title={canGenerate ? undefined : 'Add a page to choose a panel'}>
+              Generate image
+            </button>
             {panelId && (
               <button className="btn sm" onClick={() => setDialog({ kind: 'panelSize', panelId })}>
                 Panel size
@@ -602,6 +610,9 @@ export function Studio({
                   </button>
                   <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'art' }))}>
                     Backdrop, effect or prop from the library…
+                  </button>
+                  <button role="menuitem" disabled={!canGenerate} onClick={() => { close(); openGenerator(); }}>
+                    Generate image…
                   </button>
                   <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'asset' }))}>
                     Upload artwork (image, backdrop, prop)…
@@ -873,6 +884,7 @@ export function Studio({
           onVariation={(variantId) => setDialog({ kind: 'variation', seed: { characterId: dialog.characterId, sourceVariantId: variantId } })}
         />
       )}
+      {dialog?.kind === 'generateImage' && <GenerateImageDialog store={store} panelId={dialog.panelId} sceneId={dialog.sceneId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'variation' && <VariationStudio store={store} seed={dialog.seed} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'draft' && (
         <DraftReview

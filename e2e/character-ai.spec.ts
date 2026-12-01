@@ -3,7 +3,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDemo, openProjects } from './helpers';
+import { newComic, openDemo, openProjects } from './helpers';
 
 // Runs the real AI service with the deterministic test provider behind the preview server's /api proxy.
 test.describe.configure({ mode: 'serial' });
@@ -173,4 +173,38 @@ test('a discarded pending draft stays discarded when its job finishes', async ({
   await page.getByRole('tab', { name: 'Draw' }).click();
   await expect(page.locator('.char-head', { hasText: 'Haneul' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Draft for Haneul/ })).toHaveCount(0);
+});
+
+
+test('generate a background from an empty comic and add separate editable artwork', async ({ page }) => {
+  await newComic(page);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  const generate = page.getByRole('button', { name: 'Generate image', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Generate image' });
+  await generate.click();
+  await expect(dialog.getByRole('button', { name: 'Generate', exact: true })).toBeDisabled();
+  await dialog.getByLabel('Describe your image').fill('A grassy hilltop at sunset.');
+  await dialog.getByRole('button', { name: 'Generate', exact: true }).click();
+  await expect(dialog.getByAltText('Generated artwork preview')).toBeVisible();
+  await expect(page.locator('.film-item')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Add to new panel' }).click();
+  await expect(page.locator('.film-item')).toHaveCount(1);
+  await expect(page.getByLabel('Artwork', { exact: true })).toHaveValue(/[0-9a-f]{64}/);
+  await expect(page.getByRole('button', { name: 'Crop artwork…' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add panel', exact: true }).click();
+  await page.locator('.layer-row', { hasText: 'Background' }).click();
+  await expect(page.getByLabel('Artwork', { exact: true })).toHaveValue('');
+  await generate.click();
+  await dialog.getByLabel('Use as').selectOption('image');
+  await dialog.getByLabel('Describe your image').fill('A hillside tree');
+  await dialog.getByRole('button', { name: 'Generate', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Add to this panel' }).click();
+  const tree = page.locator('.layer-row', { hasText: 'A hillside tree' });
+  await expect(tree).toBeVisible();
+  await expect(page.locator('[data-resize-corner]')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(tree).toHaveCount(0);
+  await page.getByRole('button', { name: 'Panel 1', exact: true }).click();
+  await page.locator('.layer-row', { hasText: 'Background' }).click();
+  await expect(page.getByLabel('Artwork', { exact: true })).toHaveValue(/[0-9a-f]{64}/);
 });
