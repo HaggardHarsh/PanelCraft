@@ -4,14 +4,15 @@ PanelCraft ships a starter catalog of human-made artwork that creators can inser
 
 ## Rules for inclusion
 
-- Licence: CC0 1.0, CC BY 3.0, CC BY 4.0 or verified public domain, stated for the asset itself. BY-SA, NC, ND, GPL, OGA-BY-only and stock licences are rejected, because source art travels inside editable projects.
+- Licence: CC0 1.0, CC BY 3.0/4.0, CC BY-SA 3.0/4.0 or verified public domain, stated for the asset itself. NC, ND, GPL-only, OGA-BY-only and stock licences are rejected, because source art travels inside editable projects.
+- CC BY-SA (ShareAlike) art is allowed but marked: a comic that adapts it must be shared under the same licence. The catalog shows a ShareAlike notice and a “No ShareAlike” filter, Publish warns when a chapter uses it, and credits files state the obligation.
 - Human authorship: published before August 2022, a documented history of earlier hand-made work, editable sources (PSD, SVG, KRA, ORA), or historical artwork. Anything described as AI-generated is rejected.
 - Every source records its creator, original page, how the files were retrieved, the licence and its URL, the publication date, the authorship evidence and the SHA-256 of every creator file (`catalog/sources.json`). Rejections and reasons are kept in `catalog/sources.json` and `catalog/candidates.json`.
 - PanelCraft's own generated demo art (`src/assets/art/`) is not part of this catalog.
 
-## Contents (manifest 2026.12.01-3)
+## Contents (manifest 2026.12.01-4)
 
-131 entries from 33 sources: 35 background, 12 character, 15 creature, 30 effect, 12 lettering, 25 prop, 2 texture. Character and creature kits count once, however many poses and expressions they include; single-pose art is marked. Props carry grip anchors; effects and lettering insert as separate transparent layers.
+132 entries from 34 sources: 35 background, 13 character, 15 creature, 30 effect, 12 lettering, 25 prop, 2 texture. Character and creature kits count once, however many poses and expressions they include; single-pose art is marked. Props carry grip anchors; effects and lettering insert as separate transparent layers.
 
 | Source | Creator | Licence | Published | Entries |
 |---|---|---|---|---|
@@ -36,6 +37,7 @@ PanelCraft ships a starter catalog of human-made artwork that creators can inser
 | Visual novel Character Sprite | FALLiNG_AiR | CC0-1.0 | 2021-06-16 | 4 |
 | Hallway (day+night) Background for visual novels | LisadiKaprio | CC-BY-4.0 | 2020-09-13 | 2 |
 | Kuudere VIsual novel Sprite | LisadiKaprio | CC-BY-4.0 | 2020-09-13 | 1 |
+| Dress-Up Illustration Set - Lin Tongze | THE13RUIN | CC-BY-SA-4.0 | 2026-03-30 | 1 |
 | Manga-style background | Kutejnikov (Pavel Kutejnikov) | CC0-1.0 | 2023-05-15 | 1 |
 | Interior01 | Midnight68 | CC0-1.0 | 2011-06-15 | 1 |
 | Monster pack | Ironthunder | CC-BY-4.0 | 2019-09-11 | 5 |

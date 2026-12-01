@@ -144,6 +144,11 @@ function CreditsBox({ project, panelIds, base }: { project: Project; panelIds: I
           ))}
         </ul>
         {required && <p className="faint small">Exports of this chapter include a credits file.</p>}
+      {credits.some((c) => c.shareAlike) && (
+        <p className="notice small" role="note">
+          This chapter uses ShareAlike (CC BY-SA) art. Publish the comic under the same licence, or replace that art before publishing.
+        </p>
+      )}
         <div className="row">
           <button className="btn sm" onClick={() => void navigator.clipboard.writeText(text)}>
             Copy credits

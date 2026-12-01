@@ -2,7 +2,7 @@ import { Download, Heart, Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { catalogInsertCommands, downloadPack, entryArts, favorites, fetchArt, isPackOffline, loadManifest, thumbUrl, toggleFavorite } from '../catalog/client';
-import type { CatalogCategory, CatalogEntry, CatalogKitVariant, CatalogManifest } from '../catalog/types';
+import { isShareAlike, type CatalogCategory, type CatalogEntry, type CatalogKitVariant, type CatalogManifest } from '../catalog/types';
 import { Modal } from './common';
 
 const CATEGORY_LABEL: Record<CatalogCategory, string> = {
@@ -14,7 +14,7 @@ const CATEGORY_LABEL: Record<CatalogCategory, string> = {
   lettering: 'Balloons & SFX',
   texture: 'Paper & texture',
 };
-const LICENSE_LABEL: Record<string, string> = { 'CC0-1.0': 'CC0 1.0', 'CC-BY-3.0': 'CC BY 3.0', 'CC-BY-4.0': 'CC BY 4.0', 'public-domain': 'Public domain' };
+const LICENSE_LABEL: Record<string, string> = { 'CC0-1.0': 'CC0 1.0', 'CC-BY-3.0': 'CC BY 3.0', 'CC-BY-4.0': 'CC BY 4.0', 'CC-BY-SA-3.0': 'CC BY-SA 3.0', 'CC-BY-SA-4.0': 'CC BY-SA 4.0', 'public-domain': 'Public domain' };
 
 /** Open artwork catalog: human-made art under CC0, CC BY or public domain, with its licence record. */
 export function CatalogDialog({
@@ -37,6 +37,7 @@ export function CatalogDialog({
   const [pack, setPack] = useState('all');
   const [color, setColor] = useState<'any' | 'color' | 'mono'>('any');
   const [genre, setGenre] = useState('any');
+  const [license, setLicense] = useState<'any' | 'no-sa'>('any');
   const [style, setStyle] = useState('any');
   const [favs, setFavs] = useState(favorites);
   const [picked, setPicked] = useState<CatalogEntry | null>(null);
@@ -70,12 +71,13 @@ export function CatalogDialog({
       if (color !== 'any' && e.color !== color) return false;
       if (genre !== 'any' && !e.genres.includes(genre)) return false;
       if (style !== 'any' && e.style !== style) return false;
+      if (license === 'no-sa' && isShareAlike(m.sources[e.sourceId]?.license ?? '')) return false;
       const hay = [e.name, ...e.tags, ...e.genres, e.style, ...(e.kit?.poses ?? []), ...(e.kit?.expressions ?? []), m.sources[e.sourceId]?.creator ?? '']
         .join(' ')
         .toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [m, q, cat, pack, color, genre, style, favs]);
+  }, [m, q, cat, pack, color, genre, style, favs, license]);
 
   useEffect(() => {
     if (picked && !shown.some((entry) => entry.id === picked.id)) {
@@ -118,7 +120,7 @@ export function CatalogDialog({
             </span>
           )}
           <span className="small muted catalog-footnote" style={{ flex: 1 }}>
-            Open, human-made art (CC0, CC BY, public domain). Inserted art and its licence travel inside your comic and its .panelcraft file.
+            Open, human-made art (CC0, CC BY, CC BY-SA, public domain). Inserted art and its licence travel inside your comic and its .panelcraft file.
           </span>
           <button className="btn" onClick={onClose}>
             Close
@@ -176,6 +178,10 @@ export function CatalogDialog({
               {styles.map((g) => (
                 <option key={g}>{g}</option>
               ))}
+            </select>
+            <select aria-label="Licence" value={license} onChange={(e) => setLicense(e.target.value as typeof license)}>
+              <option value="any">Any open licence</option>
+              <option value="no-sa">No ShareAlike</option>
             </select>
             <select aria-label="Colour" value={color} onChange={(e) => setColor(e.target.value as typeof color)}>
               <option value="any">Colour or mono</option>
@@ -304,6 +310,14 @@ export function CatalogDialog({
                       </a>
                       {picked.attributionRequired ? ' · credit required' : ''}
                     </dd>
+                    {isShareAlike(src.license) && (
+                      <>
+                        <dt>ShareAlike</dt>
+                        <dd className="small" role="note">
+                          A comic that adapts this art must be published under {LICENSE_LABEL[src.license]} or a compatible licence. Use CC0 or CC BY art instead if you want to keep other rights.
+                        </dd>
+                      </>
+                    )}
                     <dt>Source</dt>
                     <dd>
                       <a href={src.sourceUrl} target="_blank" rel="noreferrer">

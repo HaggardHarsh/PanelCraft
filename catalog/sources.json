@@ -1394,6 +1394,67 @@
           "bytes": 162873
         }
       ]
+    },
+    "oga-lin-tongze-the13ruin": {
+      "id": "oga-lin-tongze-the13ruin",
+      "title": "Dress-Up Illustration Set - Lin Tongze",
+      "creator": "THE13RUIN",
+      "creatorUrl": "https://opengameart.org/users/the13ruin",
+      "sourceUrl": "https://opengameart.org/content/dress-up-illustration-set-lin-tongze",
+      "retrievedVia": "Internet Archive (page web.archive.org/web/2026/…, files web.archive.org/web/2026id_/…)",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseEvidence": "OGA page licence field: CC-BY-SA 4.0; the usage statement layer inside the PSD states CC BY-SA 4.0 and the required credit.",
+      "published": "2026-03-30",
+      "humanAuthorshipEvidence": "Layered 1668×2388 PSD with 212 layers: separate hand-drawn hair pieces, 13 eyes, 7 eyebrows, 27 mouths, clothing and accessory groups; the author describes drawing the set for their own project.",
+      "attributionText": "“Lin Tongze” illustration set by THE13RUIN, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ (https://opengameart.org/content/dress-up-illustration-set-lin-tongze)",
+      "files": [
+        {
+          "name": "oga-lin-tongze-the13ruin/feng_mian_.png",
+          "sha256": "a197aafcc02544aefe428753a5fdeea8c8c38bb82f6b9ed3d764e7b56e598f77",
+          "bytes": 823883
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/lin_tong_ze_.psd",
+          "sha256": "b5a6f0a15c763dbd18ef2393ea292f839bc11806deebd67804718ea4c3732797",
+          "bytes": 21180185
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/shi_li_.png",
+          "sha256": "af179e2c9560d22740763e828e9829f768d98906b930fbcbfd3368d263c84c6a",
+          "bytes": 898412
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/shi_li_1.png",
+          "sha256": "2122ee88df4c8897eb539acb7b3cb3b1e91f96422fc9a80723b30f36a8dc9b3f",
+          "bytes": 881408
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/shi_li_3.png",
+          "sha256": "620fab2cf0a92555bac0c4c4de894e2bdd4292b21217329bb2f8d2b52436fdd3",
+          "bytes": 828035
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/shi_li_4.png",
+          "sha256": "d3ee9eb058e8e82ef78aa3313bd31801330ff55a9167b7ee0e9793c8c077e0a1",
+          "bytes": 880255
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/shi_li_5.png",
+          "sha256": "1846f1a74e6d78650e88f700555bdc222149ca192c0ca872297ded0245a12db5",
+          "bytes": 984393
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/shi_li_6.png",
+          "sha256": "4e8c398123994a065658c65a058c097d9dc03b45ea76985fbcdae14024fa9be8",
+          "bytes": 902821
+        },
+        {
+          "name": "oga-lin-tongze-the13ruin/shi_li_7.png",
+          "sha256": "b813f45640cd542d813e3a0b7738313dc5ec2da437b2b0090a3b1d31faf8efc6",
+          "bytes": 917705
+        }
+      ]
     }
   },
   "rejected": [
@@ -1402,6 +1463,12 @@
       "title": "Sara, Trevor, Puck Anime Portrait and Expressions (ZeNeRIA29, submitted by ZaPaper)",
       "url": "https://opengameart.org/content/sara-trevor-puck-anime-portrait-and-expressions",
       "reason": "Commissioned portraits posted by the commissioner (ZaPaper), not the artist; the notice asks for credit to the commissioner's app \"RPG Action\". The page is CC-BY 3.0 but the artist's own licence or a rights transfer is not verifiable (same rule as the ulfus rejection). The main LPC portrait page is CC-BY-SA 3.0 only."
+    },
+    {
+      "sourceId": "oga-anime-heads-niabot",
+      "title": "Anime heads",
+      "url": "https://opengameart.org/content/anime-heads",
+      "reason": "Licence and authorship verified (Niabot, CC BY-SA 3.0), but the files are 500 px square head crops with painted backgrounds, not usable as cut-out characters."
     }
   ]
 }

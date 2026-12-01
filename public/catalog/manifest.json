@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "version": "2026.12.01-3",
+ "version": "2026.12.01-4",
  "generatedAt": "2026-12-01T00:00:00Z",
  "packs": [
   {
    "id": "school-city",
    "name": "School & city",
    "description": "Classrooms, halls and town interiors with anime-style students.",
-   "version": "2026.12.01-3",
+   "version": "2026.12.01-4",
    "entryIds": [
     "bg-classroom-bright",
     "bg-classroom-windows",
@@ -44,18 +44,19 @@
     "char-codel",
     "char-madameberry-hoodie",
     "char-madameberry-dress",
+    "char-lin-tongze",
     "char-fa-1",
     "char-fa-3",
     "char-fa-4",
     "char-fa-5"
    ],
-   "bytes": 36264634
+   "bytes": 43158023
   },
   {
    "id": "fantasy-action",
    "name": "Fantasy & action",
    "description": "Painted landscapes, monsters, historical weapons and impact effects.",
-   "version": "2026.12.01-3",
+   "version": "2026.12.01-4",
    "entryIds": [
     "bg-cold-mountain",
     "bg-desert-clouds",
@@ -137,7 +138,7 @@
    "id": "mono-manga",
    "name": "Monochrome manga",
    "description": "Public-domain woodblock scenes in grayscale, ink sketches, balloons and paper.",
-   "version": "2026.12.01-3",
+   "version": "2026.12.01-4",
    "entryIds": [
     "bg-mono-nihonbashi",
     "bg-mono-snow",
@@ -1025,6 +1026,66 @@
      "name": "oga-kuudere-sprite-lisadikaprio/thumbnail_9.png",
      "sha256": "9cac3c06a78c14a50eee076ec5722cced4a835658b8fcb105871539f379d3e24",
      "bytes": 495747
+    }
+   ]
+  },
+  "oga-lin-tongze-the13ruin": {
+   "id": "oga-lin-tongze-the13ruin",
+   "title": "Dress-Up Illustration Set - Lin Tongze",
+   "creator": "THE13RUIN",
+   "creatorUrl": "https://opengameart.org/users/the13ruin",
+   "sourceUrl": "https://opengameart.org/content/dress-up-illustration-set-lin-tongze",
+   "retrievedVia": "Internet Archive (page web.archive.org/web/2026/…, files web.archive.org/web/2026id_/…)",
+   "license": "CC-BY-SA-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "published": "2026-03-30",
+   "humanAuthorshipEvidence": "Layered 1668×2388 PSD with 212 layers: separate hand-drawn hair pieces, 13 eyes, 7 eyebrows, 27 mouths, clothing and accessory groups; the author describes drawing the set for their own project.",
+   "attributionText": "“Lin Tongze” illustration set by THE13RUIN, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ (https://opengameart.org/content/dress-up-illustration-set-lin-tongze)",
+   "files": [
+    {
+     "name": "oga-lin-tongze-the13ruin/feng_mian_.png",
+     "sha256": "a197aafcc02544aefe428753a5fdeea8c8c38bb82f6b9ed3d764e7b56e598f77",
+     "bytes": 823883
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/lin_tong_ze_.psd",
+     "sha256": "b5a6f0a15c763dbd18ef2393ea292f839bc11806deebd67804718ea4c3732797",
+     "bytes": 21180185
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/shi_li_.png",
+     "sha256": "af179e2c9560d22740763e828e9829f768d98906b930fbcbfd3368d263c84c6a",
+     "bytes": 898412
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/shi_li_1.png",
+     "sha256": "2122ee88df4c8897eb539acb7b3cb3b1e91f96422fc9a80723b30f36a8dc9b3f",
+     "bytes": 881408
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/shi_li_3.png",
+     "sha256": "620fab2cf0a92555bac0c4c4de894e2bdd4292b21217329bb2f8d2b52436fdd3",
+     "bytes": 828035
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/shi_li_4.png",
+     "sha256": "d3ee9eb058e8e82ef78aa3313bd31801330ff55a9167b7ee0e9793c8c077e0a1",
+     "bytes": 880255
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/shi_li_5.png",
+     "sha256": "1846f1a74e6d78650e88f700555bdc222149ca192c0ca872297ded0245a12db5",
+     "bytes": 984393
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/shi_li_6.png",
+     "sha256": "4e8c398123994a065658c65a058c097d9dc03b45ea76985fbcdae14024fa9be8",
+     "bytes": 902821
+    },
+    {
+     "name": "oga-lin-tongze-the13ruin/shi_li_7.png",
+     "sha256": "b813f45640cd542d813e3a0b7738313dc5ec2da437b2b0090a3b1d31faf8efc6",
+     "bytes": 917705
     }
    ]
   },
@@ -6173,6 +6234,222 @@
         "feet": {
          "x": 961,
          "y": 1647
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-lin-tongze",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Lin Tongze",
+   "genres": [
+    "romance",
+    "slice-of-life",
+    "school"
+   ],
+   "style": "manhua",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "girl",
+    "manhua",
+    "dress-up",
+    "modern"
+   ],
+   "sourceId": "oga-lin-tongze-the13ruin",
+   "sourceFiles": [
+    "oga-lin-tongze-the13ruin/feng_mian_.png",
+    "oga-lin-tongze-the13ruin/shi_li_.png",
+    "oga-lin-tongze-the13ruin/shi_li_1.png",
+    "oga-lin-tongze-the13ruin/shi_li_3.png",
+    "oga-lin-tongze-the13ruin/shi_li_4.png",
+    "oga-lin-tongze-the13ruin/shi_li_5.png",
+    "oga-lin-tongze-the13ruin/shi_li_6.png",
+    "oga-lin-tongze-the13ruin/shi_li_7.png"
+   ],
+   "modifications": "Used the creator's exported outfit PNGs unchanged apart from trimming transparent margins and scaling to at most 2048 px.",
+   "thumb": "thumbs/char-lin-tongze.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "standing (wave)"
+    ],
+    "expressions": [
+     "smile"
+    ],
+    "outfits": [
+     "apricot sweater",
+     "brown coat",
+     "grey sweater and skirt",
+     "qipao",
+     "red dress",
+     "sweater and shorts",
+     "sweater and stockings",
+     "white hair, bunny ears"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Standing (wave) · smile (grey sweater and skirt)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "grey sweater and skirt",
+      "art": {
+       "file": "art/96d912c44e8d2f38afbb9bc8963017a3071be6ffa577746244b59fc6e25610f2.png",
+       "sha256": "96d912c44e8d2f38afbb9bc8963017a3071be6ffa577746244b59fc6e25610f2",
+       "mime": "image/png",
+       "width": 691,
+       "height": 2048,
+       "bytes": 805080,
+       "anchors": {
+        "feet": {
+         "x": 345,
+         "y": 2046
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing (wave) · smile (qipao)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "qipao",
+      "art": {
+       "file": "art/419f14dfaaf020dabab63c45b3871ff63dce602a5003cfc15f76197bf33e7eeb.png",
+       "sha256": "419f14dfaaf020dabab63c45b3871ff63dce602a5003cfc15f76197bf33e7eeb",
+       "mime": "image/png",
+       "width": 678,
+       "height": 2048,
+       "bytes": 830751,
+       "anchors": {
+        "feet": {
+         "x": 339,
+         "y": 2046
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing (wave) · smile (apricot sweater)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "apricot sweater",
+      "art": {
+       "file": "art/d781333b95796595744daa1bff1150d21232f4f3b458f93076294e588eec6154.png",
+       "sha256": "d781333b95796595744daa1bff1150d21232f4f3b458f93076294e588eec6154",
+       "mime": "image/png",
+       "width": 690,
+       "height": 2048,
+       "bytes": 883392,
+       "anchors": {
+        "feet": {
+         "x": 345,
+         "y": 2046
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing (wave) · smile (sweater and shorts)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "sweater and shorts",
+      "art": {
+       "file": "art/197f2c53edb3f9aa215abb484d442f98093ffacdb105406a899742fbfd21d738.png",
+       "sha256": "197f2c53edb3f9aa215abb484d442f98093ffacdb105406a899742fbfd21d738",
+       "mime": "image/png",
+       "width": 677,
+       "height": 2048,
+       "bytes": 831414,
+       "anchors": {
+        "feet": {
+         "x": 338,
+         "y": 2046
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing (wave) · smile (sweater and stockings)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "sweater and stockings",
+      "art": {
+       "file": "art/2b119d604681b45529caf3e9ddae1e86640c2e2b9d8b3cd9b070fe819ce141cb.png",
+       "sha256": "2b119d604681b45529caf3e9ddae1e86640c2e2b9d8b3cd9b070fe819ce141cb",
+       "mime": "image/png",
+       "width": 691,
+       "height": 2048,
+       "bytes": 867530,
+       "anchors": {
+        "feet": {
+         "x": 345,
+         "y": 2046
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing (wave) · smile (brown coat)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "brown coat",
+      "art": {
+       "file": "art/fe1fbfd1a86e4f46ae3c32d0b7dbbcc211e6036547504fc6177a44faf1b7f29c.png",
+       "sha256": "fe1fbfd1a86e4f46ae3c32d0b7dbbcc211e6036547504fc6177a44faf1b7f29c",
+       "mime": "image/png",
+       "width": 722,
+       "height": 2048,
+       "bytes": 946846,
+       "anchors": {
+        "feet": {
+         "x": 361,
+         "y": 2046
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing (wave) · smile (red dress)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "red dress",
+      "art": {
+       "file": "art/f5647c9f3298013b3b62816ce84ce67b64c22ad227c4da106c2ca6c8ac98ee8e.png",
+       "sha256": "f5647c9f3298013b3b62816ce84ce67b64c22ad227c4da106c2ca6c8ac98ee8e",
+       "mime": "image/png",
+       "width": 654,
+       "height": 2048,
+       "bytes": 847926,
+       "anchors": {
+        "feet": {
+         "x": 327,
+         "y": 2045
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing (wave) · smile (white hair, bunny ears)",
+      "pose": "standing (wave)",
+      "expression": "smile",
+      "outfit": "white hair, bunny ears",
+      "art": {
+       "file": "art/fe65d370442625e95f1e357e1f1658642191d403a88d72861f6a1529855a59aa.png",
+       "sha256": "fe65d370442625e95f1e357e1f1658642191d403a88d72861f6a1529855a59aa",
+       "mime": "image/png",
+       "width": 730,
+       "height": 2048,
+       "bytes": 880450,
+       "anchors": {
+        "feet": {
+         "x": 365,
+         "y": 2047
         }
        }
       }
