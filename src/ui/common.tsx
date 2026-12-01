@@ -42,7 +42,14 @@ export function Modal(props: { title: ReactNode; onClose: () => void; children: 
   }, []);
   return (
     <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && props.onClose()}>
-      <div ref={ref} className={`dialog${props.size === 'wide' ? ' wide' : props.size === 'full' ? ' full' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-label={props.label}>
+      <div
+        ref={ref}
+        className={`dialog${props.size === 'wide' ? ' wide' : props.size === 'full' ? ' full' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-label={props.label}
+      >
         <header>
           <h2 id={titleId}>{props.title}</h2>
           <span className="spacer" />
@@ -58,58 +65,118 @@ export function Modal(props: { title: ReactNode; onClose: () => void; children: 
 }
 
 /** Render cache for panel thumbnails, keyed by panel object identity (immutable documents). */
-const thumbCache = new WeakMap<object, Map<number, string>>();
+const thumbCache = new WeakMap<object, Map<number, { signature: string; blob: Blob }>>();
 
 export function usePanelImage(project: Project, panelId: ID | null, renderer: RenderService, width: number): string | null {
   const panel = panelId ? project.panels[panelId] : null;
-  const [url, setUrl] = useState<string | null>(() => (panel ? thumbCache.get(panel)?.get(width) ?? null : null));
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (!panel || !panelId) return;
-    const hit = thumbCache.get(panel)?.get(width);
-    if (hit) {
-      setUrl(hit);
+    if (!panel || !panelId) {
+      setBlob(null);
       return;
     }
     let alive = true;
     const plan = buildRenderPlan(project, panelId, metrics());
+    // A scene or script edit can change the rendered image while keeping the panel object.
+    const signature = JSON.stringify(plan);
+    const hit = thumbCache.get(panel)?.get(width);
+    if (hit?.signature === signature) {
+      setBlob(hit.blob);
+      return;
+    }
     renderer
       .render(plan, { scale: width / plan.width, paper: '#ffffff', border: true })
-      .then(async (bmp) => {
-        const c = document.createElement('canvas');
-        c.width = bmp.width;
-        c.height = bmp.height;
-        c.getContext('2d')!.drawImage(bmp, 0, 0);
-        bmp.close();
-        const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', 0.85));
-        if (!blob) return;
-        const u = URL.createObjectURL(blob);
-        let m = thumbCache.get(panel);
-        if (!m) thumbCache.set(panel, (m = new Map()));
-        m.set(width, u);
-        if (alive) setUrl(u);
+      .then(async (bitmap) => {
+        if (!alive) {
+          bitmap.close();
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        const result = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
+        if (!alive || !result) return;
+        const sizes = thumbCache.get(panel) ?? new Map();
+        sizes.set(width, { signature, blob: result });
+        thumbCache.set(panel, sizes);
+        setBlob(result);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (alive) setBlob(null);
+      });
     return () => {
       alive = false;
     };
-    // Re-render when anything the panel shows changes (characters, library, assets).
-  }, [panel, panelId, project.variants, project.locations, project.props, project.lines, project.styles, project.assets, renderer, width]);
+  }, [project, panel, panelId, renderer, width]);
+  useEffect(() => {
+    if (!blob) {
+      setUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    setUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
   return url;
 }
 
-export function PanelThumb({ project, panelId, renderer, width = 160, alt }: { project: Project; panelId: ID; renderer: RenderService; width?: number; alt: string }) {
+export function PanelThumb({
+  project,
+  panelId,
+  renderer,
+  width = 160,
+  alt,
+}: {
+  project: Project;
+  panelId: ID;
+  renderer: RenderService;
+  width?: number;
+  alt: string;
+}) {
   const url = usePanelImage(project, panelId, renderer, width);
   const h = (project.panels[panelId]?.height ?? 600) / 800;
-  return url ? <img className="thumb-img" src={url} alt={alt} /> : <div className="thumb-img checker" style={{ aspectRatio: `${1 / h}` }} role="img" aria-label={alt} />;
+  return url ? (
+    <img className="thumb-img" src={url} alt={alt} />
+  ) : (
+    <div className="thumb-img checker" style={{ aspectRatio: `${1 / h}` }} role="img" aria-label={alt} />
+  );
 }
 
-export function AssetImg({ assets, hash, alt, className, style }: { assets: AssetStore; hash: string | null | undefined; alt: string; className?: string; style?: React.CSSProperties }) {
+export function AssetImg({
+  assets,
+  hash,
+  alt,
+  className,
+  style,
+}: {
+  assets: AssetStore;
+  hash: string | null | undefined;
+  alt: string;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const url = hash ? assets.url(hash) : undefined;
-  return url ? <img src={url} alt={alt} className={className} style={style} /> : <span className={className} role="img" aria-label={`${alt} (missing)`} style={style} />;
+  return url ? (
+    <img src={url} alt={alt} className={className} style={style} />
+  ) : (
+    <span className={className} role="img" aria-label={`${alt} (missing)`} style={style} />
+  );
 }
 
 /** Numeric input that commits on blur/Enter, rejects invalid values, and never commits mid-typing. */
-export function NumberField(props: { label: string; value: number; min: number; max: number; step?: number; suffix?: string; onCommit: (v: number) => void; compact?: boolean }) {
+export function NumberField(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  suffix?: string;
+  onCommit: (v: number) => void;
+  compact?: boolean;
+}) {
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? String(Math.round(props.value * 100) / 100);
   const n = Number(shown);
@@ -154,7 +221,16 @@ export function NumberField(props: { label: string; value: number; min: number; 
   );
 }
 
-export function Slider(props: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void; format?: (v: number) => string; onCommit?: (v: number) => void }) {
+export function Slider(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (v: number) => void;
+  format?: (v: number) => string;
+  onCommit?: (v: number) => void;
+}) {
   return (
     <label className="row nowrap" style={{ gap: 6 }}>
       <span className="muted small" style={{ minWidth: 60 }}>

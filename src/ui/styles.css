@@ -342,11 +342,6 @@ input[aria-invalid='true'] { border-color: var(--err); background: var(--err-sof
 
 .toast { position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%); background: var(--raised); color: var(--text); border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; z-index: 90; max-width: 80vw; box-shadow: var(--shadow); }
 .toast.error { border-color: var(--err); color: var(--err); }
-.narrow-notice { display: none; }
-@media (max-width: 1023px) {
-  .studio { display: none; }
-  .narrow-notice { display: flex; flex-direction: column; gap: 12px; padding: 32px 20px; max-width: 520px; margin: 0 auto; }
-}
 .progress { height: 6px; border-radius: 6px; background: var(--panel-2); overflow: hidden; }
 .progress > div { height: 100%; background: var(--accent); transition: width .2s; }
 .ai-badge { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: linear-gradient(90deg, rgba(124,108,255,.25), rgba(255,111,174,.25)); color: var(--text); }

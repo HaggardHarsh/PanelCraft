@@ -13,6 +13,7 @@ import comic700i from '@fontsource/comic-neue/files/comic-neue-latin-700-italic.
 import bangers from '@fontsource/bangers/files/bangers-latin-400-normal.woff2?url';
 import patrick from '@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2?url';
 import './ui/styles.css';
+import './ui/studio-design.css';
 import { App } from './app/App';
 import { registerWorkerFont } from './render/service';
 

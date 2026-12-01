@@ -149,6 +149,7 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
                 Opacity
                 <input type="range" min={0.02} max={1} step={0.01} value={b.opacity} onChange={(e) => setB({ opacity: Number(e.target.value) })} aria-label="Brush opacity" />
               </label>
+              <details className="brush-settings"><summary>Brush settings</summary><div>
               <label>
                 Flow
                 <input type="range" min={0.02} max={1} step={0.01} value={b.flow} onChange={(e) => setB({ flow: Number(e.target.value) })} aria-label="Brush flow" />
@@ -188,7 +189,7 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
                 }}
               >
                 Save preset
-              </button>
+              </button></div></details>
             </>
           )}
         </>
@@ -261,7 +262,7 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
         </div>
       )}
       {t === 'balloon' && <span className="faint">Drag from a balloon to place its tail tip.</span>}
-      {t === 'move' && <span className="faint">Click to select, drag to move, Shift-click to add to the selection. Arrow keys nudge.</span>}
+      {t === 'move' && <><span className="faint desktop-tool-hint">Click to select, drag to move, Shift-click to add to the selection. Arrow keys nudge.</span><span className="touch-tool-hint">Tap to select. Drag to move.</span></>}
       <span className="spacer" />
       {panelId && raster && (
         <>

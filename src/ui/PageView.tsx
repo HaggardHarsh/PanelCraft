@@ -1,3 +1,4 @@
+import {PagePen} from './PageInk';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { newId } from '../domain/commands';
@@ -33,7 +34,7 @@ interface Stroke {
  * eraser strokes paint into the frame's panel layers (the same layers Draw Panel by Panel edits),
  * so both views share edits, selection and undo history.
  */
-export function PageView({ store, renderer, layout, pageIndex }: { store: EditorStore; renderer: RenderService; layout: PrintLayout; pageIndex: number }) {
+export function PageView({ store, renderer, layout, pageIndex, inking }: { inking:boolean; store: EditorStore; renderer: RenderService; layout: PrintLayout; pageIndex: number }) {
   const project = useEditor(store, (s) => s.project);
   const panelId = useEditor(store, (s) => s.panelId);
   const selection = useEditor(store, (s) => s.selection);
@@ -111,7 +112,7 @@ export function PageView({ store, renderer, layout, pageIndex }: { store: Editor
   };
 
   const onDown = (e: RPE<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (inking || e.button !== 0) return;
     const p = toPage(e);
     const hit = frameAt(p);
     if (!hit) return;
@@ -191,10 +192,11 @@ export function PageView({ store, renderer, layout, pageIndex }: { store: Editor
   const r = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x, y: b.y, width: b.w, height: b.h });
 
   return (
-    <div ref={hostRef} className="viewport" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(e) => void onUp(e)} role="application" aria-label={`Page ${pageIndex + 1} of ${layout.pages.length}. Tool: ${tool.tool}`} style={{ cursor: tool.tool === 'brush' || tool.tool === 'eraser' ? 'crosshair' : 'default' }}>
+    <div ref={hostRef} className="viewport page-viewport" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(e) => void onUp(e)} role="application" aria-label={`Page ${pageIndex + 1} of ${layout.pages.length}. Tool: ${tool.tool}`} style={{ cursor: tool.tool === 'brush' || tool.tool === 'eraser' ? 'crosshair' : 'default' }}>
       <div className="canvas-frame" style={{ width: cssW, height: cssH }}>
         <canvas ref={baseRef} className="canvas-base page-base" style={{ width: cssW, height: cssH }} aria-hidden="true" />
         <canvas ref={liveRef} className="canvas-live" style={{ width: cssW, height: cssH }} aria-hidden="true" />
+        <PagePen key={page.id} store={store} layout={layout} page={page} inking={inking} />
         <svg className="canvas-overlay page-guides" viewBox={`0 0 ${size.w} ${size.h}`} width={cssW} height={cssH} aria-hidden="true">
           <rect className="guide-bleed" {...r(bleed)} />
           <rect className="guide-trim" {...r(trim)} />
@@ -205,7 +207,7 @@ export function PageView({ store, renderer, layout, pageIndex }: { store: Editor
         </svg>
       </div>
       <div className="viewport-badge">
-        Draw on Page · {layout.reading === 'rtl' ? 'read right to left' : 'read left to right'} · page {pageIndex + 1}/{layout.pages.length} · brush and eraser paint into the frame you start in
+        <span className="roomy-label">Draw on Page · </span>{layout.reading === 'rtl' ? 'read right to left' : 'read left to right'} · page {pageIndex + 1}/{layout.pages.length}<span className="roomy-label"> · {inking ? "ink crosses frame edges" : "brush and eraser stay in the selected frame"}</span>
       </div>
     </div>
   );

@@ -5,11 +5,29 @@ import { catalogInsertCommands, downloadPack, entryArts, favorites, fetchArt, is
 import type { CatalogCategory, CatalogEntry, CatalogKitVariant, CatalogManifest } from '../catalog/types';
 import { Modal } from './common';
 
-const CATEGORY_LABEL: Record<CatalogCategory, string> = { background: 'Backgrounds', character: 'Cast', creature: 'Creatures', prop: 'Props & weapons', effect: 'Effects & powers', lettering: 'Balloons & SFX', texture: 'Paper & texture' };
+const CATEGORY_LABEL: Record<CatalogCategory, string> = {
+  background: 'Backgrounds',
+  character: 'Cast',
+  creature: 'Creatures',
+  prop: 'Props & weapons',
+  effect: 'Effects & powers',
+  lettering: 'Balloons & SFX',
+  texture: 'Paper & texture',
+};
 const LICENSE_LABEL: Record<string, string> = { 'CC0-1.0': 'CC0 1.0', 'CC-BY-3.0': 'CC BY 3.0', 'CC-BY-4.0': 'CC BY 4.0', 'public-domain': 'Public domain' };
 
 /** Open artwork catalog: human-made art under CC0, CC BY or public domain, with its licence record. */
-export function CatalogDialog({ store, initial, onClose }: { store: EditorStore; initial?: CatalogCategory | 'all'; onClose: () => void }) {
+export function CatalogDialog({
+  store,
+  initial,
+  keepOpen,
+  onClose,
+}: {
+  store: EditorStore;
+  initial?: CatalogCategory | 'all';
+  keepOpen?: boolean;
+  onClose: () => void;
+}) {
   const panelId = useEditor(store, (s) => s.panelId);
   const sceneId = useEditor(store, (s) => s.sceneId);
   const [m, setM] = useState<CatalogManifest | null>(null);
@@ -22,6 +40,10 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
   const [style, setStyle] = useState('any');
   const [favs, setFavs] = useState(favorites);
   const [picked, setPicked] = useState<CatalogEntry | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [insertMessage, setInsertMessage] = useState('');
+  const [darkPreview, setDarkPreview] = useState(false);
+  const [scope, setScope] = useState<'scene' | 'panel'>('scene');
   const [variant, setVariant] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [offline, setOffline] = useState<Record<string, boolean>>({});
@@ -48,11 +70,19 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
       if (color !== 'any' && e.color !== color) return false;
       if (genre !== 'any' && !e.genres.includes(genre)) return false;
       if (style !== 'any' && e.style !== style) return false;
-      const hay = [e.name, ...e.tags, ...e.genres, e.style, ...(e.kit?.poses ?? []), ...(e.kit?.expressions ?? []), m.sources[e.sourceId]?.creator ?? ''].join(' ').toLowerCase();
+      const hay = [e.name, ...e.tags, ...e.genres, e.style, ...(e.kit?.poses ?? []), ...(e.kit?.expressions ?? []), m.sources[e.sourceId]?.creator ?? '']
+        .join(' ')
+        .toLowerCase();
       return words.every((w) => hay.includes(w));
     });
   }, [m, q, cat, pack, color, genre, style, favs]);
 
+  useEffect(() => {
+    if (picked && !shown.some((entry) => entry.id === picked.id)) {
+      setPicked(null);
+      setVariant(0);
+    }
+  }, [picked, shown]);
   const needsPanel = picked && !['background', 'prop', 'character'].includes(picked.category);
   const insert = async () => {
     if (!m || !picked) return;
@@ -61,10 +91,11 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
     try {
       for (const a of entryArts(picked)) if (!store.assets.has(a.sha256)) store.assets.add(a.sha256, await fetchArt(a));
       const v: CatalogKitVariant | undefined = picked.kit?.variants[variant];
-      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId }, v);
+      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope }, v);
       if (store.dispatch({ type: 'batch', label, commands }).ok) {
         store.toast(`${label}. Its licence record was copied into this comic.`);
-        onClose();
+        if (keepOpen) setInsertMessage(label + ' inserted');
+        else onClose();
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -81,13 +112,23 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
       onClose={onClose}
       footer={
         <>
-          <span className="small muted" style={{ flex: 1 }}>
+          {insertMessage && (
+            <span className="small catalog-insert-status" role="status">
+              {insertMessage}
+            </span>
+          )}
+          <span className="small muted catalog-footnote" style={{ flex: 1 }}>
             Open, human-made art (CC0, CC BY, public domain). Inserted art and its licence travel inside your comic and its .panelcraft file.
           </span>
           <button className="btn" onClick={onClose}>
             Close
           </button>
-          <button className="btn primary" disabled={!picked || !!busy || (!!needsPanel && !panelId)} onClick={() => void insert()} title={needsPanel && !panelId ? 'Select a panel first' : undefined}>
+          <button
+            className="btn primary"
+            disabled={!picked || !!busy || (!!needsPanel && !panelId)}
+            onClick={() => void insert()}
+            title={needsPanel && !panelId ? 'Select a panel first' : undefined}
+          >
             {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} Insert
           </button>
         </>
@@ -103,9 +144,19 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
           <Loader2 size={14} className="spin" /> Loading the catalog…
         </p>
       ) : (
-        <div className="catalog">
-          <div className="catalog-filters row">
-            <input type="search" aria-label="Search the catalog" placeholder="Search: sword, classroom, smile, lightning…" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
+        <div className="catalog" data-picked={!!picked}>
+          <div className="catalog-filters row" data-open={filtersOpen}>
+            <input
+              type="search"
+              aria-label="Search the catalog"
+              placeholder="Search: sword, classroom, smile, lightning…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              style={{ flex: 1, minWidth: 220 }}
+            />
+            <button className="btn sm catalog-filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+              Filters
+            </button>
             <select aria-label="Pack" value={pack} onChange={(e) => setPack(e.target.value)}>
               <option value="all">All packs</option>
               {m.packs.map((p) => (
@@ -139,6 +190,41 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
               </button>
             ))}
           </div>
+          <p className="catalog-count small muted" role="status">
+            {shown.length} of {m.entries.length} entries
+          </p>
+          <details className="offline-packs">
+            <summary>Offline packs</summary>
+            {m.packs.map((p) => (
+              <div className="row small" key={p.id}>
+                <span style={{ flex: 1 }}>
+                  {p.name} · {p.entryIds.length} entries · {(p.bytes / 1e6).toFixed(1)} MB
+                </span>
+                {offline[p.id] ? (
+                  <span className="chip">offline</span>
+                ) : (
+                  <button
+                    className="btn sm"
+                    disabled={!!busy}
+                    aria-label={`Download ${p.name} for offline use`}
+                    onClick={async () => {
+                      setBusy(p.id);
+                      try {
+                        await downloadPack(m, p.id);
+                        setOffline((o) => ({ ...o, [p.id]: true }));
+                      } catch (e) {
+                        setError(e instanceof Error ? e.message : String(e));
+                      } finally {
+                        setBusy(null);
+                      }
+                    }}
+                  >
+                    {busy === p.id ? <Loader2 size={12} className="spin" /> : <Download size={12} />}
+                  </button>
+                )}
+              </div>
+            ))}
+          </details>
           <div className="catalog-body">
             <ul className="art-grid" aria-label="Catalog entries">
               {shown.map((e) => (
@@ -152,7 +238,8 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
                       {favs.has(e.id) && <Heart size={11} fill="currentColor" style={{ marginLeft: 4 }} aria-label="Favorite" />}
                       <br />
                       <span className="faint" style={{ padding: 0 }}>
-                        {LICENSE_LABEL[m.sources[e.sourceId]?.license] ?? ''} · {e.kit ? (e.kit.singlePose ? 'single pose' : `${e.kit.poses.length} poses`) : CATEGORY_LABEL[e.category]}
+                        {LICENSE_LABEL[m.sources[e.sourceId]?.license] ?? ''} ·{' '}
+                        {e.kit ? (e.kit.singlePose ? 'single pose' : `${e.kit.poses.length} poses`) : CATEGORY_LABEL[e.category]}
                       </span>
                     </span>
                   </button>
@@ -161,12 +248,36 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
               {!shown.length && <li className="muted small">Nothing matches these filters.</li>}
             </ul>
             <aside className="catalog-detail" aria-label="Entry details">
+              {picked && (
+                <button className="btn catalog-back" onClick={() => setPicked(null)}>
+                  ‹ Browse entries
+                </button>
+              )}
               {picked && src ? (
                 <div className="stack">
-                  <img src={thumbUrl(picked)} alt={picked.name} style={{ maxWidth: '100%', borderRadius: 8 }} />
+                  <div className={'large-preview' + (darkPreview ? ' dark' : '')}>
+                    <img src={thumbUrl(picked)} alt={picked.name} />
+                  </div>
+                  <button className="btn sm" aria-pressed={darkPreview} onClick={() => setDarkPreview(!darkPreview)}>
+                    Dark preview background
+                  </button>
+                  {picked.category === 'background' && panelId && (
+                    <label>
+                      Apply backdrop to{' '}
+                      <select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
+                        <option value="scene">Whole scene</option>
+                        <option value="panel">Selected panel</option>
+                      </select>
+                    </label>
+                  )}
                   <div className="row">
                     <h3 style={{ margin: 0, flex: 1 }}>{picked.name}</h3>
-                    <button className="btn sm ghost" aria-pressed={favs.has(picked.id)} aria-label={favs.has(picked.id) ? 'Remove from favorites' : 'Add to favorites'} onClick={() => setFavs(new Set(toggleFavorite(picked.id)))}>
+                    <button
+                      className="btn sm ghost"
+                      aria-pressed={favs.has(picked.id)}
+                      aria-label={favs.has(picked.id) ? 'Remove from favorites' : 'Add to favorites'}
+                      onClick={() => setFavs(new Set(toggleFavorite(picked.id)))}
+                    >
                       <Heart size={13} fill={favs.has(picked.id) ? 'currentColor' : 'none'} />
                     </button>
                   </div>
@@ -209,38 +320,6 @@ export function CatalogDialog({ store, initial, onClose }: { store: EditorStore;
               ) : (
                 <p className="muted small">Pick an entry to see its creator, licence and what was changed.</p>
               )}
-              <div className="section-title" style={{ marginTop: 16 }}>
-                Offline packs
-              </div>
-              {m.packs.map((p) => (
-                <div className="row small" key={p.id}>
-                  <span style={{ flex: 1 }}>
-                    {p.name} · {p.entryIds.length} entries · {(p.bytes / 1e6).toFixed(1)} MB
-                  </span>
-                  {offline[p.id] ? (
-                    <span className="chip">offline</span>
-                  ) : (
-                    <button
-                      className="btn sm"
-                      disabled={!!busy}
-                      aria-label={`Download ${p.name} for offline use`}
-                      onClick={async () => {
-                        setBusy(p.id);
-                        try {
-                          await downloadPack(m, p.id);
-                          setOffline((o) => ({ ...o, [p.id]: true }));
-                        } catch (e) {
-                          setError(e instanceof Error ? e.message : String(e));
-                        } finally {
-                          setBusy(null);
-                        }
-                      }}
-                    >
-                      {busy === p.id ? <Loader2 size={12} className="spin" /> : <Download size={12} />}
-                    </button>
-                  )}
-                </div>
-              ))}
             </aside>
           </div>
         </div>

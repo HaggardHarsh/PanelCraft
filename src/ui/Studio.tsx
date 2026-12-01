@@ -1,5 +1,5 @@
 import { ArrowLeft, BookOpenText, Brush, Download, FileUp, Info, Moon, PanelsTopLeft, Plus, Redo2, Send, Sun, SunMoon, Undo2, Users } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resumePending } from '../ai/runner';
 import { useEditor, type EditorStore, type Workspace } from '../app/store';
 import { newId } from '../domain/commands';
@@ -20,9 +20,21 @@ import type { CatalogCategory } from '../catalog/types';
 import { ArtLibraryDialog } from './ArtLibraryDialog';
 import { CatalogDialog } from './CatalogDialog';
 import { AddPageMenu, PageView, pageFor } from './PageView';
-import { AssetDialog, ContinuityDialog, DeletePanelDialog, DeleteSceneDialog, ImportDialog, RemoveLineDialog, ResolveIssueDialog, ScenePreviewDialog, SplitDialog } from './dialogs';
+import {
+  AssetDialog,
+  ContinuityDialog,
+  DeletePanelDialog,
+  DeleteSceneDialog,
+  ImportDialog,
+  RemoveLineDialog,
+  ResolveIssueDialog,
+  ScenePreviewDialog,
+  SplitDialog,
+} from './dialogs';
 import { Inspector, type InspectorActions } from './Inspector';
 import { LayersPanel } from './LayersPanel';
+import { EpisodeDrawing } from './EpisodeDrawing';
+import { creditsText, projectCredits } from '../catalog/client';
 import { Publish } from './Publish';
 import { ScriptSuggestDialog } from './suggest';
 import { OptionsBar, Toolbar } from './Toolbar';
@@ -30,8 +42,9 @@ import { DraftReview, VariationStudio, type VariationSeed } from './variation';
 import { Viewport } from './Viewport';
 import { Navigator, ScriptEditor } from './WritePane';
 import { AboutDialog } from './About';
-import { PsdDialog } from './psdDialog';
 import type { LookField } from '../domain/types';
+
+const PsdDialog = lazy(() => import('./psdDialog').then((m) => ({ default: m.PsdDialog })));
 
 type DialogState =
   | { kind: 'import' }
@@ -44,7 +57,7 @@ type DialogState =
   | { kind: 'split'; lineId: ID }
   | { kind: 'asset' }
   | { kind: 'art'; initial?: ArtKind }
-  | { kind: 'catalog'; initial?: CatalogCategory }
+  | { kind: 'catalog'; initial?: CatalogCategory; keepOpen?: boolean }
   | { kind: 'about' }
   | { kind: 'create'; source: CreateSource; target: CreateTarget }
   | { kind: 'sheet'; characterId: ID }
@@ -56,11 +69,29 @@ type DialogState =
   | { kind: 'message'; title: string; message: ReactNode }
   | null;
 
-const isTextTarget = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select,[contenteditable="true"]');
+const isTextTarget = (t: EventTarget | null) =>
+  t instanceof HTMLElement &&
+  !!t.closest('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select,[contenteditable="true"]');
 
 let clipboard: ClipboardData = { pixels: null, layers: null };
 
-export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onSaveCopy }: { store: EditorStore; renderer: RenderService; theme: ThemeSetting; setTheme: (t: ThemeSetting) => void; onExit: () => void; onReopen: () => void; onSaveCopy: () => void }) {
+export function Studio({
+  store,
+  renderer,
+  theme,
+  setTheme,
+  onExit,
+  onReopen,
+  onSaveCopy,
+}: {
+  store: EditorStore;
+  renderer: RenderService;
+  theme: ThemeSetting;
+  setTheme: (t: ThemeSetting) => void;
+  onExit: () => void;
+  onReopen: () => void;
+  onSaveCopy: () => void;
+}) {
   const project = useEditor(store, (s) => s.project);
   const workspace = useEditor(store, (s) => s.workspace);
   const panelId = useEditor(store, (s) => s.panelId);
@@ -73,11 +104,35 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
   const drawView = useEditor(store, (s) => s.drawView);
   const toast = useEditor(store, (s) => s.toast);
   const zoom = useEditor(store, (s) => s.zoom);
+  const [more, setMore] = useState(false);
+  const [focusCanvas, setFocusCanvas] = useState(false);
+  const [inkAcross, setInkAcross] = useState(false);
+  const [pageMode, setPageMode] = useState(false);
+  const [sheet, setSheet] = useState<'tools' | 'layers' | 'cast' | 'story' | null>(null);
+  useEffect(() => {
+    setSheet(null);
+    setMore(false);
+  }, [workspace]);
+  useEffect(() => {
+    if (!sheet) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSheet(null);
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [sheet]);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [leftTab, setLeftTab] = useState<'cast' | 'script'>('cast');
   const [rightTab, setRightTab] = useState<'props' | 'cast'>('props');
   const [renderMs, setRenderMs] = useState('');
   const [toastOn, setToastOn] = useState(false);
+  useEffect(() => {
+    try {
+      localStorage.setItem('panelcraft.position.' + project.id, JSON.stringify({ workspace, drawView, scene: sceneId, panel: panelId }));
+    } catch {
+      /* Losing a view preference must not interrupt drawing. */
+    }
+  }, [project.id, workspace, drawView, sceneId, panelId]);
   const issues = useMemo(() => evaluateContinuity(project), [project]);
   const dialogOpen = useRef(false);
   dialogOpen.current = !!dialog;
@@ -107,7 +162,11 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
     resolveIssue: (issueId) => setDialog({ kind: 'resolve', issueId }),
     browseArt: (initial) => setDialog(initial === 'backdrop' ? { kind: 'catalog', initial: 'background' } : { kind: 'art', initial }),
     detach: (pid, instanceId) => void detach(pid, instanceId),
-    newVariation: (characterId, opts) => setDialog({ kind: 'variation', seed: { characterId, target: opts?.panelId && opts.instanceId ? { panelId: opts.panelId, instanceId: opts.instanceId } : undefined } }),
+    newVariation: (characterId, opts) =>
+      setDialog({
+        kind: 'variation',
+        seed: { characterId, target: opts?.panelId && opts.instanceId ? { panelId: opts.panelId, instanceId: opts.instanceId } : undefined },
+      }),
     createCharacter: (from) => {
       const vt = versionTargetForSelection(store);
       setDialog({ kind: 'create', source: from, target: vt?.target ?? { kind: 'new' } });
@@ -249,7 +308,11 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
           field.focus();
         }
         store.endTypingGroup();
-        void store.saveNow().then((r) => (r.ok ? store.toast('Saved in this browser. Use “Download project” for a portable backup.') : store.toast(`Not saved: ${r.message}`, 'error')));
+        void store
+          .saveNow()
+          .then((r) =>
+            r.ok ? store.toast('Saved in this browser. Use “Download project” for a portable backup.') : store.toast(`Not saved: ${r.message}`, 'error'),
+          );
         return;
       }
       if (dialogOpen.current || isTextTarget(e.target)) return;
@@ -343,30 +406,82 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
 
   const stage = (
     <div className="center">
-      {workspace === 'draw' ? <OptionsBar store={store} onSelectionAction={onSelectionAction} /> : <div />}
-      {workspace === 'draw' && pageInfo && (
-        <div className="view-switch seg" role="group" aria-label="Drawing view">
-          <button aria-pressed={drawView === 'page'} onClick={() => store.set({ drawView: 'page' })}>
-            Draw on Page
+      {workspace === 'draw' ? (
+        <div className="canvas-head">
+          <div className="canvas-actions">
+            {workspace === 'draw' && pageInfo && (
+              <div className="view-switch seg" role="group" aria-label="Drawing view">
+                <button aria-label="Draw on Page" aria-pressed={drawView === 'page'} onClick={() => store.set({ drawView: 'page' })}>
+                  <span className="roomy-label">Draw on Page</span>
+                  <span className="compact-label">Page</span>
+                </button>
+                <button aria-label="Draw Panel by Panel" aria-pressed={drawView === 'panel'} onClick={() => store.set({ drawView: 'panel' })} disabled={!panelId}>
+                  <span className="roomy-label">Draw Panel by Panel</span>
+                  <span className="compact-label">Panel</span>
+                </button>
+                {pageInfo.layout.pages.length > 1 && (
+                  <>
+                    <button
+                      aria-label="Previous page"
+                      disabled={pageInfo.page === 0}
+                      onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page - 1].slots[0]?.panelId ?? null)}
+                    >
+                      ‹
+                    </button>
+                    <button
+                      aria-label="Next page"
+                      disabled={pageInfo.page >= pageInfo.layout.pages.length - 1}
+                      onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page + 1].slots[0]?.panelId ?? null)}
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
+                {drawView === 'page' && (
+                  <button aria-pressed={inkAcross} onClick={() => setInkAcross(!inkAcross)}>
+                    Ink across panels
+                  </button>
+                )}
+                <AddPageMenu store={store} sceneId={sceneId} />
+              </div>
+            )}
+            {project.output.format === 'vertical' && (
+              <div className="seg" aria-label="Drawing surface">
+                <button aria-pressed={!pageMode} onClick={() => setPageMode(false)}>
+                  Panel
+                </button>
+                <button aria-pressed={pageMode} onClick={() => setPageMode(true)}>
+                  Episode
+                </button>
+              </div>
+            )}
+            <button
+              className="btn sm focus-toggle"
+              aria-label="Focus canvas"
+              title="Focus canvas"
+              aria-pressed={focusCanvas}
+              onClick={() => {
+                setSheet(null);
+                setFocusCanvas(!focusCanvas);
+              }}
+            >
+              <span className="roomy-label">Focus canvas</span>
+              <span className="compact-label">Focus</span>
+            </button>
+          </div>
+          <OptionsBar store={store} onSelectionAction={onSelectionAction} />
+        </div>
+      ) : (
+        <div className="canvas-actions">
+          <button className="btn sm" disabled={!panelId} onClick={() => store.set({ workspace: 'draw', drawView: 'panel' })}>
+            Draw this panel
           </button>
-          <button aria-pressed={drawView === 'panel'} onClick={() => store.set({ drawView: 'panel' })} disabled={!panelId}>
-            Draw Panel by Panel
-          </button>
-          {pageInfo.layout.pages.length > 1 && (
-            <>
-              <button aria-label="Previous page" disabled={pageInfo.page === 0} onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page - 1].slots[0]?.panelId ?? null)}>
-                ‹
-              </button>
-              <button aria-label="Next page" disabled={pageInfo.page >= pageInfo.layout.pages.length - 1} onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page + 1].slots[0]?.panelId ?? null)}>
-                ›
-              </button>
-            </>
-          )}
-          <AddPageMenu store={store} sceneId={sceneId} />
         </div>
       )}
       {workspace === 'draw' && pageInfo && drawView === 'page' ? (
-        <PageView store={store} renderer={renderer} layout={pageInfo.layout} pageIndex={pageInfo.page} />
+        <PageView inking={inkAcross} store={store} renderer={renderer} layout={pageInfo.layout} pageIndex={pageInfo.page} />
+      ) : panelId && workspace === 'draw' && pageMode && project.output.format === 'vertical' ? (
+        <EpisodeDrawing store={store} renderer={renderer} />
       ) : panelId ? (
         <Viewport store={store} renderer={renderer} onStatus={setRenderMs} />
       ) : project.output.format === 'paged' ? (
@@ -403,14 +518,7 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
 
   return (
     <>
-      <div className="narrow-notice">
-        <h1>PanelCraft Studio needs a wider window</h1>
-        <p>Authoring needs at least 1024 pixels. Open the reader from the Publish tab on a larger screen, or download the project.</p>
-        <button className="btn" onClick={onExit}>
-          Back to projects
-        </button>
-      </div>
-      <div className="studio">
+      <div className={'studio ' + (workspace === 'draw' && focusCanvas ? ' canvas-focus' : '')} data-sheet={sheet} data-workspace={workspace}>
         <header className="menubar">
           <button className="btn ghost sm" onClick={onExit} aria-label="Back to projects">
             <ArrowLeft size={14} />
@@ -421,7 +529,16 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
           <h1 className="sr-only" tabIndex={-1}>
             {project.title}
           </h1>
-          <input className="title-input truncate" type="text" aria-label="Project title" title={project.title} defaultValue={project.title} key={project.id + project.title} onBlur={(e) => e.target.value !== project.title && store.dispatch({ type: 'setTitle', title: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+          <input
+            className="title-input truncate"
+            type="text"
+            aria-label="Project title"
+            title={project.title}
+            defaultValue={project.title}
+            key={project.id + project.title}
+            onBlur={(e) => e.target.value !== project.title && store.dispatch({ type: 'setTitle', title: e.target.value })}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          />
           <span className={`save-pill ${saveStatus}`} role="status" aria-live="polite">
             {statusText}
           </span>
@@ -430,70 +547,173 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
             {ws('draw', <Brush size={14} />, 'Draw')}
             {ws('publish', <Send size={14} />, 'Publish')}
           </div>
-          <button className="btn ghost icon" onClick={() => store.undo()} disabled={!history.past.length} title={`Undo ${history.past.at(-1)?.label ?? ''} (Ctrl/Cmd+Z)`} aria-label="Undo">
+          <button
+            className="btn ghost icon"
+            onClick={() => store.undo()}
+            disabled={!history.past.length}
+            title={`Undo ${history.past.at(-1)?.label ?? ''} (Ctrl/Cmd+Z)`}
+            aria-label="Undo"
+          >
             <Undo2 size={15} />
           </button>
-          <button className="btn ghost icon" onClick={() => store.redo()} disabled={!history.future.length} title={`Redo ${history.future.at(-1)?.label ?? ''} (Ctrl/Cmd+Shift+Z)`} aria-label="Redo">
+          <button
+            className="btn ghost icon"
+            onClick={() => store.redo()}
+            disabled={!history.future.length}
+            title={`Redo ${history.future.at(-1)?.label ?? ''} (Ctrl/Cmd+Shift+Z)`}
+            aria-label="Redo"
+          >
             <Redo2 size={15} />
           </button>
-          <button className="btn sm" onClick={() => setDialog({ kind: 'continuity' })}>
-            Continuity {issues.length > 0 && <span className="chip warn">{issues.length}</span>}
+          <button className="btn sm phone-more" aria-expanded={more} aria-controls="studio-commands" onClick={() => setMore(!more)}>
+            More
           </button>
-          <Menu label="Insert" icon={<Plus size={14} />}>
-            {(close) => (
-              <>
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'import' }))}>
-                  Paste script…
-                </button>
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'catalog' }))}>
-                  Open artwork catalog (backgrounds, cast, props, effects)…
-                </button>
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'art' }))}>
-                  Backdrop, effect or prop from the library…
-                </button>
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'asset' }))}>
-                  Upload artwork (image, backdrop, prop)…
-                </button>
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'create', source: 'import', target: { kind: 'new' } }))}>
-                  New character from image…
-                </button>
-                <hr />
-                <button role="menuitem" disabled={!panelId} onClick={() => (close(), panelId && store.dispatch({ type: 'addLayer', panelId, layer: { ...layerBase(newId('ly'), 'Panel caption box'), kind: 'shape', shape: { type: 'rect', points: [{ x: 16, y: 16 }, { x: 300, y: 70 }], fill: '#fff3c4', stroke: '#1d1a24', strokeWidth: 3, radius: 2 } } }))}>
-                  Caption box shape
-                </button>
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'suggest' }))}>
-                  Script suggestions (AI)…
-                </button>
-              </>
+          <div className="studio-commands" id="studio-commands" data-open={more}>
+            <button className="btn sm" onClick={() => setDialog({ kind: 'continuity' })}>
+              Continuity {issues.length > 0 && <span className="chip warn">{issues.length}</span>}
+            </button>
+            {workspace === 'draw' && (
+              <button className="btn sm library-launch" onClick={() => setDialog({ kind: 'catalog', keepOpen: true })}>
+                Library
+              </button>
             )}
-          </Menu>
-          <Menu label="File" icon={<FileUp size={14} />}>
-            {(close) => (
-              <>
-                <button role="menuitem" onClick={() => (close(), void downloadProject())}>
-                  <Download size={14} /> Download project (.panelcraft)
-                </button>
-                <button role="menuitem" onClick={() => (close(), downloadBlob(new Blob([printScript(project) + '\n'], { type: 'text/plain' }), `${base}-script.txt`))}>
-                  Download script (.txt)
-                </button>
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'psd' }))}>
-                  Photoshop (PSD) import / export…
-                </button>
-                <button role="menuitem" onClick={() => (close(), store.set({ workspace: 'publish' }))}>
-                  Export webtoon / print / PDF…
-                </button>
-                <hr />
-                <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'about' }))}>
-                  <Info size={14} /> About PanelCraft
-                </button>
-              </>
-            )}
-          </Menu>
-          <button className="btn ghost icon" title={`Theme: ${theme}`} aria-label={`Theme: ${theme}. Click to change.`} onClick={() => setTheme(theme === 'system' ? 'dark' : theme === 'dark' ? 'light' : 'system')}>
-            {theme === 'dark' ? <Moon size={15} /> : theme === 'light' ? <Sun size={15} /> : <SunMoon size={15} />}
-          </button>
+            <Menu label="Insert" icon={<Plus size={14} />}>
+              {(close) => (
+                <>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'import' }))}>
+                    Paste script…
+                  </button>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'catalog' }))}>
+                    Open artwork catalog (backgrounds, cast, props, effects)…
+                  </button>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'art' }))}>
+                    Backdrop, effect or prop from the library…
+                  </button>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'asset' }))}>
+                    Upload artwork (image, backdrop, prop)…
+                  </button>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'create', source: 'import', target: { kind: 'new' } }))}>
+                    New character from image…
+                  </button>
+                  <hr />
+                  <button
+                    role="menuitem"
+                    disabled={!panelId}
+                    onClick={() => (
+                      close(),
+                      panelId &&
+                        store.dispatch({
+                          type: 'addLayer',
+                          panelId,
+                          layer: {
+                            ...layerBase(newId('ly'), 'Panel caption box'),
+                            kind: 'shape',
+                            shape: {
+                              type: 'rect',
+                              points: [
+                                { x: 16, y: 16 },
+                                { x: 300, y: 70 },
+                              ],
+                              fill: '#fff3c4',
+                              stroke: '#1d1a24',
+                              strokeWidth: 3,
+                              radius: 2,
+                            },
+                          },
+                        })
+                    )}
+                  >
+                    Caption box shape
+                  </button>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'suggest' }))}>
+                    Script suggestions (AI)…
+                  </button>
+                </>
+              )}
+            </Menu>
+            <Menu label="File" icon={<FileUp size={14} />}>
+              {(close) => (
+                <>
+                  <button role="menuitem" onClick={() => (close(), void downloadProject())}>
+                    <Download size={14} /> Download project (.panelcraft)
+                  </button>
+                  <button
+                    role="menuitem"
+                    onClick={() => (close(), downloadBlob(new Blob([printScript(project) + '\n'], { type: 'text/plain' }), `${base}-script.txt`))}
+                  >
+                    Download script (.txt)
+                  </button>
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'psd' }))}>
+                    Photoshop (PSD) import / export…
+                  </button>
+                  <button role="menuitem" onClick={() => (close(), store.set({ workspace: 'publish' }))}>
+                    Export webtoon / print / PDF…
+                  </button>
+                  {Object.values(project.assets).some((a) => a.license) && (
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        close();
+                        downloadBlob(new Blob([creditsText(project.title, projectCredits(project))], { type: 'text/plain' }), base + '-credits.txt');
+                      }}
+                    >
+                      Download artwork credits
+                    </button>
+                  )}
+                  <button
+                    role="menuitem"
+                    onClick={() => {
+                      close();
+                      setDialog({
+                        kind: 'message',
+                        title: 'Diagnostics',
+                        message: (
+                          <p>
+                            Revision {project.revision} · {history.past.length} undo steps · Render {renderMs || 'pending'}
+                          </p>
+                        ),
+                      });
+                    }}
+                  >
+                    Diagnostics
+                  </button>
+                  <hr />
+                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'about' }))}>
+                    <Info size={14} /> About PanelCraft
+                  </button>
+                </>
+              )}
+            </Menu>
+            <button
+              className="btn ghost icon"
+              title={`Theme: ${theme}`}
+              aria-label={`Theme: ${theme}. Click to change.`}
+              onClick={() => setTheme(theme === 'system' ? 'dark' : theme === 'dark' ? 'light' : 'system')}
+            >
+              {theme === 'dark' ? <Moon size={15} /> : theme === 'light' ? <Sun size={15} /> : <SunMoon size={15} />}
+            </button>
+          </div>
         </header>
 
+        {workspace !== 'publish' && (
+          <nav className="compact-controls" aria-label="Workspace panels">
+            {(workspace === 'draw' ? (['tools', 'cast', 'layers'] as const) : (['story', 'layers'] as const)).map((k) => (
+              <button key={k} className="btn sm" aria-pressed={sheet === k} onClick={() => setSheet(sheet === k ? null : k)}>
+                {k === 'layers' && workspace === 'write' ? 'Properties' : k[0].toUpperCase() + k.slice(1)}
+              </button>
+            ))}
+            {workspace === 'draw' && (
+              <button className="btn sm phone-library" onClick={() => setDialog({ kind: 'catalog', keepOpen: true })}>
+                Library
+              </button>
+            )}
+            {sheet && (
+              <button className="btn sm" onClick={() => setSheet(null)}>
+                Close drawer
+              </button>
+            )}
+          </nav>
+        )}
         {workspace === 'write' && (
           <div className="work write">
             <aside className="dock" aria-label="Story navigator">
@@ -502,7 +722,12 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
               </div>
             </aside>
             <section className="script-col" aria-label="Script">
-              <ScriptEditor store={store} onImport={() => setDialog({ kind: 'import' })} onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })} onCatalog={() => setDialog({ kind: 'catalog', initial: 'background' })} />
+              <ScriptEditor
+                store={store}
+                onImport={() => setDialog({ kind: 'import' })}
+                onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })}
+                onCatalog={() => setDialog({ kind: 'catalog', initial: 'background' })}
+              />
             </section>
             {stage}
             <aside className="dock right" aria-label="Properties and cast">
@@ -514,7 +739,9 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
                   <Users size={13} /> Cast
                 </button>
               </div>
-              <div className="dock-body">{rightTab === 'props' ? <Inspector store={store} actions={actions} /> : <CastDrawer store={store} actions={castActions} />}</div>
+              <div className="dock-body">
+                {rightTab === 'props' ? <Inspector store={store} actions={actions} /> : <CastDrawer store={store} actions={castActions} />}
+              </div>
             </aside>
           </div>
         )}
@@ -530,7 +757,18 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
                   <BookOpenText size={13} /> Script
                 </button>
               </div>
-              <div className="dock-body">{leftTab === 'cast' ? <CastDrawer store={store} actions={castActions} /> : <ScriptEditor store={store} onImport={() => setDialog({ kind: 'import' })} onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })} onCatalog={() => setDialog({ kind: 'catalog', initial: 'background' })} />}</div>
+              <div className="dock-body">
+                {leftTab === 'cast' ? (
+                  <CastDrawer store={store} actions={castActions} />
+                ) : (
+                  <ScriptEditor
+                    store={store}
+                    onImport={() => setDialog({ kind: 'import' })}
+                    onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })}
+                    onCatalog={() => setDialog({ kind: 'catalog', initial: 'background' })}
+                  />
+                )}
+              </div>
             </aside>
             {stage}
             <aside className="dock right" aria-label="Layers and properties">
@@ -549,17 +787,18 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
         <footer className="statusbar">
           {loc ? (
             <span>
-              {project.chapters[loc.chapterId].title} · {project.scenes[loc.sceneId].title} · panel {loc.index + 1}/{project.scenes[loc.sceneId].beatIds.length} · {order.length} panels total
+              {project.chapters[loc.chapterId].title} · {project.scenes[loc.sceneId].title} · panel {loc.index + 1}/{project.scenes[loc.sceneId].beatIds.length} ·{' '}
+              {order.length} panels total
             </span>
           ) : (
             <span>{project.scenes[sceneId]?.title}</span>
           )}
           <span>Zoom {zoom === 'fit' ? 'fit' : `${Math.round(zoom * 100)}%`}</span>
-          {renderMs && <span>Render {renderMs}</span>}
-          <span>{Object.keys(project.characters).length} characters · {Object.keys(project.variants).length} variants</span>
+
+          <span>
+            {Object.keys(project.characters).length} characters · {Object.keys(project.variants).length} variants
+          </span>
           <span className="spacer" />
-          <span>Rev {project.revision}</span>
-          <span>{history.past.length} undo steps</span>
         </footer>
       </div>
 
@@ -605,10 +844,12 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
       {dialog?.kind === 'deleteScene' && <DeleteSceneDialog store={store} sceneId={dialog.sceneId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'removeLine' && <RemoveLineDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'resolve' && <ResolveIssueDialog store={store} renderer={renderer} issueId={dialog.issueId} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'continuity' && <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />}
+      {dialog?.kind === 'continuity' && (
+        <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />
+      )}
       {dialog?.kind === 'split' && <SplitDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'asset' && <AssetDialog store={store} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'catalog' && <CatalogDialog store={store} initial={dialog.initial} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'catalog' && <CatalogDialog store={store} keepOpen={dialog.keepOpen} initial={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'art' && <ArtLibraryDialog store={store} initialKind={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'about' && <AboutDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === 'create' && <CreateCharacterDialog store={store} source={dialog.source} target={dialog.target} onClose={() => setDialog(null)} />}
@@ -622,10 +863,33 @@ export function Studio({ store, renderer, theme, setTheme, onExit, onReopen, onS
         />
       )}
       {dialog?.kind === 'variation' && <VariationStudio store={store} seed={dialog.seed} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'draft' && <DraftReview store={store} renderer={renderer} draftId={dialog.draftId} onClose={() => setDialog(null)} onEditRequest={(seed) => setDialog({ kind: 'variation', seed })} />}
-      {dialog?.kind === 'transform' && <TransformDialog onClose={() => setDialog(null)} onApply={(t) => void withSurface('Transform', (sf) => transformPixels(sf, store.getState().pixelSelection, t))} />}
+      {dialog?.kind === 'draft' && (
+        <DraftReview
+          store={store}
+          renderer={renderer}
+          draftId={dialog.draftId}
+          onClose={() => setDialog(null)}
+          onEditRequest={(seed) => setDialog({ kind: 'variation', seed })}
+        />
+      )}
+      {dialog?.kind === 'transform' && (
+        <TransformDialog
+          onClose={() => setDialog(null)}
+          onApply={(t) => void withSurface('Transform', (sf) => transformPixels(sf, store.getState().pixelSelection, t))}
+        />
+      )}
       {dialog?.kind === 'suggest' && <ScriptSuggestDialog store={store} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'psd' && <PsdDialog store={store} renderer={renderer} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'psd' && (
+        <Suspense
+          fallback={
+            <div className="toast" role="status">
+              Loading Photoshop tools…
+            </div>
+          }
+        >
+          <PsdDialog store={store} renderer={renderer} onClose={() => setDialog(null)} />
+        </Suspense>
+      )}
       {dialog?.kind === 'message' && <MessageDialog title={dialog.title} message={dialog.message} onClose={() => setDialog(null)} />}
     </>
   );
@@ -659,7 +923,13 @@ function Menu({ label, icon, children }: { label: string; icon: ReactNode; child
   );
 }
 
-function TransformDialog({ onClose, onApply }: { onClose: () => void; onApply: (t: { dx: number; dy: number; scaleX: number; scaleY: number; rotation: number }) => void }) {
+function TransformDialog({
+  onClose,
+  onApply,
+}: {
+  onClose: () => void;
+  onApply: (t: { dx: number; dy: number; scaleX: number; scaleY: number; rotation: number }) => void;
+}) {
   const [t, setT] = useState({ dx: 0, dy: 0, scaleX: 1, scaleY: 1, rotation: 0 });
   const f = (k: keyof typeof t, label: string, step = 1) => (
     <div className="field">
@@ -682,7 +952,9 @@ function TransformDialog({ onClose, onApply }: { onClose: () => void; onApply: (
         </>
       }
     >
-      <p className="muted small">Moves, scales or rotates the selected pixels of the active paint layer (or the whole layer with no selection). Values are in raster pixels.</p>
+      <p className="muted small">
+        Moves, scales or rotates the selected pixels of the active paint layer (or the whole layer with no selection). Values are in raster pixels.
+      </p>
       {f('dx', 'Move X')}
       {f('dy', 'Move Y')}
       {f('scaleX', 'Scale X', 0.05)}

@@ -11,13 +11,15 @@ import { DEFAULT_STRIP, downloadBlob, exportStrips, planStrip, preflightPlans, s
 import { buildRenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
 import { zipSync } from 'fflate';
-import { PanelThumb, usePanelImage } from './common';
+import { PageInk } from './PageInk';
+import { Modal, PanelThumb, usePanelImage } from './common';
 
 type Tab = 'reader' | 'webtoon' | 'print';
 
 export function Publish({ store, renderer }: { store: EditorStore; renderer: RenderService }) {
   const project = useEditor(store, (s) => s.project);
   const sceneId = useEditor(store, (s) => s.sceneId);
+  const [reading, setReading] = useState(false);
   const [tab, setTab] = useState<Tab>('reader');
   const [chapterId, setChapterId] = useState<ID>(() => project.scenes[sceneId]?.chapterId ?? project.chapterOrder[0]);
   const [progress, setProgress] = useState<{ done: number; total: number; label: string; ctrl: AbortController } | null>(null);
@@ -49,7 +51,17 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
               </option>
             ))}
           </select>
-          <div className="stack" role="tablist" aria-label="Output">
+          <div className="phone-publish">
+            <select aria-label="Publish view" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
+              <option value="reader">Read</option>
+              <option value="webtoon">Vertical strips</option>
+              <option value="print">Print pages</option>
+            </select>
+            <button className="btn" onClick={() => setReading(true)}>
+              Open reader
+            </button>
+          </div>
+          <div className="stack output-tabs" role="tablist" aria-label="Output">
             <button className="btn" role="tab" aria-selected={tab === 'reader'} aria-pressed={tab === 'reader'} onClick={() => setTab('reader')}>
               <BookOpen size={14} /> Vertical reader
             </button>
@@ -77,16 +89,32 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
           )}
         </div>
       </aside>
-      {tab === 'reader' && <ReaderView project={project} renderer={renderer} chapterId={chapter.id} />}
+      {tab === 'reader' && (
+        <ReaderView
+          project={project}
+          renderer={renderer}
+          chapterId={chapter.id}
+          onEdit={(pid, ws) => {
+            store.selectPanel(pid);
+            store.set({ workspace: ws, ...(ws === 'draw' ? { drawView: 'panel' as const } : {}) });
+            if (ws === 'write') requestAnimationFrame(() => document.querySelector<HTMLElement>('.beat-card.current textarea')?.focus());
+          }}
+        />
+      )}
+      {reading && (
+        <Modal title={chapter.title} size="full" onClose={() => setReading(false)}>
+          <ReaderView project={project} renderer={renderer} chapterId={chapter.id} />
+        </Modal>
+      )}
       {tab === 'webtoon' && <WebtoonView store={store} renderer={renderer} chapterId={chapter.id} base={base} run={run} busy={!!progress} />}
       {tab === 'print' && <PrintView key={chapter.id} store={store} renderer={renderer} chapterId={chapter.id} base={base} run={run} busy={!!progress} />}
       {tab === 'reader' && (
-        <aside className="dock right">
+        <aside className="dock right reader-info">
           <div className="dock-body stack">
             <div className="section-title">Reader</div>
             <p className="small muted">Scales to any width up to 800 px, including phones. Gaps between panels follow each panel's “gap after”.</p>
-            <button className="btn" onClick={() => window.open(`#reader/${project.id}/${chapter.id}`, '_blank')} disabled>
-              Phone preview opens in the reader below
+            <button className="btn" onClick={() => setReading(true)}>
+              Open reader
             </button>
             <p className="faint small">{panels.length} panels in this chapter.</p>
           </div>
@@ -103,27 +131,27 @@ function CreditsBox({ project, panelIds, base }: { project: Project; panelIds: I
   const text = creditsText(project.title, credits);
   const required = credits.some((c) => c.attributionRequired);
   return (
-    <div className="card stack" aria-label="Artwork credits">
-      <div className="section-title" style={{ margin: 0 }}>
-        Artwork credits
+    <details className="card credits-disclosure" aria-label="Artwork credits">
+      <summary>Artwork credits ({credits.length})</summary>
+      <div className="stack">
+        <ul className="small" style={{ margin: 0, paddingLeft: 16 }}>
+          {credits.map((c) => (
+            <li key={c.sourceId}>
+              {c.title} by {c.creator} ({c.license}){c.attributionRequired ? ' · credit required' : ''}
+            </li>
+          ))}
+        </ul>
+        {required && <p className="faint small">Exports of this chapter include a credits file.</p>}
+        <div className="row">
+          <button className="btn sm" onClick={() => void navigator.clipboard.writeText(text)}>
+            Copy credits
+          </button>
+          <button className="btn sm" onClick={() => downloadBlob(new Blob([text], { type: 'text/plain' }), `${base}-CREDITS.txt`)}>
+            Download credits.txt
+          </button>
+        </div>
       </div>
-      <ul className="small" style={{ margin: 0, paddingLeft: 16 }}>
-        {credits.map((c) => (
-          <li key={c.sourceId}>
-            {c.title} by {c.creator} ({c.license}){c.attributionRequired ? ' · credit required' : ''}
-          </li>
-        ))}
-      </ul>
-      {required && <p className="faint small">Exports of this chapter include a credits file.</p>}
-      <div className="row">
-        <button className="btn sm" onClick={() => void navigator.clipboard.writeText(text)}>
-          Copy credits
-        </button>
-        <button className="btn sm" onClick={() => downloadBlob(new Blob([text], { type: 'text/plain' }), `${base}-CREDITS.txt`)}>
-          Download credits.txt
-        </button>
-      </div>
-    </div>
+    </details>
   );
 }
 
@@ -136,14 +164,28 @@ export function exportCredits(project: Project, panelIds: ID[], base: string) {
 function ReaderPanel({ project, renderer, panelId }: { project: Project; renderer: RenderService; panelId: ID }) {
   const url = usePanelImage(project, panelId, renderer, 1600);
   const p = project.panels[panelId];
-  return url ? <img src={url} alt="" style={{ marginBottom: `${(p.gap / 800) * 100}%` }} /> : <div className="checker" style={{ aspectRatio: `800 / ${p.height}`, marginBottom: `${(p.gap / 800) * 100}%` }} />;
+  return url ? (
+    <img src={url} alt="" style={{ marginBottom: `${(p.gap / 800) * 100}%` }} />
+  ) : (
+    <div className="checker" style={{ aspectRatio: `800 / ${p.height}`, marginBottom: `${(p.gap / 800) * 100}%` }} />
+  );
 }
 
-function ReaderView({ project, renderer, chapterId }: { project: Project; renderer: RenderService; chapterId: ID }) {
+function ReaderView({
+  project,
+  renderer,
+  chapterId,
+  onEdit,
+}: {
+  project: Project;
+  renderer: RenderService;
+  chapterId: ID;
+  onEdit?: (id: ID, workspace: 'write' | 'draw') => void;
+}) {
   const [width, setWidth] = useState<'phone' | 'full'>('full');
   return (
-    <div style={{ overflow: 'auto', background: '#0f0f14', minHeight: 0 }}>
-      <div className="row" style={{ position: 'sticky', top: 0, padding: 8, background: 'rgba(15,15,20,.9)', zIndex: 2, justifyContent: 'center' }}>
+    <div className="reader-view" style={{ overflow: 'auto', background: '#0f0f14', minHeight: 0 }}>
+      <div className="row reader-width" style={{ position: 'sticky', top: 0, padding: 8, background: 'rgba(15,15,20,.9)', zIndex: 2, justifyContent: 'center' }}>
         <div className="seg">
           <button aria-pressed={width === 'phone'} onClick={() => setWidth('phone')}>
             Phone (390 px)
@@ -155,18 +197,46 @@ function ReaderView({ project, renderer, chapterId }: { project: Project; render
       </div>
       <div className="reader-column" style={{ maxWidth: width === 'phone' ? 390 : 800 }} aria-label="Reader preview">
         <div className="reader-chapter">{project.chapters[chapterId].title}</div>
-        {chapterPanels(project, chapterId).map((p) => (
-          <ReaderPanel key={p.id} project={project} renderer={renderer} panelId={p.id} />
+        {chapterPanels(project, chapterId).map((p, i) => (
+          <div key={p.id}>
+            <ReaderPanel project={project} renderer={renderer} panelId={p.id} />
+            {onEdit && (
+              <div className="row reader-panel-actions">
+                <button className="btn" aria-label={'Edit panel ' + (i + 1)} onClick={() => onEdit(p.id, 'draw')}>
+                  Edit panel
+                </button>
+                <button className="btn" aria-label={'Edit dialogue in panel ' + (i + 1)} onClick={() => onEdit(p.id, 'write')}>
+                  Edit dialogue
+                </button>
+              </div>
+            )}
+          </div>
         ))}
       </div>
     </div>
   );
 }
 
-function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: EditorStore; renderer: RenderService; chapterId: ID; base: string; run: (l: string, f: (s: AbortSignal, p: (d: number, t: number) => void) => Promise<void>) => Promise<void>; busy: boolean }) {
+function WebtoonView({
+  store,
+  renderer,
+  chapterId,
+  base,
+  run,
+  busy,
+}: {
+  store: EditorStore;
+  renderer: RenderService;
+  chapterId: ID;
+  base: string;
+  run: (l: string, f: (s: AbortSignal, p: (d: number, t: number) => void) => Promise<void>) => Promise<void>;
+  busy: boolean;
+}) {
   const project = useEditor(store, (s) => s.project);
   const target = project.output.export.kind === 'strips' ? project.output.export : null;
-  const [opts, setOpts] = useState<StripOptions>(() => (target ? { ...DEFAULT_STRIP, width: target.width, maxHeight: target.maxSliceHeight, maxFileBytes: target.maxFileBytes } : DEFAULT_STRIP));
+  const [opts, setOpts] = useState<StripOptions>(() =>
+    target ? { ...DEFAULT_STRIP, width: target.width, maxHeight: target.maxSliceHeight, maxFileBytes: target.maxFileBytes } : DEFAULT_STRIP,
+  );
   const panels = chapterPanels(project, chapterId);
   const plans = useMemo(() => panels.map((p) => buildRenderPlan(project, p.id, metrics())), [project, panels]);
   const problems = preflightPlans(plans);
@@ -180,11 +250,11 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
   const k = 140 / (strip?.totalHeight || 1);
   return (
     <>
-      <div style={{ overflow: 'auto', padding: 18, minHeight: 0, background: 'var(--stage)' }}>
+      <div className="strip-preview" style={{ overflow: 'auto', padding: 18, minHeight: 0, background: 'var(--stage)' }}>
         <div className="row" style={{ alignItems: 'flex-start', gap: 28 }}>
           <div style={{ width: 240 }}>
             {panels.map((p, i) => (
-              <div key={p.id} style={{ marginBottom: (p.gap / 800) * 240 }}>
+              <div key={p.id} id={'strip-' + p.id} tabIndex={-1} style={{ marginBottom: (p.gap / 800) * 240 }}>
                 <PanelThumb project={project} panelId={p.id} renderer={renderer} width={240} alt={`Panel ${i + 1}`} />
               </div>
             ))}
@@ -194,15 +264,47 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
               <strong className="small">
                 {strip.files.length} file{strip.files.length === 1 ? '' : 's'} · {opts.width} × {strip.totalHeight}px total
               </strong>
-              <svg width={160} height={Math.max(140, strip.totalHeight * k)} viewBox={`0 0 160 ${Math.max(140, strip.totalHeight * k)}`} role="img" aria-label="Where files are split">
+              <svg
+                width={160}
+                height={Math.max(140, strip.totalHeight * k)}
+                viewBox={`0 0 160 ${Math.max(140, strip.totalHeight * k)}`}
+                role="img"
+                aria-label="Where files are split"
+              >
                 {strip.tops.map((t, i) => (
                   <rect key={i} x={20} y={t * k} width={120} height={strip!.heights[i] * k} fill="var(--panel-2)" stroke="var(--line)" />
                 ))}
                 {strip.files.slice(1).map((f, i) => (
-                  <line key={i} x1={0} x2={160} y1={f.y0 * k} y2={f.y0 * k} stroke={strip!.inPanelCuts.some((c) => c.y === f.y0) ? 'var(--err)' : 'var(--accent)'} strokeWidth={2} strokeDasharray="5 3" />
+                  <line
+                    key={i}
+                    x1={0}
+                    x2={160}
+                    y1={f.y0 * k}
+                    y2={f.y0 * k}
+                    stroke={strip!.inPanelCuts.some((c) => c.y === f.y0) ? 'var(--err)' : 'var(--accent)'}
+                    strokeWidth={2}
+                    strokeDasharray="5 3"
+                  />
                 ))}
               </svg>
-              {strip.inPanelCuts.length > 0 && <div className="notice small">{strip.inPanelCuts.length} cut{strip.inPanelCuts.length === 1 ? '' : 's'} fall inside a panel (red). Raise the maximum height to avoid them.</div>}
+              {strip.inPanelCuts.length > 0 && (
+                <div className="notice small">
+                  {strip.inPanelCuts.length} cut{strip.inPanelCuts.length === 1 ? '' : 's'} fall inside a panel (red). Raise the maximum height to avoid them.{' '}
+                  {strip.inPanelCuts.map((c) => (
+                    <button
+                      key={c.y}
+                      className="btn sm"
+                      onClick={() => {
+                        const el = document.getElementById('strip-' + panels[c.panelIndex]?.id);
+                        el?.focus();
+                        el?.scrollIntoView({ block: 'nearest' });
+                      }}
+                    >
+                      Show panel {c.panelIndex + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -212,11 +314,26 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
           <div className="section-title">Webtoon strips</div>
           <div className="field">
             <label htmlFor="wt-w">Width</label>
-            <input id="wt-w" type="number" min={320} max={2000} value={opts.width} onChange={(e) => setOpts({ ...opts, width: Math.max(320, Math.min(2000, Number(e.target.value) || 800)) })} />
+            <input
+              id="wt-w"
+              type="number"
+              min={320}
+              max={2000}
+              value={opts.width}
+              onChange={(e) => setOpts({ ...opts, width: Math.max(320, Math.min(2000, Number(e.target.value) || 800)) })}
+            />
           </div>
           <div className="field">
             <label htmlFor="wt-h">Max height</label>
-            <input id="wt-h" type="number" min={1000} max={30000} step={100} value={opts.maxHeight} onChange={(e) => setOpts({ ...opts, maxHeight: Math.max(1000, Number(e.target.value) || 8000) })} />
+            <input
+              id="wt-h"
+              type="number"
+              min={1000}
+              max={30000}
+              step={100}
+              value={opts.maxHeight}
+              onChange={(e) => setOpts({ ...opts, maxHeight: Math.max(1000, Number(e.target.value) || 8000) })}
+            />
           </div>
           <div className="field">
             <label htmlFor="wt-f">Format</label>
@@ -228,7 +345,15 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
           {opts.format === 'jpeg' && (
             <div className="field">
               <label htmlFor="wt-q">Quality</label>
-              <input id="wt-q" type="range" min={0.5} max={1} step={0.01} value={opts.quality} onChange={(e) => setOpts({ ...opts, quality: Number(e.target.value) })} />
+              <input
+                id="wt-q"
+                type="range"
+                min={0.5}
+                max={1}
+                step={0.01}
+                value={opts.quality}
+                onChange={(e) => setOpts({ ...opts, quality: Number(e.target.value) })}
+              />
             </div>
           )}
           <div className="field">
@@ -236,24 +361,55 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
             <input id="wt-bg" type="color" value={opts.background} onChange={(e) => setOpts({ ...opts, background: e.target.value })} />
           </div>
           <label className="row small">
-            <input type="checkbox" checked={opts.allowInPanelCuts} onChange={(e) => setOpts({ ...opts, allowInPanelCuts: e.target.checked })} /> Allow cuts inside a tall panel
+            <input type="checkbox" checked={opts.allowInPanelCuts} onChange={(e) => setOpts({ ...opts, allowInPanelCuts: e.target.checked })} /> Allow cuts inside a
+            tall panel
           </label>
           {target && (
             <p className="small muted" aria-label="Export destination">
-              {target.destination}: {target.width} px wide, slices up to {target.maxSliceHeight} px high{target.maxFileBytes ? `, ${Math.round(target.maxFileBytes / 1e6)} MB per file` : ''}.
+              {target.destination}: {target.width} px wide, slices up to {target.maxSliceHeight} px high
+              {target.maxFileBytes ? `, ${Math.round(target.maxFileBytes / 1e6)} MB per file` : ''}.
+            </p>
+          )}
+          {strip && (
+            <p className="small">
+              {opts.width} px wide · {strip.files.length} output files
             </p>
           )}
           <div className="section-title">Preflight</div>
-          {problems.length === 0 && !stripErr ? <div className="notice ok small">Ready to export.</div> : [...problems, ...(stripErr ? [stripErr] : [])].map((p, i) => <div key={i} className="notice error small">{p}</div>)}
+          {problems.length === 0 && !stripErr ? (
+            <div className="notice ok small">Ready to export.</div>
+          ) : (
+            [...problems, ...(stripErr ? [stripErr] : [])].map((p, i) => (
+              <div key={i} className="notice error small">
+                {p}
+              </div>
+            ))
+          )}
           <button
             className="btn primary"
             disabled={busy || !!problems.length || !strip}
             onClick={() =>
               run('Rendering strips', async (signal, prog) => {
-                const r = await exportStrips(plans, panels.map((p) => p.gap), renderer.resources, opts, base, (d, t) => prog(d, t), signal);
+                const r = await exportStrips(
+                  plans,
+                  panels.map((p) => p.gap),
+                  renderer.resources,
+                  opts,
+                  base,
+                  (d, t) => prog(d, t),
+                  signal,
+                );
                 downloadBlob(r.blob, r.filename);
-                exportCredits(project, panels.map((p) => p.id), base);
-                if (r.oversized.length) store.toast(`Exported, but file${r.oversized.length === 1 ? '' : 's'} ${r.oversized.join(', ')} exceed${r.oversized.length === 1 ? 's' : ''} the ${Math.round((opts.maxFileBytes ?? 0) / 1e6)} MB upload limit.`, 'error');
+                exportCredits(
+                  project,
+                  panels.map((p) => p.id),
+                  base,
+                );
+                if (r.oversized.length)
+                  store.toast(
+                    `Exported, but file${r.oversized.length === 1 ? '' : 's'} ${r.oversized.join(', ')} exceed${r.oversized.length === 1 ? 's' : ''} the ${Math.round((opts.maxFileBytes ?? 0) / 1e6)} MB upload limit.`,
+                    'error',
+                  );
                 else store.toast(`Exported ${r.files} file${r.files === 1 ? '' : 's'} (${opts.width} px wide, slices ≤ ${opts.maxHeight} px): ${r.filename}`);
               })
             }
@@ -266,18 +422,38 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
   );
 }
 
-function PrintView({ store, renderer, chapterId, base, run, busy }: { store: EditorStore; renderer: RenderService; chapterId: ID; base: string; run: (l: string, f: (s: AbortSignal, p: (d: number, t: number) => void) => Promise<void>) => Promise<void>; busy: boolean }) {
+function PrintView({
+  store,
+  renderer,
+  chapterId,
+  base,
+  run,
+  busy,
+}: {
+  store: EditorStore;
+  renderer: RenderService;
+  chapterId: ID;
+  base: string;
+  run: (l: string, f: (s: AbortSignal, p: (d: number, t: number) => void) => Promise<void>) => Promise<void>;
+  busy: boolean;
+}) {
   const project = useEditor(store, (s) => s.project);
   const layouts = Object.values(project.printLayouts).filter((l) => l.chapterId === chapterId);
   const [layoutId, setLayoutId] = useState<ID | null>(layouts[0]?.id ?? null);
-  const [tplKey, setTplKey] = useState('us-comic');
+  const presets: typeof PRINT_TEMPLATES = project.output.page
+    ? {
+        ...PRINT_TEMPLATES,
+        project: { label: project.output.label, rows: [1, 2], template: project.output.page },
+      }
+    : PRINT_TEMPLATES;
+  const [tplKey, setTplKey] = useState(project.output.page ? 'project' : 'us-comic');
   const [selSlot, setSelSlot] = useState<{ page: number; slot: ID } | null>(null);
   // Only ever show (and export) a layout that belongs to the selected chapter.
   const [creating, setCreating] = useState(false);
   const layout = creating ? null : (layouts.find((l) => l.id === layoutId) ?? layouts[0] ?? null);
   const save = (l: PrintLayout) => store.dispatch({ type: 'upsertPrintLayout', layout: l }, { groupKey: `pl:${l.id}` });
   const create = () => {
-    const t = PRINT_TEMPLATES[tplKey];
+    const t = presets[tplKey];
     const l = autoLayout(project, chapterId, t.template, t.rows, `${t.label.split(' (')[0]} layout`);
     if (store.dispatch({ type: 'upsertPrintLayout', layout: l }).ok) {
       setLayoutId(l.id);
@@ -292,7 +468,7 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
             <p>Print layouts place this chapter's panels on physical pages. Panels stay linked: edits in the editor appear in print.</p>
             <div className="row" style={{ justifyContent: 'center' }}>
               <select aria-label="Template" value={tplKey} onChange={(e) => setTplKey(e.target.value)}>
-                {Object.entries(PRINT_TEMPLATES).map(([k, v]) => (
+                {Object.entries(presets).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v.label}
                   </option>
@@ -328,7 +504,17 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
               {pg.slots.map((s) => {
                 const g = slotGeometry(project, { ...t, ppi: 72 }, s);
                 return (
-                  <div key={s.id} className="slot" role="button" tabIndex={0} aria-selected={selSlot?.slot === s.id} aria-label={`Slot on page ${pi + 1}`} style={{ left: g.x * viewK, top: g.y * viewK, width: g.w * viewK, height: g.h * viewK }} onClick={() => setSelSlot({ page: pi, slot: s.id })} onKeyDown={(e) => e.key === 'Enter' && setSelSlot({ page: pi, slot: s.id })}>
+                  <div
+                    key={s.id}
+                    className="slot"
+                    role="button"
+                    tabIndex={0}
+                    aria-selected={selSlot?.slot === s.id}
+                    aria-label={`Slot on page ${pi + 1}`}
+                    style={{ left: g.x * viewK, top: g.y * viewK, width: g.w * viewK, height: g.h * viewK }}
+                    onClick={() => setSelSlot({ page: pi, slot: s.id })}
+                    onKeyDown={(e) => e.key === 'Enter' && setSelSlot({ page: pi, slot: s.id })}
+                  >
                     {project.panels[s.panelId] ? (
                       <div style={{ position: 'absolute', left: g.ox * viewK, top: g.oy * viewK, width: 800 * g.scale * viewK }}>
                         <PanelThumb project={project} panelId={s.panelId} renderer={renderer} width={320} alt="" />
@@ -337,8 +523,25 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
                   </div>
                 );
               })}
-              <div className="trim" style={{ left: (size.w - (t.pageW / 25.4) * 72) / 2 * viewK, top: (size.h - (t.pageH / 25.4) * 72) / 2 * viewK, width: (t.pageW / 25.4) * 72 * viewK, height: (t.pageH / 25.4) * 72 * viewK }} />
-              <div className="safe" style={{ left: ((size.w - (t.pageW / 25.4) * 72) / 2 + (t.margin / 25.4) * 72) * viewK, top: ((size.h - (t.pageH / 25.4) * 72) / 2 + (t.margin / 25.4) * 72) * viewK, width: ((t.pageW - 2 * t.margin) / 25.4) * 72 * viewK, height: ((t.pageH - 2 * t.margin) / 25.4) * 72 * viewK }} />
+              <PageInk template={t} ink={pg.ink} />
+              <div
+                className="trim"
+                style={{
+                  left: ((size.w - (t.pageW / 25.4) * 72) / 2) * viewK,
+                  top: ((size.h - (t.pageH / 25.4) * 72) / 2) * viewK,
+                  width: (t.pageW / 25.4) * 72 * viewK,
+                  height: (t.pageH / 25.4) * 72 * viewK,
+                }}
+              />
+              <div
+                className="safe"
+                style={{
+                  left: ((size.w - (t.pageW / 25.4) * 72) / 2 + (t.margin / 25.4) * 72) * viewK,
+                  top: ((size.h - (t.pageH / 25.4) * 72) / 2 + (t.margin / 25.4) * 72) * viewK,
+                  width: ((t.pageW - 2 * t.margin) / 25.4) * 72 * viewK,
+                  height: ((t.pageH - 2 * t.margin) / 25.4) * 72 * viewK,
+                }}
+              />
             </div>
             <span className="faint small">Page {pi + 1}</span>
           </div>
@@ -361,27 +564,75 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
           <div className="section-title">Page</div>
           <div className="row">
             <label className="row small">
-              W <input type="number" value={t.pageW} step={0.1} onChange={(e) => setT({ pageW: Number(e.target.value) })} style={{ width: 70 }} aria-label="Page width (mm)" />
+              W{' '}
+              <input
+                type="number"
+                value={t.pageW}
+                step={0.1}
+                onChange={(e) => setT({ pageW: Number(e.target.value) })}
+                style={{ width: 70 }}
+                aria-label="Page width (mm)"
+              />
             </label>
             <label className="row small">
-              H <input type="number" value={t.pageH} step={0.1} onChange={(e) => setT({ pageH: Number(e.target.value) })} style={{ width: 70 }} aria-label="Page height (mm)" />
+              H{' '}
+              <input
+                type="number"
+                value={t.pageH}
+                step={0.1}
+                onChange={(e) => setT({ pageH: Number(e.target.value) })}
+                style={{ width: 70 }}
+                aria-label="Page height (mm)"
+              />
             </label>
             <span className="faint small">mm</span>
           </div>
           <div className="row">
             <label className="row small">
-              Margin <input type="number" value={t.margin} step={0.5} onChange={(e) => setT({ margin: Number(e.target.value) })} style={{ width: 56 }} aria-label="Margin (mm)" />
+              Margin{' '}
+              <input
+                type="number"
+                value={t.margin}
+                step={0.5}
+                onChange={(e) => setT({ margin: Number(e.target.value) })}
+                style={{ width: 56 }}
+                aria-label="Margin (mm)"
+              />
             </label>
             <label className="row small">
-              Gutter <input type="number" value={t.gutter} step={0.5} onChange={(e) => setT({ gutter: Number(e.target.value) })} style={{ width: 56 }} aria-label="Gutter (mm)" />
+              Gutter{' '}
+              <input
+                type="number"
+                value={t.gutter}
+                step={0.5}
+                onChange={(e) => setT({ gutter: Number(e.target.value) })}
+                style={{ width: 56 }}
+                aria-label="Gutter (mm)"
+              />
             </label>
             <label className="row small">
-              Bleed <input type="number" value={t.bleed} step={0.125} onChange={(e) => setT({ bleed: Number(e.target.value) })} style={{ width: 56 }} aria-label="Bleed (mm)" />
+              Bleed{' '}
+              <input
+                type="number"
+                value={t.bleed}
+                step={0.125}
+                onChange={(e) => setT({ bleed: Number(e.target.value) })}
+                style={{ width: 56 }}
+                aria-label="Bleed (mm)"
+              />
             </label>
           </div>
           <div className="row">
             <label className="row small">
-              PPI <input type="number" value={t.ppi} step={50} onChange={(e) => setT({ ppi: Math.max(72, Math.min(1200, Number(e.target.value) || 300)) })} style={{ width: 70 }} aria-label="Output PPI" />
+              PPI{' '}
+              <input
+                type="number"
+                value={t.ppi}
+                step={50}
+                onChange={(e) => setT({ ppi: Math.max(72, Math.min(1200, Number(e.target.value) || 300)) })}
+                style={{ width: 70 }}
+                aria-label="Output PPI"
+              />
             </label>
             <label className="row small">
               <input type="checkbox" checked={t.cropMarks} onChange={(e) => setT({ cropMarks: e.target.checked })} /> Crop marks
@@ -392,7 +643,9 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
             onClick={() => {
               const k = Object.entries(PRINT_TEMPLATES).find(([, v]) => v.template.pageW === t.pageW)?.[1].rows ?? [1, 2, 2];
               const fresh = autoLayout(project, chapterId, t, k, layout.name);
-              save({ ...fresh, id: layout.id });
+              const pages = fresh.pages.map((pg, i) => ({ ...pg, id: layout.pages[i]?.id ?? pg.id, ink: layout.pages[i]?.ink }));
+              for (const previous of layout.pages.slice(pages.length)) if (previous.ink?.length) pages.push({ ...previous, slots: [], ink: previous.ink });
+              save({ ...fresh, id: layout.id, pages });
             }}
           >
             Re-flow all panels
@@ -409,21 +662,59 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
                       step={0.5}
                       value={+slot[k].toFixed(2)}
                       aria-label={`Slot ${k} (mm)`}
-                      onChange={(e) => save({ ...layout, pages: layout.pages.map((pg, i) => (i !== selSlot.page ? pg : { ...pg, slots: pg.slots.map((s) => (s.id === slot.id ? { ...s, [k]: Number(e.target.value) } : s)) })) })}
+                      onChange={(e) =>
+                        save({
+                          ...layout,
+                          pages: layout.pages.map((pg, i) =>
+                            i !== selSlot.page ? pg : { ...pg, slots: pg.slots.map((s) => (s.id === slot.id ? { ...s, [k]: Number(e.target.value) } : s)) },
+                          ),
+                        })
+                      }
                       style={{ width: 62 }}
                     />
                   </label>
                 ))}
               </div>
               <div className="row">
-                <select aria-label="Fit" value={slot.fit} onChange={(e) => save({ ...layout, pages: layout.pages.map((pg, i) => (i !== selSlot.page ? pg : { ...pg, slots: pg.slots.map((s) => (s.id === slot.id ? { ...s, fit: e.target.value as 'cover' | 'contain' } : s)) })) })}>
+                <select
+                  aria-label="Fit"
+                  value={slot.fit}
+                  onChange={(e) =>
+                    save({
+                      ...layout,
+                      pages: layout.pages.map((pg, i) =>
+                        i !== selSlot.page
+                          ? pg
+                          : { ...pg, slots: pg.slots.map((s) => (s.id === slot.id ? { ...s, fit: e.target.value as 'cover' | 'contain' } : s)) },
+                      ),
+                    })
+                  }
+                >
                   <option value="cover">Fill slot (crop)</option>
                   <option value="contain">Fit inside</option>
                 </select>
-                <button className="btn sm" onClick={() => save({ ...layout, pages: layout.pages.map((pg, i) => (i !== selSlot.page ? pg : { ...pg, slots: pg.slots.map((s) => (s.id === slot.id ? { ...s, x: -t.bleed, y: s.y, w: t.pageW + 2 * t.bleed } : s)) })) })}>
+                <button
+                  className="btn sm"
+                  onClick={() =>
+                    save({
+                      ...layout,
+                      pages: layout.pages.map((pg, i) =>
+                        i !== selSlot.page
+                          ? pg
+                          : { ...pg, slots: pg.slots.map((s) => (s.id === slot.id ? { ...s, x: -t.bleed, y: s.y, w: t.pageW + 2 * t.bleed } : s)) },
+                      ),
+                    })
+                  }
+                >
                   Bleed full width
                 </button>
-                <button className="btn sm danger" onClick={() => (save({ ...layout, pages: layout.pages.map((pg, i) => (i !== selSlot.page ? pg : { ...pg, slots: pg.slots.filter((s) => s.id !== slot.id) })) }), setSelSlot(null))}>
+                <button
+                  className="btn sm danger"
+                  onClick={() => (
+                    save({ ...layout, pages: layout.pages.map((pg, i) => (i !== selSlot.page ? pg : { ...pg, slots: pg.slots.filter((s) => s.id !== slot.id) })) }),
+                    setSelSlot(null)
+                  )}
+                >
                   Remove
                 </button>
               </div>
@@ -436,7 +727,23 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
               <button
                 className="link"
                 onClick={() => {
-                  const pages = [...layout.pages, { id: newId('pg'), slots: unplaced.slice(0, 4).map((p, i) => ({ id: newId('slot'), panelId: p.id, x: t.margin, y: t.margin + i * ((t.pageH - 2 * t.margin) / 4), w: t.pageW - 2 * t.margin, h: (t.pageH - 2 * t.margin) / 4 - t.gutter, fit: 'cover' as const })) }];
+                  const pages = [
+                    ...layout.pages,
+                    {
+                      id: newId('pg'),
+                      slots: unplaced
+                        .slice(0, 4)
+                        .map((p, i) => ({
+                          id: newId('slot'),
+                          panelId: p.id,
+                          x: t.margin,
+                          y: t.margin + i * ((t.pageH - 2 * t.margin) / 4),
+                          w: t.pageW - 2 * t.margin,
+                          h: (t.pageH - 2 * t.margin) / 4 - t.gutter,
+                          fit: 'cover' as const,
+                        })),
+                    },
+                  ];
                   save({ ...layout, pages });
                 }}
               >
@@ -459,7 +766,11 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
             onClick={() =>
               run('Rendering PDF', async (signal, prog) => {
                 downloadBlob(await exportPdf(project, layout, renderer.resources, prog, signal), `${base}.pdf`);
-                exportCredits(project, layout.pages.flatMap((pg) => pg.slots.map((s) => s.panelId)), base);
+                exportCredits(
+                  project,
+                  layout.pages.flatMap((pg) => pg.slots.map((s) => s.panelId)),
+                  base,
+                );
                 store.toast(`Exported ${layout.pages.length}-page PDF at ${t.ppi} PPI.`);
               })
             }
@@ -476,9 +787,14 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
                   run(`Rendering ${f.toUpperCase()} pages`, async (signal, prog) => {
                     const blobs = await exportPages(project, layout, renderer.resources, f, prog, signal);
                     const files: Record<string, Uint8Array> = {};
-                    for (let i = 0; i < blobs.length; i++) files[`${base}-p${String(i + 1).padStart(3, '0')}.${f === 'png' ? 'png' : 'jpg'}`] = new Uint8Array(await blobs[i].arrayBuffer());
+                    const credits = projectCredits(
+                      project,
+                      layout.pages.flatMap((pg) => pg.slots.map((slot) => slot.panelId)),
+                    );
+                    if (credits.length) files['CREDITS.txt'] = new TextEncoder().encode(creditsText(project.title, credits));
+                    for (let i = 0; i < blobs.length; i++)
+                      files[`${base}-p${String(i + 1).padStart(3, '0')}.${f === 'png' ? 'png' : 'jpg'}`] = new Uint8Array(await blobs[i].arrayBuffer());
                     downloadBlob(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: 'application/zip' }), `${base}-pages.zip`);
-                    exportCredits(project, layout.pages.flatMap((pg) => pg.slots.map((s) => s.panelId)), base);
                   })
                 }
               >
@@ -486,7 +802,9 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
               </button>
             ))}
           </div>
-          <p className="faint small">Pages include {t.bleed} mm bleed{t.cropMarks ? ' and crop marks' : ''}. PDF pages carry TrimBox and BleedBox.</p>
+          <p className="faint small">
+            Pages include {t.bleed} mm bleed{t.cropMarks ? ' and crop marks' : ''}. PDF pages carry TrimBox and BleedBox.
+          </p>
           <button className="btn sm ghost danger" onClick={() => store.dispatch({ type: 'removePrintLayout', layoutId: layout.id })}>
             Delete this layout
           </button>

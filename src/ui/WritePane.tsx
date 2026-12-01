@@ -149,7 +149,12 @@ export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog }: { sto
       value: line.text,
       rows: 1,
       onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => store.dispatch({ type: 'editLineText', lineId: line.id, text: e.target.value }, { groupKey: `line:${line.id}` }),
-      onFocus: () => store.getState().panelId !== panelOf && store.selectPanel(panelOf),
+      onFocus: () => {
+        const p = project.panels[panelOf];
+        const bubble = p.bubbles.find(b => b.lineId === line.id);
+        const layer = p.layers.find(l => l.kind === 'lettering' && l.bubbleId === bubble?.id);
+        store.selectPanel(panelOf, layer ? { kind:'layer',layerId:layer.id,also:[] } : { kind:'panel' });
+      },
       onBlur: () => store.endTypingGroup(),
     };
     const lettered = project.panels[panelOf].bubbles.some((b) => b.lineId === line.id);
@@ -195,8 +200,8 @@ export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog }: { sto
 
   return (
     <div className="stack">
-      <div className="row nowrap">
-        <div className="stack" style={{ gap: 0, minWidth: 0 }}>
+      <div className="row script-heading">
+        <div className="stack script-location" style={{ gap: 0, minWidth: 0 }}>
           <span className="faint small truncate">{chapter.title}</span>
           <h2 className="truncate">{scene.title}</h2>
         </div>

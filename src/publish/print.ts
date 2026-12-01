@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { creditsText, projectCredits } from '../catalog/client';
 import { newId } from '../domain/commands';
 import { chapterPanels } from '../domain/resolve';
 import { PANEL_WIDTH, type ID, type PrintLayout, type PrintSlot, type PrintTemplate, type Project, type ReadingDirection } from '../domain/types';
@@ -116,6 +116,27 @@ export function preflightPrint(project: Project, layout: PrintLayout): PrintIssu
   return out;
 }
 
+export function drawPageInk(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: PrintTemplate, ink: PrintLayout['pages'][number]['ink']) {
+  const scale = t.ppi / MM_PER_IN;
+  const origin = pageSizePx(t).originMm;
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.translate(origin, origin);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const stroke of ink ?? []) {
+    const [first, ...rest] = stroke.points;
+    if (!first) continue;
+    ctx.beginPath();
+    ctx.moveTo(first.x, first.y);
+    for (const p of rest) ctx.lineTo(p.x, p.y);
+    ctx.lineTo(stroke.points.at(-1)!.x + 0.001, stroke.points.at(-1)!.y);
+    ctx.strokeStyle = stroke.color;
+    ctx.lineWidth = stroke.width;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawCropMarks(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: PrintTemplate) {
   const { originMm } = pageSizePx(t);
   const px = (mm: number) => mmToPx(mm, t.ppi);
@@ -169,6 +190,7 @@ export function renderPage(project: Project, layout: PrintLayout, pageIndex: num
     ctx.drawImage(pc, g.x + g.ox, g.y + g.oy);
     ctx.restore();
   }
+  drawPageInk(ctx, t, layout.pages[pageIndex].ink);
   if (t.cropMarks) drawCropMarks(ctx, t);
   return canvas;
 }
@@ -206,8 +228,11 @@ export async function exportPages(project: Project, layout: PrintLayout, res: Ma
 /** Multi-page RGB PDF with physical page size, TrimBox and BleedBox. Pages are embedded as high-quality JPEG. */
 export async function exportPdf(project: Project, layout: PrintLayout, res: MainThreadResources, progress: (d: number, t: number) => void, signal?: AbortSignal): Promise<Blob> {
   const plans = await loadLayoutPlans(project, layout, res);
+  const { PDFDocument } = await import('pdf-lib');
   const doc = await PDFDocument.create();
   doc.setTitle(`${project.title} — ${project.chapters[layout.chapterId]?.title ?? ''}`);
+  const credits = projectCredits(project, layout.pages.flatMap(page => page.slots.map(slot => slot.panelId)));
+  if (credits.length) doc.setSubject(creditsText(project.title, credits));
   doc.setCreator('PanelCraft Studio');
   doc.setProducer('PanelCraft Studio (pdf-lib)');
   const t = layout.template;

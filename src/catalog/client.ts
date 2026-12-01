@@ -109,6 +109,7 @@ function assetMeta(m: CatalogManifest, e: CatalogEntry, art: CatalogArt, role: A
 const reg = (p: Project, meta: AssetMeta): Command[] => (p.assets[meta.hash] ? [] : [{ type: 'registerAsset', meta }]);
 
 export interface InsertTarget {
+  backdropScope?: 'panel' | 'scene';
   sceneId: ID;
   panelId: ID | null;
 }
@@ -124,6 +125,22 @@ export function catalogInsertCommands(p: Project, m: CatalogManifest, e: Catalog
   const scene = p.scenes[t.sceneId];
   if (e.category === 'background') {
     const meta = assetMeta(m, e, e.art!, 'background');
+    if (t.backdropScope === 'panel' && t.panelId) {
+      const panel = p.panels[t.panelId];
+      const layer = {
+        ...layerBase(newId('ly'), e.name),
+        kind: 'image' as const,
+        asset: meta.hash,
+        space: 'panel' as const,
+        x: 400,
+        y: panel.height / 2,
+        scale: Math.max(800 / meta.width, panel.height / meta.height),
+        rotation: 0,
+        flipX: false,
+      };
+      const index = panel.layers.findIndex(l => l.kind === 'background') + 1;
+      return { label: `Panel backdrop: ${e.name}`, commands: [...reg(p, meta), { type: 'addLayer', panelId: panel.id, layer, index }] };
+    }
     return { label: `Backdrop: ${e.name}`, commands: [...reg(p, meta), { type: 'setSceneBackdrop', sceneId: scene.id, backgroundAsset: meta.hash, scope: 'scene', name: scene.locationId ? undefined : e.name }] };
   }
   if (e.category === 'prop') {

@@ -14,7 +14,7 @@ test('home shows no demo until asked; a new comic starts blank', async ({ page }
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'New comic' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('img')).toHaveCount(0);
+  await expect(page.locator('.spread-panel img')).toHaveCount(3);
   await expect(page.getByText(/No comics yet/)).toBeVisible();
   await page.getByRole('button', { name: 'New comic' }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('tab', { name: 'Manhwa / webtoon' }).click();

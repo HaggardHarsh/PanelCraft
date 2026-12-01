@@ -5,8 +5,8 @@ import { readPsd, writePsd, type BlendMode as PsdBlend, type Layer as PsdLayer, 
 import { newId } from '../domain/commands';
 import { groupLayer, paintLayer } from '../domain/layers';
 import { locatePanel } from '../domain/resolve';
-import { layerBase, PANEL_HEIGHT_MAX, PANEL_HEIGHT_MIN, PANEL_WIDTH, type BlendMode, type ID, type Layer, type PrintSlot, type PrintTemplate, type Project, type Tiles } from '../domain/types';
-import { drawCropMarks, pageSizePx, slotGeometry } from '../publish/print';
+import { layerBase, PANEL_HEIGHT_MAX, PANEL_HEIGHT_MIN, PANEL_WIDTH, type BlendMode, type ID, type Layer, type PageStroke, type PrintSlot, type PrintTemplate, type Project, type Tiles } from '../domain/types';
+import { drawPageInk, drawCropMarks, pageSizePx, slotGeometry } from '../publish/print';
 import { compositePlan } from '../render/compositor';
 import { buildRenderPlan, type PlanLayer, type RenderPlan } from '../render/plan';
 import { RasterSurface, type TileStoreLike } from '../render/raster';
@@ -132,7 +132,7 @@ export async function exportPanelPsd(project: Project, panelId: ID, res: MainThr
  * Layered PSD of one print page, sized exactly like the PNG/PDF page export (bleed, and the slug
  * when crop marks are on). Each slot becomes a group of that panel's layers, positioned on the page.
  */
-export async function exportPagePsd(project: Project, page: { slots: PrintSlot[] }, template: PrintTemplate, res: MainThreadResources): Promise<Blob> {
+export async function exportPagePsd(project: Project, page: { slots: PrintSlot[]; ink?: PageStroke[] }, template: PrintTemplate, res: MainThreadResources): Promise<Blob> {
   const { w: W, h: H } = pageSizePx(template);
   const composite = res.createCanvas(W, H);
   const cctx = composite.getContext('2d') as CanvasRenderingContext2D;
@@ -172,6 +172,12 @@ export async function exportPagePsd(project: Project, page: { slots: PrintSlot[]
   pctx.fillStyle = '#fff';
   pctx.fillRect(0, 0, W, H);
   const children: PsdLayer[] = [{ name: 'Paper', canvas: paper as HTMLCanvasElement, left: 0, top: 0 }, ...groups];
+  if (page.ink?.length) {
+    const ink = res.createCanvas(W, H);
+    drawPageInk(ink.getContext('2d') as CanvasRenderingContext2D, template, page.ink);
+    drawPageInk(cctx, template, page.ink);
+    children.push({ name: 'Page ink', canvas: ink as HTMLCanvasElement, left: 0, top: 0 });
+  }
   if (template.cropMarks) {
     const marks = res.createCanvas(W, H);
     drawCropMarks(marks.getContext('2d') as CanvasRenderingContext2D, template);

@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { CURATED, FEATURED_KEYS } from './src/assets/curated.ts';
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
@@ -9,8 +11,12 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
-      const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
-      const precache = ['/', '/index.html', ...files.map((f) => `/${f}`), '/licenses/index.html'];
+      const featured = FEATURED_KEYS.map((key) => CURATED.find((a) => a.key === key)!.image);
+      const artFiles = [...featured, '/art/CREDITS.txt', '/catalog/manifest.json'];
+      const hash = createHash('sha256').update(files.sort().join('|'));
+      for (const path of artFiles) hash.update(readFileSync('public' + path));
+      const version = hash.digest('hex').slice(0, 12);
+      const precache = ['/', '/index.html', ...files.map((f) => `/${f}`), '/licenses/index.html', ...artFiles];
       const source = `// Generated at build time. Cache version ${version}.
 const CACHE = 'panelcraft-${version}';
 const PRECACHE = ${JSON.stringify([...new Set(precache)])};
@@ -42,7 +48,7 @@ export default defineConfig({
   plugins: [react(), serviceWorker()],
   worker: { format: 'es' },
   server: { proxy: { '/api': 'http://localhost:8787' } },
-  preview: { proxy: { '/api': 'http://localhost:8787' } },
+  preview: { proxy: { '/api': 'http://localhost:' + (process.env.PANELCRAFT_AI_TEST_PORT || '8787') } },
   build: { chunkSizeWarningLimit: 1600 },
   test: {
     environment: 'node',
