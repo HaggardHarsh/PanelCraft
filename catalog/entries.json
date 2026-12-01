@@ -2750,6 +2750,77 @@
    ]
   },
   {
+   "id": "char-lin-tongze",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Lin Tongze",
+   "sourceId": "oga-lin-tongze-the13ruin",
+   "genres": [
+    "romance",
+    "slice-of-life",
+    "school"
+   ],
+   "tags": [
+    "girl",
+    "manhua",
+    "dress-up",
+    "modern"
+   ],
+   "style": "manhua",
+   "singlePose": true,
+   "mods": "Used the creator's exported outfit PNGs unchanged apart from trimming transparent margins and scaling to at most 2048 px.",
+   "variants": [
+    {
+     "pose": "standing (wave)",
+     "outfit": "grey sweater and skirt",
+     "expression": "smile",
+     "file": "feng_mian_.png"
+    },
+    {
+     "pose": "standing (wave)",
+     "outfit": "qipao",
+     "expression": "smile",
+     "file": "shi_li_.png"
+    },
+    {
+     "pose": "standing (wave)",
+     "outfit": "apricot sweater",
+     "expression": "smile",
+     "file": "shi_li_1.png"
+    },
+    {
+     "pose": "standing (wave)",
+     "outfit": "sweater and shorts",
+     "expression": "smile",
+     "file": "shi_li_3.png"
+    },
+    {
+     "pose": "standing (wave)",
+     "outfit": "sweater and stockings",
+     "expression": "smile",
+     "file": "shi_li_4.png"
+    },
+    {
+     "pose": "standing (wave)",
+     "outfit": "brown coat",
+     "expression": "smile",
+     "file": "shi_li_5.png"
+    },
+    {
+     "pose": "standing (wave)",
+     "outfit": "red dress",
+     "expression": "smile",
+     "file": "shi_li_6.png"
+    },
+    {
+     "pose": "standing (wave)",
+     "outfit": "white hair, bunny ears",
+     "expression": "smile",
+     "file": "shi_li_7.png"
+    }
+   ]
+  },
+  {
    "id": "char-fa-1",
    "pack": "school-city",
    "category": "character",

@@ -1,8 +1,10 @@
 // Open artwork catalog: versioned manifest published under /catalog/ (public/catalog in the repo).
-// Only human-made art under CC0, CC BY 3.0/4.0 or verified public domain is listed.
+// Only human-made art under CC0, CC BY 3.0/4.0, CC BY-SA 3.0/4.0 or verified public domain is listed.
 
 export const CATALOG_SCHEMA = 1;
-export const ALLOWED_LICENSES = ['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'public-domain'] as const;
+export const ALLOWED_LICENSES = ['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'CC-BY-SA-3.0', 'CC-BY-SA-4.0', 'public-domain'] as const;
+/** ShareAlike: comics that adapt this art must be shared under the same licence. */
+export const isShareAlike = (l: string) => l.startsWith('CC-BY-SA');
 export type CatalogLicense = (typeof ALLOWED_LICENSES)[number];
 export type CatalogCategory = 'background' | 'character' | 'creature' | 'prop' | 'effect' | 'lettering' | 'texture';
 

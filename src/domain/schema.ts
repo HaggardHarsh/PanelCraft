@@ -49,7 +49,7 @@ const assetMeta = z.object({
       creator: z.string().max(400),
       creatorUrl: z.string().max(2000).nullable(),
       sourceUrl: z.string().max(2000),
-      license: z.enum(['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'public-domain']),
+      license: z.enum(['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'CC-BY-SA-3.0', 'CC-BY-SA-4.0', 'public-domain']),
       licenseUrl: z.string().max(2000),
       attributionText: z.string().max(2000).nullable(),
       modifications: z.string().max(2000),

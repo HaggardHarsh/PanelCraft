@@ -17,6 +17,15 @@ During development, `npm run dev` (port 5173) and `vite preview` (port 4173) pro
 AI_SECRET=… AI_IMAGE_PROVIDER=openai AI_TEXT_PROVIDER=openai AI_IMAGE_API_KEY=… AI_TEXT_API_KEY=… docker compose up --build
 ```
 
+## Using your own API key (local testing)
+
+1. `cp .env.example .env` and fill in `AI_SECRET` (e.g. `openssl rand -hex 32`) and `OPENAI_API_KEY`. `.env` is git-ignored.
+2. `npm run start:ai` builds the app and starts the service with your key at http://localhost:8787. For live reload instead, run `npm run server` in one terminal and `npm run dev` in another (Vite proxies `/api` to port 8787).
+3. `npm run ai:smoke` qualifies your models and writes `server/data/evaluation/index.html`. Inspect the report, then `npm run ai:approve` to enable character variation.
+4. Spending stops at `AI_DAILY_CAP_CENTS` / `AI_LIFETIME_CAP_CENTS`; set `AI_DISABLED=1` to switch AI off without removing the key.
+
+The key stays on the server. The browser only talks to `/api/ai` and never receives it.
+
 ## Configuration
 
 Text and image endpoints and models are configured independently.

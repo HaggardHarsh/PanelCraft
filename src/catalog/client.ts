@@ -202,6 +202,7 @@ export interface Credit {
   attributionText: string | null;
   modifications: string[];
   attributionRequired: boolean;
+  shareAlike: boolean;
 }
 
 /** Credits for catalog artwork used in the project (or only in `panelIds`), one per source. */
@@ -211,7 +212,7 @@ export function projectCredits(p: Project, panelIds?: ID[]): Credit[] {
   for (const a of Object.values(p.assets)) {
     const l = a.license;
     if (!l || (used && !used.has(a.hash))) continue;
-    const c = by.get(l.sourceId) ?? { sourceId: l.sourceId, title: l.title, creator: l.creator, sourceUrl: l.sourceUrl, license: l.license, licenseUrl: l.licenseUrl, attributionText: l.attributionText, modifications: [], attributionRequired: l.license.startsWith('CC-BY') };
+    const c = by.get(l.sourceId) ?? { sourceId: l.sourceId, title: l.title, creator: l.creator, sourceUrl: l.sourceUrl, license: l.license, licenseUrl: l.licenseUrl, attributionText: l.attributionText, modifications: [], attributionRequired: l.license.startsWith('CC-BY'), shareAlike: l.license.startsWith('CC-BY-SA') };
     if (!c.modifications.includes(l.modifications)) c.modifications.push(l.modifications);
     by.set(l.sourceId, c);
   }
@@ -240,6 +241,7 @@ export function creditsText(title: string, credits: Credit[]): string {
   const lines = [`Artwork credits for “${title}”`, ''];
   for (const c of credits) {
     lines.push(c.attributionText ?? `“${c.title}” by ${c.creator} (${c.license === 'public-domain' ? 'public domain' : c.license.replace('-1.0', ' 1.0')}), ${c.sourceUrl}`);
+    if (c.shareAlike) lines.push(`  ShareAlike: works that adapt this art must be shared under ${c.license.replace('CC-BY-SA-', 'CC BY-SA ')} or a compatible licence.`);
     lines.push(`  Licence: ${c.licenseUrl}`);
     if (c.modifications.length) lines.push(`  Changes: ${c.modifications.join(' ')}`);
   }

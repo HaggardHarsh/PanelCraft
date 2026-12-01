@@ -84,7 +84,7 @@ export interface AssetLicense {
   creator: string;
   creatorUrl: string | null;
   sourceUrl: string;
-  license: 'CC0-1.0' | 'CC-BY-3.0' | 'CC-BY-4.0' | 'public-domain';
+  license: 'CC0-1.0' | 'CC-BY-3.0' | 'CC-BY-4.0' | 'CC-BY-SA-3.0' | 'CC-BY-SA-4.0' | 'public-domain';
   licenseUrl: string;
   attributionText: string | null;
   modifications: string;

@@ -12,9 +12,9 @@ from PIL import Image, ImageOps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'catalog', 'raw')
 OUT = os.path.join(ROOT, 'public', 'catalog')
-VERSION = '2026.12.01-3'
+VERSION = '2026.12.01-4'
 GENERATED = '2026-12-01T00:00:00Z'
-BY = ('CC-BY-3.0', 'CC-BY-4.0')
+BY = ('CC-BY-3.0', 'CC-BY-4.0', 'CC-BY-SA-3.0', 'CC-BY-SA-4.0')
 
 # ---------------------------------------------------------------- curation
 
@@ -152,6 +152,9 @@ KITS = [
     dict(id='char-pyromancer', pack='fantasy-action', category='character', name='Cute pyromancer', sourceId='oga-cute-pyromancer-laetissima', genres=['fantasy', 'comedy'], tags=['mage', 'fire', 'girl'], style='painterly', singlePose=True,
          mods='Composited the visible character layers of the creator\'s MyPaint .ora (fire layers left out; they are separate effects); trimmed; scaled to at most 2048 px.',
          variants=[dict(pose='casting', outfit='default', expression='default', file={'ora': 'cutepyromancer.zip!cutepyromancer.ora', 'names': PYRO_BODY})]),
+    dict(id='char-lin-tongze', pack='school-city', category='character', name='Lin Tongze', sourceId='oga-lin-tongze-the13ruin', genres=['romance', 'slice-of-life', 'school'], tags=['girl', 'manhua', 'dress-up', 'modern'], style='manhua', singlePose=True,
+         mods='Used the creator\'s exported outfit PNGs unchanged apart from trimming transparent margins and scaling to at most 2048 px.',
+         variants=[dict(pose='standing (wave)', outfit=o, expression='smile', file=f) for f, o in [('feng_mian_.png', 'grey sweater and skirt'), ('shi_li_.png', 'qipao'), ('shi_li_1.png', 'apricot sweater'), ('shi_li_3.png', 'sweater and shorts'), ('shi_li_4.png', 'sweater and stockings'), ('shi_li_5.png', 'brown coat'), ('shi_li_6.png', 'red dress'), ('shi_li_7.png', 'white hair, bunny ears')]]),
     *[dict(id=f'char-fa-{i}', pack='school-city', category='character', name=n, sourceId='oga-fallingair-vn-sprites', genres=['school', 'drama'], tags=t, style='anime', singlePose=True,
            variants=[dict(pose='standing', outfit='default', expression=e, file=f'character_5.zip!cha {i}/image/pl{i} {e}.png') for e in ex])
       for (i, n, t, ex) in [

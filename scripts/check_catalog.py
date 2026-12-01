@@ -5,7 +5,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'public', 'catalog')
-ALLOWED = {'CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'public-domain'}
+ALLOWED = {'CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'CC-BY-SA-3.0', 'CC-BY-SA-4.0', 'public-domain'}
 TRANSPARENT = {'character', 'creature', 'prop', 'effect', 'lettering'}
 m = json.load(open(os.path.join(OUT, 'manifest.json')))
 rejected = {r.get('sourceId') for r in json.load(open(os.path.join(ROOT, 'catalog', 'sources.json'))).get('rejected', [])}
