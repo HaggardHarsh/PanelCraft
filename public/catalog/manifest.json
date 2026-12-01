@@ -1,0 +1,4219 @@
+{
+ "schema": 1,
+ "version": "2026.12.01-1",
+ "generatedAt": "2026-12-01T00:00:00Z",
+ "packs": [
+  {
+   "id": "school-city",
+   "name": "School & city",
+   "description": "Classrooms, halls and town interiors with anime-style students.",
+   "version": "2026.12.01-1",
+   "entryIds": [
+    "bg-classroom-bright",
+    "bg-classroom-windows",
+    "bg-classroom-empty",
+    "bg-school-lockers",
+    "bg-school-exterior",
+    "bg-entrance-day",
+    "bg-entrance-night",
+    "bg-auditorium",
+    "bg-parlour",
+    "lt-marker-bubbles",
+    "lt-balloon-1",
+    "lt-balloon-2",
+    "lt-balloon-3",
+    "lt-balloon-4",
+    "lt-balloon-5",
+    "lt-balloon-6",
+    "lt-balloon-7",
+    "lt-balloon-8",
+    "lt-balloon-9",
+    "lt-balloon-10",
+    "char-kuudere",
+    "char-anna",
+    "char-dasha",
+    "char-student",
+    "char-codel"
+   ],
+   "bytes": 18558427
+  },
+  {
+   "id": "fantasy-action",
+   "name": "Fantasy & action",
+   "description": "Painted landscapes, monsters, historical weapons and impact effects.",
+   "version": "2026.12.01-1",
+   "entryIds": [
+    "bg-cold-mountain",
+    "bg-desert-clouds",
+    "bg-swamp-sunset",
+    "prop-sword-falcata",
+    "prop-sword-gladius",
+    "prop-sword-long",
+    "prop-sword-sickle",
+    "prop-axe-battle",
+    "prop-axe-bearded",
+    "prop-spear-long",
+    "prop-shield-round",
+    "prop-shield-tall",
+    "prop-shield-oval",
+    "fx-bright-explosion",
+    "fx-spiky-explosion",
+    "fx-punch-blast",
+    "fx-lightning",
+    "fx-saber-slash",
+    "fx-claw-slashes",
+    "fx-fireball",
+    "fx-fire-ring",
+    "fx-whirlwind",
+    "fx-sonic-boom",
+    "fx-sun-rays",
+    "fx-vortex",
+    "fx-water-splash",
+    "fx-sparkles",
+    "fx-laser-burst",
+    "fx-kaboom",
+    "cr-dragon",
+    "cr-bandit-siren",
+    "cr-seraphim",
+    "cr-splash-elemental",
+    "cr-bird",
+    "cr-lizard",
+    "cr-snake",
+    "cr-spider"
+   ],
+   "bytes": 10991165
+  },
+  {
+   "id": "mono-manga",
+   "name": "Monochrome manga",
+   "description": "Public-domain woodblock scenes in grayscale, ink sketches, balloons and paper.",
+   "version": "2026.12.01-1",
+   "entryIds": [
+    "bg-mono-nihonbashi",
+    "bg-mono-snow",
+    "bg-mono-shower",
+    "bg-mono-manga-street",
+    "lt-speech-balloons",
+    "tx-paper-white",
+    "tx-paper-kraft"
+   ],
+   "bytes": 5451276
+  }
+ ],
+ "sources": {
+  "ambientcg-paper": {
+   "id": "ambientcg-paper",
+   "title": "ambientCG Paper001–Paper004",
+   "creator": "Lennart Demes (ambientCG)",
+   "creatorUrl": "https://ambientcg.com/",
+   "sourceUrl": "https://ambientcg.com/list?q=paper",
+   "retrievedVia": "Direct (ambientcg.com API v2 full_json and /get downloads)",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2018-01-20",
+   "humanAuthorshipEvidence": "Photo-based ('Approximation' technique) scans of real paper released 2018–2021 by a long-running CC0 texture library.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "ambientcg-paper/Paper001_2K-JPG.zip",
+     "sha256": "21b3b955d9cd8bd6c83ebac6a71f7dcbaea819d28b6a0f82a1a3805f67793dcb",
+     "bytes": 16201816
+    },
+    {
+     "name": "ambientcg-paper/Paper002_1K-JPG.zip",
+     "sha256": "15b07f4abef6960de4e8b890228cf96dbadd86522c2053b46f6eaa5000426110",
+     "bytes": 5579518
+    },
+    {
+     "name": "ambientcg-paper/Paper003_2K-JPG.zip",
+     "sha256": "7939efd9c04e3da41341386730ad657034ed19dafc2211bad80e6f5182e89a2c",
+     "bytes": 7668597
+    },
+    {
+     "name": "ambientcg-paper/Paper004_1K-JPG.zip",
+     "sha256": "989536db3723c328da7fd7a1063cdf3f1e61d76622b220e790ea73f19b32109c",
+     "bytes": 7902488
+    }
+   ]
+  },
+  "game-icons-delapouite": {
+   "id": "game-icons-delapouite",
+   "title": "game-icons.net icons by Delapouite (2 SVGs)",
+   "creator": "Delapouite",
+   "creatorUrl": "http://delapouite.com",
+   "sourceUrl": "https://github.com/game-icons/icons/tree/master/delapouite",
+   "retrievedVia": "GitHub raw.githubusercontent.com/game-icons/icons/master/<author>/<icon>.svg; every local SVG and license.txt is byte-identical to master; commit dates via GitHub API",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "published": "2019-03-03",
+   "humanAuthorshipEvidence": "All files committed to game-icons/icons between 2019-03-03 and 2020-08-30 (before Aug 2022); long-running hand-made vector icon project with named contributors.",
+   "attributionText": "Icons made by Delapouite (http://delapouite.com), licensed CC BY 3.0, https://game-icons.net",
+   "files": [
+    {
+     "name": "game-icons-delapouite/delapouite--chat-bubble.svg",
+     "sha256": "d46135a4bbb48edbaf075d86ccccd54e4248936f51efefeda0476b3032985d7b",
+     "bytes": 333
+    },
+    {
+     "name": "game-icons-delapouite/delapouite--sparkles.svg",
+     "sha256": "2c734c52cfb95776cf4d6a576273aff121f877fcb85cbce61660d7458c47fb20",
+     "bytes": 1898
+    },
+    {
+     "name": "game-icons-delapouite/license.txt",
+     "sha256": "fac95252798668fab5ea2cb08338f2ebc6bf894a72b19a15af1ca62f0a6d2e79",
+     "bytes": 1421
+    }
+   ]
+  },
+  "game-icons-lorc": {
+   "id": "game-icons-lorc",
+   "title": "game-icons.net icons by Lorc (35 SVGs)",
+   "creator": "Lorc",
+   "creatorUrl": "http://lorcblog.blogspot.com",
+   "sourceUrl": "https://github.com/game-icons/icons/tree/master/lorc",
+   "retrievedVia": "GitHub raw.githubusercontent.com/game-icons/icons/master/<author>/<icon>.svg; every local SVG and license.txt is byte-identical to master; commit dates via GitHub API",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "published": "2019-03-03",
+   "humanAuthorshipEvidence": "All files committed to game-icons/icons between 2019-03-03 and 2021-03-13 (before Aug 2022); long-running hand-made vector icon project with named contributors.",
+   "attributionText": "Icons made by Lorc (http://lorcblog.blogspot.com), licensed CC BY 3.0, https://game-icons.net",
+   "files": [
+    {
+     "name": "game-icons-lorc/license.txt",
+     "sha256": "fac95252798668fab5ea2cb08338f2ebc6bf894a72b19a15af1ca62f0a6d2e79",
+     "bytes": 1421
+    },
+    {
+     "name": "game-icons-lorc/lorc--big-wave.svg",
+     "sha256": "057e4a61208d62defeed10a27a3c4d01f56e7a98a0c2b0ea0bfab68a30cc197e",
+     "bytes": 1158
+    },
+    {
+     "name": "game-icons-lorc/lorc--bright-explosion.svg",
+     "sha256": "ef78c6a638ac08de07c2b8ab1036a9cea799aade9e5f33875bfe18e67fb03f7d",
+     "bytes": 2786
+    },
+    {
+     "name": "game-icons-lorc/lorc--circle-sparks.svg",
+     "sha256": "1bf765e22b0114fff5e81b54d104f5b9c6cced2bbbe79f6e903370a7415c4fb3",
+     "bytes": 2188
+    },
+    {
+     "name": "game-icons-lorc/lorc--claw-slashes.svg",
+     "sha256": "9e1cc7b3fa3f89cc930dae02d19e126fb18e3af022bec86ffb657ecf2031bc53",
+     "bytes": 757
+    },
+    {
+     "name": "game-icons-lorc/lorc--conversation.svg",
+     "sha256": "72ef567510df69d8b5f759cfe262bd483d55baee89e455ce2b87711847be50fc",
+     "bytes": 1663
+    },
+    {
+     "name": "game-icons-lorc/lorc--corner-explosion.svg",
+     "sha256": "1957daf8a859ffd663b055d19407b71cf8c4e2f9071814ca2778dcc0df4487fd",
+     "bytes": 735
+    },
+    {
+     "name": "game-icons-lorc/lorc--cracked-glass.svg",
+     "sha256": "a1bad77778c6c904d036f7772ef3a72d18e4dfe4837ad14680c7f7ba2f31a672",
+     "bytes": 1163
+    },
+    {
+     "name": "game-icons-lorc/lorc--crossed-slashes.svg",
+     "sha256": "3d1f21988b66bfa1f0873cb737c5e8eba01ea548105236a814fd8b8fcae51fc7",
+     "bytes": 529
+    },
+    {
+     "name": "game-icons-lorc/lorc--crowned-explosion.svg",
+     "sha256": "84c97dce71f8ad48d68eb42d6b8d97a5a6a3a38680ddcc90319f606764d9e846",
+     "bytes": 1786
+    },
+    {
+     "name": "game-icons-lorc/lorc--dust-cloud.svg",
+     "sha256": "bc3dd3fb27b6092f57debcb752203a8f8a7d10be648d618fb14a50320a6a6c47",
+     "bytes": 1355
+    },
+    {
+     "name": "game-icons-lorc/lorc--expanded-rays.svg",
+     "sha256": "53d9f958f8baf94f750412b659497333820619c86df0b5fffd3f6c54bd838a24",
+     "bytes": 848
+    },
+    {
+     "name": "game-icons-lorc/lorc--explosion-rays.svg",
+     "sha256": "d50738d541d5ae21cbbbda3ce25b18a3f5ebcd0aa5d66fbde12c9bd83d6ca350",
+     "bytes": 939
+    },
+    {
+     "name": "game-icons-lorc/lorc--explosive-meeting.svg",
+     "sha256": "db7aabc6d4616f55340046767228045bbb320ed7e851896b1e7353094d2d777c",
+     "bytes": 969
+    },
+    {
+     "name": "game-icons-lorc/lorc--fire-ring.svg",
+     "sha256": "589928e3656d095da2b6e45f5de6fc02370eb379a1b33f62b1645671a0fe0d06",
+     "bytes": 1537
+    },
+    {
+     "name": "game-icons-lorc/lorc--fire-wave.svg",
+     "sha256": "b81d840fca6e6bcf7f85cfa41dfb0dd0d0f9d79304effcac765083da50c843af",
+     "bytes": 1650
+    },
+    {
+     "name": "game-icons-lorc/lorc--fireball.svg",
+     "sha256": "06fc4f76d5b1144830eda7c98c53b66262718d4bc18c2de121ab82256dd4eefb",
+     "bytes": 4564
+    },
+    {
+     "name": "game-icons-lorc/lorc--flame-spin.svg",
+     "sha256": "85bd3c5d8a1cadd98dcb5e58fff3c1d6fbc17b859399c343bd11c72963994d04",
+     "bytes": 1821
+    },
+    {
+     "name": "game-icons-lorc/lorc--fluffy-flame.svg",
+     "sha256": "3520436a18b8c64355b7b90a93ff3712265f4849afd3aa91b0ffa4873b1e4313",
+     "bytes": 1519
+    },
+    {
+     "name": "game-icons-lorc/lorc--focused-lightning.svg",
+     "sha256": "4bed1de9b7f2ba74d9a24b2e345b95545a8285004379f80612b8d45a42a780c7",
+     "bytes": 376
+    },
+    {
+     "name": "game-icons-lorc/lorc--impact-point.svg",
+     "sha256": "0fd918f494cfb3a8be9f9187d503d7789058eeb2eea58be9683b111563e9666b",
+     "bytes": 1648
+    },
+    {
+     "name": "game-icons-lorc/lorc--ink-swirl.svg",
+     "sha256": "407eec53aff3e9e35eaf50c34c130f6e460ebfac7491ef1e6dc4b9a86457a334",
+     "bytes": 1082
+    },
+    {
+     "name": "game-icons-lorc/lorc--lightning-branches.svg",
+     "sha256": "327a81a54dfe041fed7c1729623c7d4b5f1354ce88722745b280c3dd70d4f940",
+     "bytes": 1871
+    },
+    {
+     "name": "game-icons-lorc/lorc--lightning-trio.svg",
+     "sha256": "12aa88b830c13d88a0d14ffaaa1083a05901ea32a0b58c8d9cdfb10f84d1ce05",
+     "bytes": 396
+    },
+    {
+     "name": "game-icons-lorc/lorc--punch-blast.svg",
+     "sha256": "4490851b861db00f05d8573038bbb35cf6897b255ca6a9bd3daa21021fd66e31",
+     "bytes": 1363
+    },
+    {
+     "name": "game-icons-lorc/lorc--saber-slash.svg",
+     "sha256": "77974c15ae1f50c995a3eeb282108b7f4585ae8004228be6ea975b4880f38cd0",
+     "bytes": 1345
+    },
+    {
+     "name": "game-icons-lorc/lorc--screen-impact.svg",
+     "sha256": "f0b0468af08319497206ec7fb9c26d9a82bd1dc984f5802b759839979ab15bfb",
+     "bytes": 695
+    },
+    {
+     "name": "game-icons-lorc/lorc--sonic-boom.svg",
+     "sha256": "4773488146125c2706fe45f13d9bfb492ba59191f5ddc8311f3077a21c9dd0c0",
+     "bytes": 2016
+    },
+    {
+     "name": "game-icons-lorc/lorc--spiky-explosion.svg",
+     "sha256": "9a993f3cfccf7f4df86aa127d8b28c0993a87795af117dbd3feceedad3b10a71",
+     "bytes": 2099
+    },
+    {
+     "name": "game-icons-lorc/lorc--star-swirl.svg",
+     "sha256": "a2c07146033f54b3874951d761c0fe82e967d44490057666d9238e058cfdc6fc",
+     "bytes": 1055
+    },
+    {
+     "name": "game-icons-lorc/lorc--sun-radiations.svg",
+     "sha256": "664a20adc10227f39cc9217b829e8bf599e3523e16f1e8f23dfe7314805c3dab",
+     "bytes": 930
+    },
+    {
+     "name": "game-icons-lorc/lorc--tornado.svg",
+     "sha256": "714db5052a1fbafb19a7e26e41fed4e87fe849d51b5cdd7d1878c83a840114cc",
+     "bytes": 2354
+    },
+    {
+     "name": "game-icons-lorc/lorc--vortex.svg",
+     "sha256": "bc52725656644fd7f55daa5b1736b21f7d251c90bcb7361aa1fbf489c37cdd4d",
+     "bytes": 1999
+    },
+    {
+     "name": "game-icons-lorc/lorc--water-splash.svg",
+     "sha256": "6475e84792dfb6a18e2b55bc7901c7b392ef697603bc14a65260360dc1d8eb28",
+     "bytes": 1865
+    },
+    {
+     "name": "game-icons-lorc/lorc--whirlwind.svg",
+     "sha256": "5ae969795fd335cd06c0de9cbeb2887895358ac072053142288ce1993ef11eef",
+     "bytes": 2239
+    },
+    {
+     "name": "game-icons-lorc/lorc--wind-slap.svg",
+     "sha256": "27a417bf9337eba5b3273a77df6ffa255d58be05811853e1b18222815cf49452",
+     "bytes": 682
+    }
+   ]
+  },
+  "game-icons-skoll": {
+   "id": "game-icons-skoll",
+   "title": "game-icons.net icons by Skoll (2 SVGs)",
+   "creator": "Skoll",
+   "creatorUrl": "https://github.com/game-icons/icons/tree/master/skoll",
+   "sourceUrl": "https://github.com/game-icons/icons/tree/master/skoll",
+   "retrievedVia": "GitHub raw.githubusercontent.com/game-icons/icons/master/<author>/<icon>.svg; every local SVG and license.txt is byte-identical to master; commit dates via GitHub API",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "published": "2019-03-03",
+   "humanAuthorshipEvidence": "All files committed to game-icons/icons between 2019-03-03 and 2021-03-13 (before Aug 2022); long-running hand-made vector icon project with named contributors.",
+   "attributionText": "Icons made by Skoll (https://github.com/game-icons/icons/tree/master/skoll), licensed CC BY 3.0, https://game-icons.net",
+   "files": [
+    {
+     "name": "game-icons-skoll/license.txt",
+     "sha256": "fac95252798668fab5ea2cb08338f2ebc6bf894a72b19a15af1ca62f0a6d2e79",
+     "bytes": 1421
+    },
+    {
+     "name": "game-icons-skoll/skoll--laser-burst.svg",
+     "sha256": "d33cecc715f4552cb8df34a789b95c7052ff2d60c386e7cfad31b0b0c634e4a5",
+     "bytes": 488
+    },
+    {
+     "name": "game-icons-skoll/skoll--talk.svg",
+     "sha256": "f4be90227ce59e15c03b65d5400ed5d54066abb339235063e7334e2eec9476c7",
+     "bytes": 595
+    }
+   ]
+  },
+  "met-hiroshige-tokaido": {
+   "id": "met-hiroshige-tokaido",
+   "title": "The Fifty-three Stations of the Tōkaidō (Hoeidō edition), Metropolitan Museum of Art impressions",
+   "creator": "Utagawa Hiroshige (1797–1858); images by The Metropolitan Museum of Art (Open Access)",
+   "creatorUrl": "https://commons.wikimedia.org/wiki/Category:Utagawa_Hiroshige",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/Category:The_Fifty-three_Stations_of_the_T%C5%8Dkaid%C5%8D_(Hoeid%C5%8D_Edition,_Metropolitan_Museum_of_Art)",
+   "retrievedVia": "Wikimedia Commons API (imageinfo/extmetadata), 1920px thumbnails from upload.wikimedia.org",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "1833",
+   "humanAuthorshipEvidence": "Edo-period woodblock prints (c.1833–34) by Hiroshige; museum photographs of physical impressions.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "met-hiroshige-tokaido/DP122174.jpg",
+     "sha256": "5cbdeaa1dadf9a8bdac41bba35b54a0f953126a2013d6fd9c32d2a609c8e38a9",
+     "bytes": 822948
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122178.jpg",
+     "sha256": "4ca815b0ddf9be96117dad1a15b0111d0571810471872a1124d576c2d73f0ad3",
+     "bytes": 656060
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122185.jpg",
+     "sha256": "e6ee0f38eb7bda0cef791d843b0b2fc7cfc9a800ad06b3bb06462e0725b1c382",
+     "bytes": 833771
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP123228.jpg",
+     "sha256": "15bf717b81dc201e0df4fb7e555ff4bb54d5c4830737c2b4b30c82b19e89fa71",
+     "bytes": 827923
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP123216.jpg",
+     "sha256": "f2a6ef57355b1545521635f7e23c3897cfc9f213619593da39861187c7aa9eab",
+     "bytes": 894064
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122237.jpg",
+     "sha256": "3412052a524ffe2f3f5d3f1974cf1cf7cdda1e2965cf81cc344f5177b36f2dca",
+     "bytes": 749205
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122234.jpg",
+     "sha256": "7c2be23c0f71e3e4dce523176182fe85df93866cb2ed0f18641d0cb0e2e5888c",
+     "bytes": 944080
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP123213.jpg",
+     "sha256": "1a9da38fe9a24e36605b50a5841640175548fe043ce76d56127e750a6304b221",
+     "bytes": 775278
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122186.jpg",
+     "sha256": "1ffaade31834063e9cf9cf8a3221d3bf85b68272024656098c98555c2556ecc5",
+     "bytes": 925211
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122206.jpg",
+     "sha256": "62c974579e51cc0102e6cd3c3a54ef0afd477995f97d69b511e8a0ccc01d39c8",
+     "bytes": 849127
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122222.jpg",
+     "sha256": "710d60f6c369bb20647fe1e4dbf50820a5e228cd69d32063555c3cc98e3cb82d",
+     "bytes": 2249214
+    },
+    {
+     "name": "met-hiroshige-tokaido/DP122201.jpg",
+     "sha256": "e871f8e433cd40f513c6eed75395d60d6e2ea5679cdd8d22d0040316b0018683",
+     "bytes": 907652
+    }
+   ]
+  },
+  "oga-ancient-armory": {
+   "id": "oga-ancient-armory",
+   "title": "Ancient Armory | 2D Historical Weapons",
+   "creator": "JoeRaig",
+   "creatorUrl": "https://opengameart.org/users/joeraig",
+   "sourceUrl": "https://opengameart.org/content/ancient-armory-2d-historical-weapons",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20250812135847/https://opengameart.org/content/ancient-armory-2d-historical-weapons; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2023-06-26",
+   "humanAuthorshipEvidence": "Posted 2023-06-26; JoeRaig’s only OGA submission (user page archived), so evidence rests on the editable source: ancient_armory_full.svg is an Inkscape 1.2.1 document (docname ancient_armory.svg) with 16 named layers (Swords, Axes, Spears, Knives, Bows & Arrows, Others, Shields, each plain and outlined, plus BACKGROUND and Palette), 326 groups, 1861 paths, 362 rects, 236 circles, 129 ellipses and no embedded raster. Numbered weapon groups per layer match the page counts (17 swords, 12 axes, 11 spears, 10 knives, 6 bows/arrows, 5 misc, 25 shields); palette swatches labelled Outline/Metal/Unions/Wood/Decorations; PNG exports carry Software=www.inkscape.org.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-ancient-armory/ancient_armory_full.svg",
+     "sha256": "952eb150b1baadab26b21fc0965739a1cf0249844fd4637dbb14c803072cecd1",
+     "bytes": 1677231
+    },
+    {
+     "name": "oga-ancient-armory/axes.png",
+     "sha256": "a47cce0d99898a6814f44d078251d4420ea859c88226b6d37aead57e9f263bf2",
+     "bytes": 162274
+    },
+    {
+     "name": "oga-ancient-armory/bows_arrows.png",
+     "sha256": "4451152932a42f3433027bfdc776c6dab870aac3a3b13441c9cb2ef05e812de4",
+     "bytes": 80085
+    },
+    {
+     "name": "oga-ancient-armory/knives_0.png",
+     "sha256": "e15b0c7c5014ca8fd56a79134f70c52cbc1d6b7a6c8852382eaa5f5b7c5b2f17",
+     "bytes": 71945
+    },
+    {
+     "name": "oga-ancient-armory/misc_2.png",
+     "sha256": "b07546065b1a180001f11a83e985046403e77948ec5b684e4609cdc113468efb",
+     "bytes": 106565
+    },
+    {
+     "name": "oga-ancient-armory/shields_4.png",
+     "sha256": "fe5121be6b82ec67c163d373e4fddf58465c9ad1170f0857a229726feb13d61e",
+     "bytes": 3442440
+    },
+    {
+     "name": "oga-ancient-armory/shields_outlined.png",
+     "sha256": "ef64292d54cc499f84dedf04b9dd73eec82ae5ea941f4415ee6199600ba0097e",
+     "bytes": 3638135
+    },
+    {
+     "name": "oga-ancient-armory/spears_2.png",
+     "sha256": "7099975dccadb6a04cb28fb1ee21e2f918bc8c4ca68c4bbde4e6f4c324bd7ecf",
+     "bytes": 128602
+    },
+    {
+     "name": "oga-ancient-armory/swords_3.png",
+     "sha256": "1d092db7baaa30f6afe68ea6374cdcf97e9bb094dfc16583e6205c33d07cadd7",
+     "bytes": 299563
+    },
+    {
+     "name": "oga-ancient-armory/swords_outlined.png",
+     "sha256": "3444ed5e460bb4aef3bcaa5449389aa8d82cd39c55df2ebbb8a9f01a58927924",
+     "bytes": 416777
+    }
+   ]
+  },
+  "oga-anime-school-exterior-homunculus": {
+   "id": "oga-anime-school-exterior-homunculus",
+   "title": "Anime school background",
+   "creator": "Homunculus",
+   "creatorUrl": "https://opengameart.org/users/homunculus",
+   "sourceUrl": "https://opengameart.org/content/anime-school-background",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260123011149/https://opengameart.org/content/anime-school-background; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "published": "2013-10-16",
+   "humanAuthorshipEvidence": "Posted 2013-10-16; author says it was made as a menu background for a game they never finished.",
+   "attributionText": "Anime school background by Homunculus, licensed CC BY 3.0, https://opengameart.org/content/anime-school-background",
+   "files": [
+    {
+     "name": "oga-anime-school-exterior-homunculus/school.png",
+     "sha256": "3a7f9b95d2793ca71dc0fdbf9332dce60157a2831d7e50f3f2ee4513da4ddbbf",
+     "bytes": 579629
+    }
+   ]
+  },
+  "oga-classroom-002": {
+   "id": "oga-classroom-002",
+   "title": "Classroom 002",
+   "creator": "Midnight68",
+   "creatorUrl": "https://opengameart.org/users/midnight68",
+   "sourceUrl": "https://opengameart.org/content/classroom-002",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251118095001/https://opengameart.org/content/classroom-002; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2022-10-06",
+   "humanAuthorshipEvidence": "Posted 2022-10-06 (after Aug 2022) with no layered sources. Accepted on author history: Midnight68 posted CG interior illustrations Interior01 and Bathroom01 on 2011-06-15 (CC0, same release wording, same BMP/JPG delivery). No AI markers in file metadata.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-classroom-002/blackboard_0.bmp",
+     "sha256": "9540dd8c96e708d8f5cef4d4ebf88b0eb490f0b88ddbb3dc1b8d5b78813eac31",
+     "bytes": 1420344
+    },
+    {
+     "name": "oga-classroom-002/classroom001.jpg",
+     "sha256": "10e2f4be688c414e5f80d445fd3d0fbf301a34cfb7090ebdcf72748270bdd8cf",
+     "bytes": 40805
+    },
+    {
+     "name": "oga-classroom-002/classroom01_0.jpg",
+     "sha256": "d7ced52a9a43ae593e8ce4412ab4b6734a5ec397a23c1d41908951f86c76e368",
+     "bytes": 80755
+    },
+    {
+     "name": "oga-classroom-002/classroom4.bmp",
+     "sha256": "cc6474274008c3758d1feaf9af710fe16b4cbef15c77fa265fb396f0cefb0c02",
+     "bytes": 2866080
+    },
+    {
+     "name": "oga-classroom-002/classroom4.png",
+     "sha256": "7edc68186599b202cfb1c39a024c9ad1fc251e2470a6999df0502e23475970fc",
+     "bytes": 310143
+    },
+    {
+     "name": "oga-classroom-002/hallway002.bmp",
+     "sha256": "2e7fafe90806e0fd0b949b98247c262011c0191b38c51c18831417ed1e0a5f25",
+     "bytes": 2136296
+    },
+    {
+     "name": "oga-classroom-002/lockers_0.jpg",
+     "sha256": "1e1a80324fe127d1f04b04760af992459466990101af3cd1421373ed7e652370",
+     "bytes": 72885
+    }
+   ]
+  },
+  "oga-codel-sprite-lisadikaprio": {
+   "id": "oga-codel-sprite-lisadikaprio",
+   "title": "Codel Visual Novel Sprite",
+   "creator": "LisadiKaprio",
+   "creatorUrl": "https://opengameart.org/users/lisadikaprio",
+   "sourceUrl": "https://opengameart.org/content/codel-visual-novel-sprite",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260314022830/https://opengameart.org/content/codel-visual-novel-sprite; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "published": "2019-10-05",
+   "humanAuthorshipEvidence": "Posted 2019-10-05; zip includes layered Codel.psd (1078x2089, 30 layers: 7 face/colour sets and blush) and 12 PNGs; zip members dated 2019-02-09.",
+   "attributionText": "Codel Visual Novel Sprite by LisadiKaprio, licensed CC BY 4.0, https://opengameart.org/content/codel-visual-novel-sprite",
+   "files": [
+    {
+     "name": "oga-codel-sprite-lisadikaprio/Codel_sprite.zip",
+     "sha256": "a5c011407841d670ca4ff18acb13d59f2c023a2afdba4a3be3b7c2915fa14760",
+     "bytes": 15077049
+    },
+    {
+     "name": "oga-codel-sprite-lisadikaprio/preview_852.png",
+     "sha256": "fe2fbf84129cb969ca17b54fda12efbf068d08799e24cf75d82ba90ca47a502e",
+     "bytes": 889944
+    }
+   ]
+  },
+  "oga-comic-explosion-kaboom-beyer": {
+   "id": "oga-comic-explosion-kaboom-beyer",
+   "title": "Comic explosion (Kaboom)",
+   "creator": "Lucas Beyer (OGA user Pompei2)",
+   "creatorUrl": "https://opengameart.org/users/pompei2",
+   "sourceUrl": "https://opengameart.org/content/comic-explosion-kaboom",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251208185644/https://opengameart.org/content/comic-explosion-kaboom; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "published": "2013-11-30",
+   "humanAuthorshipEvidence": "Posted 2013-11-30; Inkscape 0.48 SVG derived from a 2007 public-domain Commons drawing.",
+   "attributionText": "Comic explosion (Kaboom) by Lucas Beyer (http://lucasb.eyer.be), licensed CC BY 3.0, https://opengameart.org/content/comic-explosion-kaboom",
+   "files": [
+    {
+     "name": "oga-comic-explosion-kaboom-beyer/Explosion.svg",
+     "sha256": "3e56fc37ce6831f6f5cc82438a706497ecccaed7513c5781ac0bff33988b7e8f",
+     "bytes": 3340
+    },
+    {
+     "name": "oga-comic-explosion-kaboom-beyer/Explosion_0.png",
+     "sha256": "b43b0e81416b214a05b5f1b4249381073c2d44dbfce64abd3728c374a771376b",
+     "bytes": 15552
+    }
+   ]
+  },
+  "oga-comic-speech-balloons-rawdanitsu": {
+   "id": "oga-comic-speech-balloons-rawdanitsu",
+   "title": "Comic speech balloons",
+   "creator": "Rawdanitsu",
+   "creatorUrl": "https://opengameart.org/users/rawdanitsu",
+   "sourceUrl": "https://opengameart.org/content/comic-speech-balloons",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260118131048/https://opengameart.org/content/comic-speech-balloons; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2013-12-17",
+   "humanAuthorshipEvidence": "Posted 2013-12-17; author says they made it some time earlier; zip members dated 2013-10-18 to 2013-12-17; preview saved by Photoshop CC on 2013-12-17.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip",
+     "sha256": "5f54968a93c96547c96bdd853917bb3315b1650e9ab8d7dbf3806c4dc17f5f66",
+     "bytes": 180397
+    },
+    {
+     "name": "oga-comic-speech-balloons-rawdanitsu/preview_137.png",
+     "sha256": "85d53eea0ff9ba8a1e59767cf2179ff89f9b85dd9d3ffa77fed7d1e750e37239",
+     "bytes": 93476
+    }
+   ]
+  },
+  "oga-dragon-portrait-metashinryu": {
+   "id": "oga-dragon-portrait-metashinryu",
+   "title": "Dragon Portrait",
+   "creator": "MetaShinryu",
+   "creatorUrl": "https://opengameart.org/users/metashinryu",
+   "sourceUrl": "https://opengameart.org/content/dragon-portrait-0",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251211035409/https://opengameart.org/content/dragon-portrait-0; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "published": "2014-07-20",
+   "humanAuthorshipEvidence": "Posted 2014-07-20; author describes it as their own pencil drawing made some time earlier.",
+   "attributionText": "Dragon Portrait by MetaShinryu, licensed CC BY 3.0, https://opengameart.org/content/dragon-portrait-0",
+   "files": [
+    {
+     "name": "oga-dragon-portrait-metashinryu/Dalenos.png",
+     "sha256": "61b7e33f6d550f41ddac2e296a3034f39c725ec6f5c70f5fa41f22a66b3e6c48",
+     "bytes": 2152066
+    }
+   ]
+  },
+  "oga-hallway-daynight-lisadikaprio": {
+   "id": "oga-hallway-daynight-lisadikaprio",
+   "title": "Hallway (day+night) Background for visual novels",
+   "creator": "LisadiKaprio",
+   "creatorUrl": "https://opengameart.org/users/lisadikaprio",
+   "sourceUrl": "https://opengameart.org/content/hallway-daynight-background-for-visual-novels",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260123011358/https://opengameart.org/content/hallway-daynight-background-for-visual-novels; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "published": "2020-09-13",
+   "humanAuthorshipEvidence": "Posted 2020-09-13 (before Aug 2022) by the author of the 2019 Codel sprite (with layered PSD).",
+   "attributionText": "Hallway (day+night) Background for visual novels by LisadiKaprio, licensed CC BY 4.0, https://opengameart.org/content/hallway-daynight-background-for-visual-novels",
+   "files": [
+    {
+     "name": "oga-hallway-daynight-lisadikaprio/entrance_-_brightly_lit.png",
+     "sha256": "ec9494c649996e91d7bfc0fc1f522ba3ffe6d46911a616e7f7e6887db8fef498",
+     "bytes": 1210159
+    },
+    {
+     "name": "oga-hallway-daynight-lisadikaprio/entrance_-_dark_night.png",
+     "sha256": "4e9b2889d3daa5cb040ba7d28f1435235f35053e7b578038d72b27521e50de32",
+     "bytes": 581694
+    }
+   ]
+  },
+  "oga-kuudere-sprite-lisadikaprio": {
+   "id": "oga-kuudere-sprite-lisadikaprio",
+   "title": "Kuudere VIsual novel Sprite",
+   "creator": "LisadiKaprio",
+   "creatorUrl": "https://opengameart.org/users/lisadikaprio",
+   "sourceUrl": "https://opengameart.org/content/kuudere-visual-novel-sprite",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260124011111/https://opengameart.org/content/kuudere-visual-novel-sprite; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "published": "2020-09-13",
+   "humanAuthorshipEvidence": "Posted 2020-09-13; zip includes layered PSD (510x1000, 75 layers: base body, outfits, emotes, head up/down) and 98 PNGs dated 2020-06-29. Content note: one of 7 outfits is a swimsuit and two expressions are named \"pervert\"/\"super pervert\"; not built around nudity.",
+   "attributionText": "Kuudere VIsual novel Sprite by LisadiKaprio, licensed CC BY 4.0, https://opengameart.org/content/kuudere-visual-novel-sprite",
+   "files": [
+    {
+     "name": "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip",
+     "sha256": "135248f5ef085d2ae638723872231e051d3403539b127cb9a31864abc17ac0fb",
+     "bytes": 17879385
+    },
+    {
+     "name": "oga-kuudere-sprite-lisadikaprio/thumbnail_9.png",
+     "sha256": "9cac3c06a78c14a50eee076ec5722cced4a835658b8fcb105871539f379d3e24",
+     "bytes": 495747
+    }
+   ]
+  },
+  "oga-manga-bg-kutejnikov": {
+   "id": "oga-manga-bg-kutejnikov",
+   "title": "Manga-style background",
+   "creator": "Kutejnikov (Pavel Kutejnikov)",
+   "creatorUrl": "https://opengameart.org/users/kutejnikov",
+   "sourceUrl": "https://opengameart.org/content/manga-style-background",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251229153714/https://opengameart.org/content/manga-style-background; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2023-05-15",
+   "humanAuthorshipEvidence": "Posted 2023-05-15 (after Aug 2022); 7z holds only 10 PNG renders and the ReadMe (all dated 2023-05-15), no .blend source; page says it was made with Blender Grease Pencil. Accepted on author history: earlier CC0 work by Kutejnikov on OGA, e.g. Wooden Boat (2021-12-27), Hand-Painted Wooden Roof (2022-01-07), Armor pack (2022-02-22); profile lists 8 pages of art. No AI markers in file metadata.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-manga-bg-kutejnikov/manga_bg.7z",
+     "sha256": "1c992756d2709e464772ca3f9c904a7b276ddfb5401fdd133abfdd71cbe3bc46",
+     "bytes": 14464327
+    },
+    {
+     "name": "oga-manga-bg-kutejnikov/manga_bg.jpg",
+     "sha256": "fe5d06bdf33840c45e6e3576c98f003c28daafac72f748443105ed976dfd691b",
+     "bytes": 162873
+    }
+   ]
+  },
+  "oga-midnight68-interiors-2011": {
+   "id": "oga-midnight68-interiors-2011",
+   "title": "Interior01",
+   "creator": "Midnight68",
+   "creatorUrl": "https://opengameart.org/users/midnight68",
+   "sourceUrl": "https://opengameart.org/content/interior01",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260123011049/https://opengameart.org/content/interior01; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2011-06-15",
+   "humanAuthorshipEvidence": "Posted 2011-06-15, before generative image tools; described as a CG illustration.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-midnight68-interiors-2011/interior001.bmp",
+     "sha256": "55fbf214a13ec5e4e30b77f76631f8ba7a9a88b1d13025364eb300162cf4cc7b",
+     "bytes": 1667360
+    },
+    {
+     "name": "oga-midnight68-interiors-2011/parlour001.jpg",
+     "sha256": "6ec783ed47ffd7008656e4fae89bb10cfb3e875ae99eee62379639e4875eb469",
+     "bytes": 66079
+    },
+    {
+     "name": "oga-midnight68-interiors-2011/parlour001_1.bmp",
+     "sha256": "7973a2d2b1b26525f200fa5f13fd5434eeeae3ea8f38d119422b5518eaf7c028",
+     "bytes": 1530956
+    }
+   ]
+  },
+  "oga-monster-pack-ironthunder": {
+   "id": "oga-monster-pack-ironthunder",
+   "title": "Monster pack",
+   "creator": "Ironthunder",
+   "creatorUrl": "https://opengameart.org/users/ironthunder",
+   "sourceUrl": "https://opengameart.org/content/monster-pack",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20251112202629/https://opengameart.org/content/monster-pack; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "published": "2019-09-11",
+   "humanAuthorshipEvidence": "Posted 2019-09-11; five layered PSDs (Photoshop CS5 / CC 2015, XMP created Feb–Apr 2016) with named body-part layers (e.g. wing1 top, leg2, tentacle1) for cut-out animation; author has 4 pages of other OGA art.",
+   "attributionText": "Monster pack by Ironthunder, licensed CC BY 4.0, https://opengameart.org/content/monster-pack. Special thanks to Da'Markeus Brumfield",
+   "files": [
+    {
+     "name": "oga-monster-pack-ironthunder/Bird.psd",
+     "sha256": "6cf2d5a8dca3abd446e0077aa789c5edc603685f89814aefdeb2b772f3101930",
+     "bytes": 427043
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Bird_4.png",
+     "sha256": "8634a90f482de771a0bb0d0c4e87bb948d46aa15676f4ee72df2a8300204117c",
+     "bytes": 111679
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Lizard.psd",
+     "sha256": "f918eebc6c709f488dd83d8d87c3f9dbe893ef258f7500639a6949552c2c0b0b",
+     "bytes": 372478
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Lizard_1.png",
+     "sha256": "495bdf5bdc70864bad06dbb9fbe0d07522318ae55628670089c6abec9f6be655",
+     "bytes": 98262
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Plant.png",
+     "sha256": "067ad78a347c50da6a34319fc7307d535a12e73f438abc3542405a0b72efa484",
+     "bytes": 111001
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Plant.psd",
+     "sha256": "5021acd7a744354cb1aef0a238694e9926f94791157059351ca94107f71ecc22",
+     "bytes": 476765
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Snake.psd",
+     "sha256": "49121454748fc59b071495ac06851c1d51b9096c389ffa9432ea97a9c861cf03",
+     "bytes": 357142
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Snake_2.png",
+     "sha256": "1b3d657e460060a3e513b60bf3e4b7d609d4b218d11f69a27e27bd10b58929b8",
+     "bytes": 71755
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Spider.psd",
+     "sha256": "622f0a8e9120627b03be5a159383c75f7971d251e507456cfa707b29c1e57cbb",
+     "bytes": 313080
+    },
+    {
+     "name": "oga-monster-pack-ironthunder/Spider_1.png",
+     "sha256": "5642900e0bab8137b688aa8811faf6a4c81e5f0e3635b3c5be5ae9d264a6b19a",
+     "bytes": 54823
+    }
+   ]
+  },
+  "oga-oil-painting-landscapes-jap": {
+   "id": "oga-oil-painting-landscapes-jap",
+   "title": "Oil painting landscapes",
+   "creator": "JAP",
+   "creatorUrl": "https://opengameart.org/users/jap",
+   "sourceUrl": "https://opengameart.org/content/oil-painting-landscapes",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260124090111/https://opengameart.org/content/oil-painting-landscapes; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2011-01-23",
+   "humanAuthorshipEvidence": "Posted 2011-01-23 (wizardtower added 2011-02-26), before generative image tools; three PNGs carry the comment \"Created with GIMP\". Caveat: wizardtower.png carries the PNG comment \"www.public-domain-image.com (public domain image)\", so that image is built on a public-domain stock image.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-oil-painting-landscapes-jap/cloudsinthedesert.png",
+     "sha256": "831ea265c85ef5ab508bcbd85517ecac8a5399f865af416288906b4b751c745f",
+     "bytes": 606663
+    },
+    {
+     "name": "oga-oil-painting-landscapes-jap/coldmountain.png",
+     "sha256": "6714ff67f67c3a566756e303161cb47f2abab1ba3a3091e5e7c54a4a9b0377e7",
+     "bytes": 783620
+    },
+    {
+     "name": "oga-oil-painting-landscapes-jap/sunsetintheswamp.png",
+     "sha256": "f43381c78a89598ab0bbd9837f79ab81ba8916bbb9bd40f6dc60e6f901acd143",
+     "bytes": 691476
+    },
+    {
+     "name": "oga-oil-painting-landscapes-jap/wizardtower.png",
+     "sha256": "24fcf2163f514ac7ad860f008d3887d84624bf153398fe3ab09f8c7f927a7a7f",
+     "bytes": 828402
+    }
+   ]
+  },
+  "oga-vn-auditorium-frances": {
+   "id": "oga-vn-auditorium-frances",
+   "title": "Visual Novel Background: Auditorium",
+   "creator": "frances",
+   "creatorUrl": "https://opengameart.org/users/frances",
+   "sourceUrl": "https://opengameart.org/content/visual-novel-background-auditorium",
+   "retrievedVia": "Internet Archive (page web.archive.org/web/2025/…, files web.archive.org/web/2026id_/…)",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "published": "2020-05-21",
+   "humanAuthorshipEvidence": "Uploaded 2020-05-21 (before Aug 2022); same author posted a VN girl sprite on 2020-05-25.",
+   "attributionText": "\"Visual Novel Background: Auditorium\" by frances, CC BY 3.0, https://opengameart.org/content/visual-novel-background-auditorium",
+   "files": [
+    {
+     "name": "oga-vn-auditorium-frances/audi_scaled_1.png",
+     "sha256": "ed2a5d17202d5d3c70cb17f941bd61979b64f6619acd5b72b77d41bab05286eb",
+     "bytes": 1621875
+    }
+   ]
+  },
+  "oga-vn-characters-cabbit": {
+   "id": "oga-vn-characters-cabbit",
+   "title": "VN Characters",
+   "creator": "Cabbit",
+   "creatorUrl": "https://opengameart.org/users/cabbit",
+   "sourceUrl": "https://opengameart.org/content/vn-characters",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260124011213/https://opengameart.org/content/vn-characters; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2017-11-19",
+   "humanAuthorshipEvidence": "Posted 2017-11-19; author says the art was made for their own visual novel project; zip members dated 2016-01-01 to 2016-03-07.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-vn-characters-cabbit/VNCharactersPreview_byCabbitKusSv.png",
+     "sha256": "1d5b798e95fa11bc24fa50c18621363b8ff0097df97e37ee4fbb2159c9684f87",
+     "bytes": 686065
+    },
+    {
+     "name": "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip",
+     "sha256": "384736da95d5d8126ffeb28c07dfe9c54a8ae30ad803381c9e80ba22ea436404",
+     "bytes": 58206278
+    }
+   ]
+  },
+  "oga-watercolour-monsters-gibson": {
+   "id": "oga-watercolour-monsters-gibson",
+   "title": "Watercolour Monster Pack by Robin Gibson",
+   "creator": "Robin Gibson (metalsnail); uploaded by Sanglorian",
+   "creatorUrl": "https://metalsnail.itch.io/",
+   "sourceUrl": "https://opengameart.org/content/watercolour-monster-pack-by-robin-gibson",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20250811060321/https://opengameart.org/content/watercolour-monster-pack-by-robin-gibson; local files matched to the page file/preview list by name and byte size",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "published": "2019-03-29",
+   "humanAuthorshipEvidence": "Posted 2019-03-29; artist’s itch.io page says the monsters were drawn in a sketchbook and scanned at 600 DPI, lists \"No generative AI was used\", and offers \"Watercolour Monster Pack by Robin Gibson 23-08-2017.zip\".",
+   "attributionText": "Watercolour Monster Pack. Created by Robin Gibson. Find my other work at www.metalsnail.net. Licensed CC BY 4.0, https://opengameart.org/content/watercolour-monster-pack-by-robin-gibson",
+   "files": [
+    {
+     "name": "oga-watercolour-monsters-gibson/Bandit_Siren.png",
+     "sha256": "d9ebd97390d99a946e37cac17180b936b739607d50e3036082caf8645f21b50f",
+     "bytes": 4516049
+    },
+    {
+     "name": "oga-watercolour-monsters-gibson/Corrupted_Seraphim.png",
+     "sha256": "fde8bca26f51feed794060f84e45ba427569567b62473f71c46f5c1059a1545a",
+     "bytes": 3957875
+    },
+    {
+     "name": "oga-watercolour-monsters-gibson/Splash_Elemental.png",
+     "sha256": "281220425331973991989177c83927073c86ed81ba94de69443c0bab479ad8e7",
+     "bytes": 1115333
+    }
+   ]
+  },
+  "openclipart-comic-balloons-culturalibre": {
+   "id": "openclipart-comic-balloons-culturalibre",
+   "title": "Speech balloons (Conjunto de diferentes bocadillos de texto para cómic)",
+   "creator": "culturalibre",
+   "creatorUrl": "https://openclipart.org/artist/culturalibre",
+   "sourceUrl": "https://openclipart.org/detail/332367/speech-balloons",
+   "retrievedVia": "Direct (openclipart.org /download and /image/2000px)",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2021-07-21",
+   "humanAuthorshipEvidence": "Created 2021-07-21; SVG authored in Inkscape 0.92.3 (editable vector source).",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "openclipart-comic-balloons-culturalibre/speech-balloons.svg",
+     "sha256": "bd7b2c1c0ded092b8b323647255c5be9dd0a79262f44a6b42bf30d3b10a24953",
+     "bytes": 256178
+    },
+    {
+     "name": "openclipart-comic-balloons-culturalibre/speech-balloons-2000px.png",
+     "sha256": "9bd17da65eb865ec847dbe5186d83f97d5b84cce9e4f232296da1482df4dc864",
+     "bytes": 25213
+    }
+   ]
+  },
+  "openclipart-doodle-bubbles-kimabbott": {
+   "id": "openclipart-doodle-bubbles-kimabbott",
+   "title": "Speech and Thought Bubbles with Punctuation",
+   "creator": "KimAbbottDesign",
+   "creatorUrl": "https://openclipart.org/artist/KimAbbottDesign",
+   "sourceUrl": "https://openclipart.org/detail/299622/speech-and-thought-bubbles-with-punctuation",
+   "retrievedVia": "Direct (openclipart.org /download and /image/2000px)",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2018-03-31",
+   "humanAuthorshipEvidence": "Created 2018-03-31; description says hand-doodled with digital permanent marker; vector SVG source.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "openclipart-doodle-bubbles-kimabbott/Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation.svg",
+     "sha256": "4d4a4f2fcff7ae092e61ab5d1cd3865d9f20970e2a69f48ea8d71987aa35c719",
+     "bytes": 346033
+    },
+    {
+     "name": "openclipart-doodle-bubbles-kimabbott/Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation-2000px.png",
+     "sha256": "8c14a46d739829004aa7d7ac1ed9b59c082dad398e2a47242e1328a29b8bf3a8",
+     "bytes": 95624
+    }
+   ]
+  }
+ },
+ "entries": [
+  {
+   "id": "bg-classroom-bright",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Bright classroom",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "classroom",
+    "blackboard",
+    "day"
+   ],
+   "sourceId": "oga-classroom-002",
+   "sourceFiles": [
+    "oga-classroom-002/classroom01_0.jpg"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-classroom-bright.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/a74e23c581c58c9ee4e48daa83e61473358e0a84afcc5e7eb91ae46232effbad.jpg",
+    "sha256": "a74e23c581c58c9ee4e48daa83e61473358e0a84afcc5e7eb91ae46232effbad",
+    "mime": "image/jpeg",
+    "width": 2000,
+    "height": 1000,
+    "bytes": 118138,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-classroom-windows",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Classroom windows",
+   "genres": [
+    "school",
+    "romance"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "classroom",
+    "window",
+    "blinds"
+   ],
+   "sourceId": "oga-classroom-002",
+   "sourceFiles": [
+    "oga-classroom-002/classroom4.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-classroom-windows.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/49bfe1ca8d53fcf9e7df59682a3a7213ecac32b48e6f4da4c3f9e9ea776a3cf2.jpg",
+    "sha256": "49bfe1ca8d53fcf9e7df59682a3a7213ecac32b48e6f4da4c3f9e9ea776a3cf2",
+    "mime": "image/jpeg",
+    "width": 1118,
+    "height": 854,
+    "bytes": 108588,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-classroom-empty",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Empty classroom",
+   "genres": [
+    "school"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "classroom",
+    "sunlight"
+   ],
+   "sourceId": "oga-classroom-002",
+   "sourceFiles": [
+    "oga-classroom-002/classroom001.jpg"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-classroom-empty.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/674473937549e84fd7626659a505df7fac1eaf36f7b96ca5392de7bc76e40f96.jpg",
+    "sha256": "674473937549e84fd7626659a505df7fac1eaf36f7b96ca5392de7bc76e40f96",
+    "mime": "image/jpeg",
+    "width": 903,
+    "height": 638,
+    "bytes": 50880,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-school-lockers",
+   "pack": "school-city",
+   "category": "background",
+   "name": "School lockers",
+   "genres": [
+    "school"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "lockers",
+    "hallway"
+   ],
+   "sourceId": "oga-classroom-002",
+   "sourceFiles": [
+    "oga-classroom-002/lockers_0.jpg"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-school-lockers.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/02c13287e9bbd0dc7299ed5f392b6807056ac7fe01e32658eed307892ace4b28.jpg",
+    "sha256": "02c13287e9bbd0dc7299ed5f392b6807056ac7fe01e32658eed307892ace4b28",
+    "mime": "image/jpeg",
+    "width": 1348,
+    "height": 604,
+    "bytes": 93664,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-school-exterior",
+   "pack": "school-city",
+   "category": "background",
+   "name": "School building",
+   "genres": [
+    "school"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "exterior",
+    "day"
+   ],
+   "sourceId": "oga-anime-school-exterior-homunculus",
+   "sourceFiles": [
+    "oga-anime-school-exterior-homunculus/school.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-school-exterior.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/5aa2628adeecfb27265111616b79000cfa6a0f6a9edfd604fe3d639f0d2f9db0.jpg",
+    "sha256": "5aa2628adeecfb27265111616b79000cfa6a0f6a9edfd604fe3d639f0d2f9db0",
+    "mime": "image/jpeg",
+    "width": 800,
+    "height": 600,
+    "bytes": 138912,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-entrance-day",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Entrance hall (day)",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "hallway",
+    "day"
+   ],
+   "sourceId": "oga-hallway-daynight-lisadikaprio",
+   "sourceFiles": [
+    "oga-hallway-daynight-lisadikaprio/entrance_-_brightly_lit.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-entrance-day.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/8fac90940b3a963fd2c9741f52a6534e1f78694b8a6ca3e31de2f73d41e678b7.jpg",
+    "sha256": "8fac90940b3a963fd2c9741f52a6534e1f78694b8a6ca3e31de2f73d41e678b7",
+    "mime": "image/jpeg",
+    "width": 2000,
+    "height": 1124,
+    "bytes": 250205,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-entrance-night",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Entrance hall (night)",
+   "genres": [
+    "school",
+    "horror"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "hallway",
+    "night"
+   ],
+   "sourceId": "oga-hallway-daynight-lisadikaprio",
+   "sourceFiles": [
+    "oga-hallway-daynight-lisadikaprio/entrance_-_dark_night.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-entrance-night.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/d83cfabec73f684cf7ef11f8fa69d4a65f0e075bc857da44e78c435344685f26.jpg",
+    "sha256": "d83cfabec73f684cf7ef11f8fa69d4a65f0e075bc857da44e78c435344685f26",
+    "mime": "image/jpeg",
+    "width": 2000,
+    "height": 1124,
+    "bytes": 128072,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-auditorium",
+   "pack": "school-city",
+   "category": "background",
+   "name": "School auditorium",
+   "genres": [
+    "school"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "stage",
+    "seats"
+   ],
+   "sourceId": "oga-vn-auditorium-frances",
+   "sourceFiles": [
+    "oga-vn-auditorium-frances/audi_scaled_1.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-auditorium.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/cad99a471b5d75cbdda12ed22d9d69788f44b01abde1426ff5b4e293bf3e29d7.jpg",
+    "sha256": "cad99a471b5d75cbdda12ed22d9d69788f44b01abde1426ff5b4e293bf3e29d7",
+    "mime": "image/jpeg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 194749,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-parlour",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Parlour",
+   "genres": [
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "home",
+    "interior"
+   ],
+   "sourceId": "oga-midnight68-interiors-2011",
+   "sourceFiles": [
+    "oga-midnight68-interiors-2011/parlour001.jpg"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-parlour.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/6cf8c3d0f739b7f22ad7ab690b2d39f009f6cbe0ed200f8a21e0f049add11dc9.jpg",
+    "sha256": "6cf8c3d0f739b7f22ad7ab690b2d39f009f6cbe0ed200f8a21e0f049add11dc9",
+    "mime": "image/jpeg",
+    "width": 755,
+    "height": 675,
+    "bytes": 88608,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-cold-mountain",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Cold mountain",
+   "genres": [
+    "fantasy",
+    "adventure"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "mountain",
+    "snow"
+   ],
+   "sourceId": "oga-oil-painting-landscapes-jap",
+   "sourceFiles": [
+    "oga-oil-painting-landscapes-jap/coldmountain.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-cold-mountain.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/2ffa06726b0259d2285c68afbcac7d980e1f434362c937b097c988c460290281.jpg",
+    "sha256": "2ffa06726b0259d2285c68afbcac7d980e1f434362c937b097c988c460290281",
+    "mime": "image/jpeg",
+    "width": 1000,
+    "height": 700,
+    "bytes": 144415,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-desert-clouds",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Clouds over the desert",
+   "genres": [
+    "fantasy",
+    "adventure"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "desert",
+    "sky"
+   ],
+   "sourceId": "oga-oil-painting-landscapes-jap",
+   "sourceFiles": [
+    "oga-oil-painting-landscapes-jap/cloudsinthedesert.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-desert-clouds.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/40779aa22863b4af8c12410551c04adfc180d9e0a013e59db2171a44fa14e6b9.jpg",
+    "sha256": "40779aa22863b4af8c12410551c04adfc180d9e0a013e59db2171a44fa14e6b9",
+    "mime": "image/jpeg",
+    "width": 1000,
+    "height": 700,
+    "bytes": 97073,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-swamp-sunset",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Swamp at sunset",
+   "genres": [
+    "fantasy",
+    "horror"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "tags": [
+    "swamp",
+    "sunset"
+   ],
+   "sourceId": "oga-oil-painting-landscapes-jap",
+   "sourceFiles": [
+    "oga-oil-painting-landscapes-jap/sunsetintheswamp.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/bg-swamp-sunset.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/03cd7465ccc887a667f27e43278cf0dceb3dd5b792e6e531d339ee0eb70e2562.jpg",
+    "sha256": "03cd7465ccc887a667f27e43278cf0dceb3dd5b792e6e531d339ee0eb70e2562",
+    "mime": "image/jpeg",
+    "width": 1000,
+    "height": 700,
+    "bytes": 122824,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-mono-nihonbashi",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Bridge at dawn (Hiroshige)",
+   "genres": [
+    "historical"
+   ],
+   "style": "ukiyo-e",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "tags": [
+    "bridge",
+    "town",
+    "crowd"
+   ],
+   "sourceId": "met-hiroshige-tokaido",
+   "sourceFiles": [
+    "met-hiroshige-tokaido/DP122174.jpg"
+   ],
+   "modifications": "Cropped the paper margins and museum edge; converted to grayscale with auto-contrast.",
+   "thumb": "thumbs/bg-mono-nihonbashi.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/a6c404e9926495e90f1c2ab2554674032bfef51ec73c355754b666b8ecff659d.jpg",
+    "sha256": "a6c404e9926495e90f1c2ab2554674032bfef51ec73c355754b666b8ecff659d",
+    "mime": "image/jpeg",
+    "width": 1690,
+    "height": 1098,
+    "bytes": 797864,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-mono-snow",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Clear weather after snow (Hiroshige)",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "style": "ukiyo-e",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "tags": [
+    "snow",
+    "mountain",
+    "castle"
+   ],
+   "sourceId": "met-hiroshige-tokaido",
+   "sourceFiles": [
+    "met-hiroshige-tokaido/DP123228.jpg"
+   ],
+   "modifications": "Cropped the paper margins and museum edge; converted to grayscale with auto-contrast.",
+   "thumb": "thumbs/bg-mono-snow.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/50135b7ddc70cda40d26247dedb0f934585b519a7f4ad1e7d9bd1f9b873043f8.jpg",
+    "sha256": "50135b7ddc70cda40d26247dedb0f934585b519a7f4ad1e7d9bd1f9b873043f8",
+    "mime": "image/jpeg",
+    "width": 1690,
+    "height": 1087,
+    "bytes": 745878,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-mono-shower",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Sudden shower (Hiroshige)",
+   "genres": [
+    "historical",
+    "action"
+   ],
+   "style": "ukiyo-e",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "tags": [
+    "rain",
+    "road"
+   ],
+   "sourceId": "met-hiroshige-tokaido",
+   "sourceFiles": [
+    "met-hiroshige-tokaido/DP123216.jpg"
+   ],
+   "modifications": "Cropped the paper margins and museum edge; converted to grayscale with auto-contrast.",
+   "thumb": "thumbs/bg-mono-shower.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/df2ea3f3b36656704856ac4ff50421f70c0b5c7f64778d7a0746e87e05bf6c88.jpg",
+    "sha256": "df2ea3f3b36656704856ac4ff50421f70c0b5c7f64778d7a0746e87e05bf6c88",
+    "mime": "image/jpeg",
+    "width": 1690,
+    "height": 1065,
+    "bytes": 876562,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "bg-mono-manga-street",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Manga street sketch",
+   "genres": [
+    "slice-of-life"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "tags": [
+    "street",
+    "ink"
+   ],
+   "sourceId": "oga-manga-bg-kutejnikov",
+   "sourceFiles": [
+    "oga-manga-bg-kutejnikov/manga_bg.jpg"
+   ],
+   "modifications": "Converted to grayscale with auto-contrast.",
+   "thumb": "thumbs/bg-mono-manga-street.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/8ee541202ba50f22e2b62a8bda6b3d3da3ba5d7a61aea3dc11249c1e29e9ee84.jpg",
+    "sha256": "8ee541202ba50f22e2b62a8bda6b3d3da3ba5d7a61aea3dc11249c1e29e9ee84",
+    "mime": "image/jpeg",
+    "width": 512,
+    "height": 512,
+    "bytes": 61657,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "prop-sword-falcata",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Curved sword",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/swords_3.png"
+   ],
+   "modifications": "Cut out item 6 from swords_3.png.",
+   "thumb": "thumbs/prop-sword-falcata.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/07e6acb8ba23dc54d94adc0db526976d62bde130b85d5a03645f18b70aa4fad2.png",
+    "sha256": "07e6acb8ba23dc54d94adc0db526976d62bde130b85d5a03645f18b70aa4fad2",
+    "mime": "image/png",
+    "width": 133,
+    "height": 751,
+    "bytes": 11166,
+    "anchors": {
+     "hand": {
+      "x": 66,
+      "y": 661
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-sword-gladius",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Short sword",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/swords_3.png"
+   ],
+   "modifications": "Cut out item 7 from swords_3.png.",
+   "thumb": "thumbs/prop-sword-gladius.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/ad0f8465cf30a8cbff500c308d7d12531a3eecb79557c81cd314b8186ed21a48.png",
+    "sha256": "ad0f8465cf30a8cbff500c308d7d12531a3eecb79557c81cd314b8186ed21a48",
+    "mime": "image/png",
+    "width": 87,
+    "height": 744,
+    "bytes": 7922,
+    "anchors": {
+     "hand": {
+      "x": 43,
+      "y": 610
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-sword-long",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Long sword",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/swords_3.png"
+   ],
+   "modifications": "Cut out item 2 from swords_3.png.",
+   "thumb": "thumbs/prop-sword-long.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/44757123e963603c71e47834b8e37d8205552f229d7b1d4e0b929fa393e00b10.png",
+    "sha256": "44757123e963603c71e47834b8e37d8205552f229d7b1d4e0b929fa393e00b10",
+    "mime": "image/png",
+    "width": 116,
+    "height": 1019,
+    "bytes": 10262,
+    "anchors": {
+     "hand": {
+      "x": 58,
+      "y": 917
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-sword-sickle",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Sickle sword",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/swords_3.png"
+   ],
+   "modifications": "Cut out item 4 from swords_3.png.",
+   "thumb": "thumbs/prop-sword-sickle.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/1820909bfe2af64ffa1c1159613fc419a0a6f69fd48eb8384f42a7ff6d22178a.png",
+    "sha256": "1820909bfe2af64ffa1c1159613fc419a0a6f69fd48eb8384f42a7ff6d22178a",
+    "mime": "image/png",
+    "width": 132,
+    "height": 863,
+    "bytes": 17651,
+    "anchors": {
+     "hand": {
+      "x": 66,
+      "y": 759
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-axe-battle",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Battle axe",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "axe"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/axes.png"
+   ],
+   "modifications": "Cut out item 1 from axes.png.",
+   "thumb": "thumbs/prop-axe-battle.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/38fc5b3997287c9c453f872068eebed881a92b2b0be2cd53fa69358ad2e8e2ab.png",
+    "sha256": "38fc5b3997287c9c453f872068eebed881a92b2b0be2cd53fa69358ad2e8e2ab",
+    "mime": "image/png",
+    "width": 130,
+    "height": 768,
+    "bytes": 7806,
+    "anchors": {
+     "hand": {
+      "x": 65,
+      "y": 614
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-axe-bearded",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Bearded axe",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "axe"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/axes.png"
+   ],
+   "modifications": "Cut out item 3 from axes.png.",
+   "thumb": "thumbs/prop-axe-bearded.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/f02e7c2715f7ad5e3f101d40c93c586d22ff954d8b80d04c2147ef329132a55d.png",
+    "sha256": "f02e7c2715f7ad5e3f101d40c93c586d22ff954d8b80d04c2147ef329132a55d",
+    "mime": "image/png",
+    "width": 225,
+    "height": 724,
+    "bytes": 7169,
+    "anchors": {
+     "hand": {
+      "x": 112,
+      "y": 579
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-spear-long",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Spear",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "spear",
+    "polearm"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/spears_2.png"
+   ],
+   "modifications": "Cut out item 1 from spears_2.png; scaled to 1024 px on the long edge.",
+   "thumb": "thumbs/prop-spear-long.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/7547d7b99e7269ed5cf77bd08b5dbae28202ebf8fa44d29bec65e71ed6b6b33e.png",
+    "sha256": "7547d7b99e7269ed5cf77bd08b5dbae28202ebf8fa44d29bec65e71ed6b6b33e",
+    "mime": "image/png",
+    "width": 24,
+    "height": 1024,
+    "bytes": 4489,
+    "anchors": {
+     "hand": {
+      "x": 12,
+      "y": 666
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-shield-round",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Round shield",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "shield"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/shields_4.png"
+   ],
+   "modifications": "Cut out item 1 from shields_4.png.",
+   "thumb": "thumbs/prop-shield-round.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/a29f023f0fc33999cf881afe1c385f6cc9d2712777fb9421a362ec3b279350d9.png",
+    "sha256": "a29f023f0fc33999cf881afe1c385f6cc9d2712777fb9421a362ec3b279350d9",
+    "mime": "image/png",
+    "width": 536,
+    "height": 890,
+    "bytes": 170516,
+    "anchors": {
+     "hand": {
+      "x": 268,
+      "y": 445
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-shield-tall",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Tall shield",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "shield"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/shields_4.png"
+   ],
+   "modifications": "Cut out item 3 from shields_4.png.",
+   "thumb": "thumbs/prop-shield-tall.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/0e6bdd465da03cf5ee3f28a4ac61382e13c6af3ce4f65dc2e7dd440d391347a0.png",
+    "sha256": "0e6bdd465da03cf5ee3f28a4ac61382e13c6af3ce4f65dc2e7dd440d391347a0",
+    "mime": "image/png",
+    "width": 434,
+    "height": 854,
+    "bytes": 36775,
+    "anchors": {
+     "hand": {
+      "x": 217,
+      "y": 427
+     }
+    }
+   }
+  },
+  {
+   "id": "prop-shield-oval",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Oval shield",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side",
+   "tags": [
+    "shield"
+   ],
+   "sourceId": "oga-ancient-armory",
+   "sourceFiles": [
+    "oga-ancient-armory/shields_4.png"
+   ],
+   "modifications": "Cut out item 4 from shields_4.png.",
+   "thumb": "thumbs/prop-shield-oval.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/ecabb2336abc2d67c534f872844320fffca176d433d353133cd2684c7245910e.png",
+    "sha256": "ecabb2336abc2d67c534f872844320fffca176d433d353133cd2684c7245910e",
+    "mime": "image/png",
+    "width": 424,
+    "height": 842,
+    "bytes": 137643,
+    "anchors": {
+     "hand": {
+      "x": 212,
+      "y": 421
+     }
+    }
+   }
+  },
+  {
+   "id": "fx-bright-explosion",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Bright explosion",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "explosion",
+    "impact"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--bright-explosion.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ff8a1f; rasterised to png.",
+   "thumb": "thumbs/fx-bright-explosion.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/91918d83e4b305f39005bf4f7892dd7c9fdef341accb0ea97cdf953da077ce3e.png",
+    "sha256": "91918d83e4b305f39005bf4f7892dd7c9fdef341accb0ea97cdf953da077ce3e",
+    "mime": "image/png",
+    "width": 733,
+    "height": 718,
+    "bytes": 56649,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-spiky-explosion",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Spiky explosion",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "explosion",
+    "impact"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--spiky-explosion.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ffcf1f; rasterised to png.",
+   "thumb": "thumbs/fx-spiky-explosion.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/a2c215173d6b87f83c0dc540bd2bcf829a495d08887873c36f84a6cc04bde6be.png",
+    "sha256": "a2c215173d6b87f83c0dc540bd2bcf829a495d08887873c36f84a6cc04bde6be",
+    "mime": "image/png",
+    "width": 722,
+    "height": 720,
+    "bytes": 50423,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-punch-blast",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Punch blast",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "impact",
+    "punch"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--punch-blast.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ff4d3d; rasterised to png.",
+   "thumb": "thumbs/fx-punch-blast.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/34db8b9e666dc2b0a92716913b66e3ecc1b72e0ce776f7007c7aca5fa26b2900.png",
+    "sha256": "34db8b9e666dc2b0a92716913b66e3ecc1b72e0ce776f7007c7aca5fa26b2900",
+    "mime": "image/png",
+    "width": 702,
+    "height": 712,
+    "bytes": 40423,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-lightning",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Lightning branches",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "lightning",
+    "magic"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--lightning-branches.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #3fe0ff; rasterised to png.",
+   "thumb": "thumbs/fx-lightning.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/f60e667419e82d263430b5dccf74983ff23c324d141b5be6e8c05c3a3e39c71f.png",
+    "sha256": "f60e667419e82d263430b5dccf74983ff23c324d141b5be6e8c05c3a3e39c71f",
+    "mime": "image/png",
+    "width": 682,
+    "height": 719,
+    "bytes": 36256,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-saber-slash",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Sword slash",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "slash",
+    "sword"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--saber-slash.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #e8f6ff; rasterised to png.",
+   "thumb": "thumbs/fx-saber-slash.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/ebc763ec02c01181debae68928de5c47f9fc26e775c5f24375eecc1fa31370d1.png",
+    "sha256": "ebc763ec02c01181debae68928de5c47f9fc26e775c5f24375eecc1fa31370d1",
+    "mime": "image/png",
+    "width": 715,
+    "height": 718,
+    "bytes": 45660,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-claw-slashes",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Claw slashes",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "slash",
+    "monster"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--claw-slashes.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ff2d55; rasterised to png.",
+   "thumb": "thumbs/fx-claw-slashes.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/af37b952b66afdf7265988293da64c08a306fbe1a73c75f128289880d6a62a56.png",
+    "sha256": "af37b952b66afdf7265988293da64c08a306fbe1a73c75f128289880d6a62a56",
+    "mime": "image/png",
+    "width": 719,
+    "height": 701,
+    "bytes": 31784,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-fireball",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Fireball",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "fire",
+    "magic"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--fireball.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ff6a00; rasterised to png.",
+   "thumb": "thumbs/fx-fireball.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/f6d0a8b612f927e16982cb55194d07d8f58d5bd733997b3e5c9204e3456949dd.png",
+    "sha256": "f6d0a8b612f927e16982cb55194d07d8f58d5bd733997b3e5c9204e3456949dd",
+    "mime": "image/png",
+    "width": 718,
+    "height": 719,
+    "bytes": 47962,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-fire-ring",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Ring of fire",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "fire",
+    "aura"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--fire-ring.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ff5a1f; rasterised to png.",
+   "thumb": "thumbs/fx-fire-ring.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/7a77e89806c8f5b796a427382dce938f9ff59c09ddd42edcafc470072aa34afb.png",
+    "sha256": "7a77e89806c8f5b796a427382dce938f9ff59c09ddd42edcafc470072aa34afb",
+    "mime": "image/png",
+    "width": 720,
+    "height": 700,
+    "bytes": 37566,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-whirlwind",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Whirlwind",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "wind",
+    "speed"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--whirlwind.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #9ff2ff; rasterised to png.",
+   "thumb": "thumbs/fx-whirlwind.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/af41315239a1bcf1ddc834b67aa657d8befe14f8bdadb0d399fa934ecbd73187.png",
+    "sha256": "af41315239a1bcf1ddc834b67aa657d8befe14f8bdadb0d399fa934ecbd73187",
+    "mime": "image/png",
+    "width": 717,
+    "height": 726,
+    "bytes": 45055,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-sonic-boom",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Sonic boom",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "speed",
+    "impact"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--sonic-boom.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ffffff; rasterised to png.",
+   "thumb": "thumbs/fx-sonic-boom.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/3231b244670ab8dd2236bfe7b2e3cfb89e997d84ff86690c7227a775a4ae17ff.png",
+    "sha256": "3231b244670ab8dd2236bfe7b2e3cfb89e997d84ff86690c7227a775a4ae17ff",
+    "mime": "image/png",
+    "width": 716,
+    "height": 715,
+    "bytes": 38293,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-sun-rays",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Radiant rays",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "glow",
+    "reveal"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--sun-radiations.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ffd84d; rasterised to png.",
+   "thumb": "thumbs/fx-sun-rays.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/c89cf92cf612d5dacb6b4383a11b457b1a929342fd340aa975fb29f675655b4f.png",
+    "sha256": "c89cf92cf612d5dacb6b4383a11b457b1a929342fd340aa975fb29f675655b4f",
+    "mime": "image/png",
+    "width": 727,
+    "height": 725,
+    "bytes": 46298,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-vortex",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Vortex",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "magic",
+    "portal"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--vortex.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #b06bff; rasterised to png.",
+   "thumb": "thumbs/fx-vortex.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/08294c91797ce9811e11d3801f778929637a6cd1f08820420b46b235cff248f0.png",
+    "sha256": "08294c91797ce9811e11d3801f778929637a6cd1f08820420b46b235cff248f0",
+    "mime": "image/png",
+    "width": 720,
+    "height": 719,
+    "bytes": 47395,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-water-splash",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Water splash",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "water"
+   ],
+   "sourceId": "game-icons-lorc",
+   "sourceFiles": [
+    "game-icons-lorc/lorc--water-splash.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #4db8ff; rasterised to png.",
+   "thumb": "thumbs/fx-water-splash.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/bedaa6a29d5c098d028821fb826da9f1400f76751a93005fc8f68072803c0f84.png",
+    "sha256": "bedaa6a29d5c098d028821fb826da9f1400f76751a93005fc8f68072803c0f84",
+    "mime": "image/png",
+    "width": 720,
+    "height": 709,
+    "bytes": 41489,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-sparkles",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Sparkles",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "sparkle",
+    "romance"
+   ],
+   "sourceId": "game-icons-delapouite",
+   "sourceFiles": [
+    "game-icons-delapouite/delapouite--sparkles.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #fff27a; rasterised to png.",
+   "thumb": "thumbs/fx-sparkles.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/2726acea10687568fd2d9ee9fa540009301fe27b92b41d32ebe3528e4565bb94.png",
+    "sha256": "2726acea10687568fd2d9ee9fa540009301fe27b92b41d32ebe3528e4565bb94",
+    "mime": "image/png",
+    "width": 695,
+    "height": 718,
+    "bytes": 42885,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-laser-burst",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Laser burst",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "sci-fi",
+    "energy"
+   ],
+   "sourceId": "game-icons-skoll",
+   "sourceFiles": [
+    "game-icons-skoll/skoll--laser-burst.svg"
+   ],
+   "modifications": "Removed the black background square and recoloured to #ff3fd2; rasterised to png.",
+   "thumb": "thumbs/fx-laser-burst.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/bcbff28bd0369e0048ed7ce03984873b82550defe5ada21fd7346ce6f57f7b5b.png",
+    "sha256": "bcbff28bd0369e0048ed7ce03984873b82550defe5ada21fd7346ce6f57f7b5b",
+    "mime": "image/png",
+    "width": 664,
+    "height": 632,
+    "bytes": 22729,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-kaboom",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Comic explosion",
+   "genres": [
+    "action",
+    "comedy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "explosion",
+    "kaboom"
+   ],
+   "sourceId": "oga-comic-explosion-kaboom-beyer",
+   "sourceFiles": [
+    "oga-comic-explosion-kaboom-beyer/Explosion_0.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/fx-kaboom.webp",
+   "attributionRequired": true,
+   "art": {
+    "file": "art/e7d596f7cefbd537c4dca800ef1f1bde3a4bc7ca146372949750eaf2b1753a09.png",
+    "sha256": "e7d596f7cefbd537c4dca800ef1f1bde3a4bc7ca146372949750eaf2b1753a09",
+    "mime": "image/png",
+    "width": 240,
+    "height": 256,
+    "bytes": 13893,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-marker-bubbles",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Marker speech and thought bubbles",
+   "genres": [
+    "comedy",
+    "slice-of-life"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon",
+    "hand-drawn"
+   ],
+   "sourceId": "openclipart-doodle-bubbles-kimabbott",
+   "sourceFiles": [
+    "openclipart-doodle-bubbles-kimabbott/Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation-2000px.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-marker-bubbles.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/c9f6c698e2d29cc2fac96caf7b02c61833c0922f695e02de5aeaf66256a4ba7d.png",
+    "sha256": "c9f6c698e2d29cc2fac96caf7b02c61833c0922f695e02de5aeaf66256a4ba7d",
+    "mime": "image/png",
+    "width": 725,
+    "height": 366,
+    "bytes": 119013,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-speech-balloons",
+   "pack": "mono-manga",
+   "category": "lettering",
+   "name": "Speech balloon set",
+   "genres": [
+    "any"
+   ],
+   "style": "vector",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon",
+    "burst",
+    "thought"
+   ],
+   "sourceId": "openclipart-comic-balloons-culturalibre",
+   "sourceFiles": [
+    "openclipart-comic-balloons-culturalibre/speech-balloons-2000px.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-speech-balloons.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/ca7f5858d61c3a31fdbae8b03d82637250108a02dad6e21cff663240d6b63111.png",
+    "sha256": "ca7f5858d61c3a31fdbae8b03d82637250108a02dad6e21cff663240d6b63111",
+    "mime": "image/png",
+    "width": 800,
+    "height": 507,
+    "bytes": 52405,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-1",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 1",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-1.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-1.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/13a87381289870464684b9d899c34d605d7619731d1f8ca79dbe3e6563b4c6c1.png",
+    "sha256": "13a87381289870464684b9d899c34d605d7619731d1f8ca79dbe3e6563b4c6c1",
+    "mime": "image/png",
+    "width": 397,
+    "height": 276,
+    "bytes": 7304,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-2",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 2",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-2.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-2.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/04416d927ee133418fa14c066de921f65018488398b4c3f3a2550dc1873e5f8a.png",
+    "sha256": "04416d927ee133418fa14c066de921f65018488398b4c3f3a2550dc1873e5f8a",
+    "mime": "image/png",
+    "width": 470,
+    "height": 317,
+    "bytes": 4837,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-3",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 3",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-3.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-3.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/f7b07f218381bb35739a843046d86908a8befb8e9f5ad35bb5f7b6fcb75ca646.png",
+    "sha256": "f7b07f218381bb35739a843046d86908a8befb8e9f5ad35bb5f7b6fcb75ca646",
+    "mime": "image/png",
+    "width": 418,
+    "height": 332,
+    "bytes": 8217,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-4",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 4",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-4.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-4.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/84970c074eb1ad3fdef8df00f7eca8ca83113afe6e83dd8a81c4e893cd595b60.png",
+    "sha256": "84970c074eb1ad3fdef8df00f7eca8ca83113afe6e83dd8a81c4e893cd595b60",
+    "mime": "image/png",
+    "width": 458,
+    "height": 391,
+    "bytes": 11191,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-5",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 5",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-5.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-5.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/f747124ab6a4556f60bb8c3c8147397daf6fde940a1dc4005ca145c803c0b786.png",
+    "sha256": "f747124ab6a4556f60bb8c3c8147397daf6fde940a1dc4005ca145c803c0b786",
+    "mime": "image/png",
+    "width": 386,
+    "height": 342,
+    "bytes": 6638,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-6",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 6",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-6.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-6.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/1fc6ca392823bf8a4de9de94a8ccb1ab9558e2fdc95076456ff13f3d4368b56a.png",
+    "sha256": "1fc6ca392823bf8a4de9de94a8ccb1ab9558e2fdc95076456ff13f3d4368b56a",
+    "mime": "image/png",
+    "width": 381,
+    "height": 305,
+    "bytes": 6177,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-7",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 7",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-7.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-7.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/061265928054f98af06caab611705f0d8eea04344851e909fb737a689e4b813e.png",
+    "sha256": "061265928054f98af06caab611705f0d8eea04344851e909fb737a689e4b813e",
+    "mime": "image/png",
+    "width": 426,
+    "height": 292,
+    "bytes": 8002,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-8",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 8",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-8.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-8.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/330d3ef95e0ea01e38228867619db4673bc2b0f71ca0d8cf12fe3dc584ead671.png",
+    "sha256": "330d3ef95e0ea01e38228867619db4673bc2b0f71ca0d8cf12fe3dc584ead671",
+    "mime": "image/png",
+    "width": 390,
+    "height": 337,
+    "bytes": 10833,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-9",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 9",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-9.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-9.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/eb90cd248c7ebc76d4e1f7521aaab8428e07a3a8a3837070a705847cc4dd774e.png",
+    "sha256": "eb90cd248c7ebc76d4e1f7521aaab8428e07a3a8a3837070a705847cc4dd774e",
+    "mime": "image/png",
+    "width": 419,
+    "height": 381,
+    "bytes": 10244,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "lt-balloon-10",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 10",
+   "genres": [
+    "any"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null,
+   "tags": [
+    "balloon"
+   ],
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "sourceFiles": [
+    "oga-comic-speech-balloons-rawdanitsu/Comic_0.zip!Comic/comic-10.png"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/lt-balloon-10.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/d25c779584e3cb4b59d5dcd89ff97007e00a66ff2e55503ac27ac7aa3200c9ea.png",
+    "sha256": "d25c779584e3cb4b59d5dcd89ff97007e00a66ff2e55503ac27ac7aa3200c9ea",
+    "mime": "image/png",
+    "width": 454,
+    "height": 473,
+    "bytes": 27155,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "tx-paper-white",
+   "pack": "mono-manga",
+   "category": "texture",
+   "name": "White paper",
+   "genres": [
+    "any"
+   ],
+   "style": "photo-scan",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "paper"
+   ],
+   "sourceId": "ambientcg-paper",
+   "sourceFiles": [
+    "ambientcg-paper/Paper001_2K-JPG.zip!Paper001_2K-JPG_Color.jpg"
+   ],
+   "modifications": "Scaled to 1024 px on the long edge.",
+   "thumb": "thumbs/tx-paper-white.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/3745b855f3d3c9d3c9c9e911909fdac54ace2084fe8184e0047b208779fe4608.png",
+    "sha256": "3745b855f3d3c9d3c9c9e911909fdac54ace2084fe8184e0047b208779fe4608",
+    "mime": "image/png",
+    "width": 1024,
+    "height": 600,
+    "bytes": 685891,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "tx-paper-kraft",
+   "pack": "mono-manga",
+   "category": "texture",
+   "name": "Kraft paper",
+   "genres": [
+    "any"
+   ],
+   "style": "photo-scan",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "paper",
+    "brown"
+   ],
+   "sourceId": "ambientcg-paper",
+   "sourceFiles": [
+    "ambientcg-paper/Paper004_1K-JPG.zip!Paper004_1K-JPG_Color.jpg"
+   ],
+   "modifications": "No changes.",
+   "thumb": "thumbs/tx-paper-kraft.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/a68453670dd5e4bbfe832f0284bde3ba023d406e108a6be673246805d235289d.png",
+    "sha256": "a68453670dd5e4bbfe832f0284bde3ba023d406e108a6be673246805d235289d",
+    "mime": "image/png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 2231019,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "char-kuudere",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Kuudere student",
+   "genres": [
+    "school",
+    "romance"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "girl",
+    "student",
+    "uniform"
+   ],
+   "sourceId": "oga-kuudere-sprite-lisadikaprio",
+   "sourceFiles": [
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/neutral blush.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/neutral.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/pissed.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/smile blush.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/smile.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/casual/neutral.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/casual/smile.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/neutral blush.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/neutral.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/pissed.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/smile blush.png",
+    "oga-kuudere-sprite-lisadikaprio/kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/smile.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/char-kuudere.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "head down",
+     "head up"
+    ],
+    "expressions": [
+     "neutral",
+     "neutral blush",
+     "pissed",
+     "smile",
+     "smile blush"
+    ],
+    "outfits": [
+     "casual",
+     "school uniform"
+    ],
+    "singlePose": false,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Head up · neutral (school uniform)",
+      "pose": "head up",
+      "expression": "neutral",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/1610d8e36d07ba702dc7003a4f352980b75b4b91122712ec898530b0e17313e7.png",
+       "sha256": "1610d8e36d07ba702dc7003a4f352980b75b4b91122712ec898530b0e17313e7",
+       "mime": "image/png",
+       "width": 289,
+       "height": 913,
+       "bytes": 167532,
+       "anchors": {
+        "feet": {
+         "x": 144,
+         "y": 912
+        }
+       }
+      }
+     },
+     {
+      "name": "Head up · smile (school uniform)",
+      "pose": "head up",
+      "expression": "smile",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/97da4d5f7dea8d98c9ee4b5a2c6ba28c6c6c2d56c109ffe3122e86b876a0b8e8.png",
+       "sha256": "97da4d5f7dea8d98c9ee4b5a2c6ba28c6c6c2d56c109ffe3122e86b876a0b8e8",
+       "mime": "image/png",
+       "width": 289,
+       "height": 913,
+       "bytes": 167544,
+       "anchors": {
+        "feet": {
+         "x": 144,
+         "y": 912
+        }
+       }
+      }
+     },
+     {
+      "name": "Head up · pissed (school uniform)",
+      "pose": "head up",
+      "expression": "pissed",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/4acbee1b6ffdece211f81692b287c75c0aaa30949c637c7c2a0f2ba52dee5469.png",
+       "sha256": "4acbee1b6ffdece211f81692b287c75c0aaa30949c637c7c2a0f2ba52dee5469",
+       "mime": "image/png",
+       "width": 289,
+       "height": 913,
+       "bytes": 166449,
+       "anchors": {
+        "feet": {
+         "x": 144,
+         "y": 912
+        }
+       }
+      }
+     },
+     {
+      "name": "Head up · neutral blush (school uniform)",
+      "pose": "head up",
+      "expression": "neutral blush",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/4fb9ede6a43473029c2736d7e520347ffa93b020529ada5b34fb69dba0861fdb.png",
+       "sha256": "4fb9ede6a43473029c2736d7e520347ffa93b020529ada5b34fb69dba0861fdb",
+       "mime": "image/png",
+       "width": 289,
+       "height": 913,
+       "bytes": 172211,
+       "anchors": {
+        "feet": {
+         "x": 144,
+         "y": 912
+        }
+       }
+      }
+     },
+     {
+      "name": "Head up · smile blush (school uniform)",
+      "pose": "head up",
+      "expression": "smile blush",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/a9b677abfcf4d66b307d0dde91595bf8da5ae6d669116783507ca6401adcc849.png",
+       "sha256": "a9b677abfcf4d66b307d0dde91595bf8da5ae6d669116783507ca6401adcc849",
+       "mime": "image/png",
+       "width": 289,
+       "height": 913,
+       "bytes": 172213,
+       "anchors": {
+        "feet": {
+         "x": 144,
+         "y": 912
+        }
+       }
+      }
+     },
+     {
+      "name": "Head down · neutral (school uniform)",
+      "pose": "head down",
+      "expression": "neutral",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/e108162e86094fb255e52b4374c2ee08d651a919b0892d52c98e280a5676a82e.png",
+       "sha256": "e108162e86094fb255e52b4374c2ee08d651a919b0892d52c98e280a5676a82e",
+       "mime": "image/png",
+       "width": 288,
+       "height": 915,
+       "bytes": 167632,
+       "anchors": {
+        "feet": {
+         "x": 143,
+         "y": 914
+        }
+       }
+      }
+     },
+     {
+      "name": "Head down · smile (school uniform)",
+      "pose": "head down",
+      "expression": "smile",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/176defceac99ccf097a12fa33e257606f40c2bd25308e3e66933afb606e91b9b.png",
+       "sha256": "176defceac99ccf097a12fa33e257606f40c2bd25308e3e66933afb606e91b9b",
+       "mime": "image/png",
+       "width": 288,
+       "height": 915,
+       "bytes": 167761,
+       "anchors": {
+        "feet": {
+         "x": 143,
+         "y": 914
+        }
+       }
+      }
+     },
+     {
+      "name": "Head down · pissed (school uniform)",
+      "pose": "head down",
+      "expression": "pissed",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/b55ccf216035672c09ee24319aee23653928f88f154fdf15968dedbd9dda60c2.png",
+       "sha256": "b55ccf216035672c09ee24319aee23653928f88f154fdf15968dedbd9dda60c2",
+       "mime": "image/png",
+       "width": 288,
+       "height": 915,
+       "bytes": 166783,
+       "anchors": {
+        "feet": {
+         "x": 143,
+         "y": 914
+        }
+       }
+      }
+     },
+     {
+      "name": "Head down · neutral blush (school uniform)",
+      "pose": "head down",
+      "expression": "neutral blush",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/91aa4f0e80bb15ea9fae142d79d53012865b5fb8ac2c412e70d562271f922dda.png",
+       "sha256": "91aa4f0e80bb15ea9fae142d79d53012865b5fb8ac2c412e70d562271f922dda",
+       "mime": "image/png",
+       "width": 288,
+       "height": 915,
+       "bytes": 169611,
+       "anchors": {
+        "feet": {
+         "x": 143,
+         "y": 914
+        }
+       }
+      }
+     },
+     {
+      "name": "Head down · smile blush (school uniform)",
+      "pose": "head down",
+      "expression": "smile blush",
+      "outfit": "school uniform",
+      "art": {
+       "file": "art/d559f14a414b8313ba66f4b8c01519913ed979f1e3fc43df4ea886ef71854117.png",
+       "sha256": "d559f14a414b8313ba66f4b8c01519913ed979f1e3fc43df4ea886ef71854117",
+       "mime": "image/png",
+       "width": 288,
+       "height": 915,
+       "bytes": 169765,
+       "anchors": {
+        "feet": {
+         "x": 143,
+         "y": 914
+        }
+       }
+      }
+     },
+     {
+      "name": "Head up · neutral (casual)",
+      "pose": "head up",
+      "expression": "neutral",
+      "outfit": "casual",
+      "art": {
+       "file": "art/9dfd1fb9c86c22264b4e1699e9a6282b4a25e5a52a2538229aa126b00db7d1f6.png",
+       "sha256": "9dfd1fb9c86c22264b4e1699e9a6282b4a25e5a52a2538229aa126b00db7d1f6",
+       "mime": "image/png",
+       "width": 289,
+       "height": 913,
+       "bytes": 140773,
+       "anchors": {
+        "feet": {
+         "x": 144,
+         "y": 912
+        }
+       }
+      }
+     },
+     {
+      "name": "Head up · smile (casual)",
+      "pose": "head up",
+      "expression": "smile",
+      "outfit": "casual",
+      "art": {
+       "file": "art/c09e9f527707bb3d45dc7180f0687655dd053bed6920f0b902cba36043e5e65f.png",
+       "sha256": "c09e9f527707bb3d45dc7180f0687655dd053bed6920f0b902cba36043e5e65f",
+       "mime": "image/png",
+       "width": 289,
+       "height": 913,
+       "bytes": 140769,
+       "anchors": {
+        "feet": {
+         "x": 144,
+         "y": 912
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-anna",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Anna",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "girl",
+    "student"
+   ],
+   "sourceId": "oga-vn-characters-cabbit",
+   "sourceFiles": [
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Blushing.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Broad_Smile.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Duty_Smile.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Unhappy.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/char-anna.webp",
+   "attributionRequired": false,
+   "kit": {
+    "poses": [
+     "standing"
+    ],
+    "expressions": [
+     "blushing",
+     "broad smile",
+     "duty smile",
+     "unhappy"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Standing · duty smile",
+      "pose": "standing",
+      "expression": "duty smile",
+      "outfit": "default",
+      "art": {
+       "file": "art/a8c55f26d85d6e02efd4f71843bc3060a0caa26eb8dfb58ade94db3dff1c2e7d.png",
+       "sha256": "a8c55f26d85d6e02efd4f71843bc3060a0caa26eb8dfb58ade94db3dff1c2e7d",
+       "mime": "image/png",
+       "width": 420,
+       "height": 2048,
+       "bytes": 1020901,
+       "anchors": {
+        "feet": {
+         "x": 210,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · broad smile",
+      "pose": "standing",
+      "expression": "broad smile",
+      "outfit": "default",
+      "art": {
+       "file": "art/490aee759d5e50f9c8f91ba0a427c4be21dd4dd4fcf2eab155f234e24e189748.png",
+       "sha256": "490aee759d5e50f9c8f91ba0a427c4be21dd4dd4fcf2eab155f234e24e189748",
+       "mime": "image/png",
+       "width": 420,
+       "height": 2048,
+       "bytes": 1022124,
+       "anchors": {
+        "feet": {
+         "x": 210,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · blushing",
+      "pose": "standing",
+      "expression": "blushing",
+      "outfit": "default",
+      "art": {
+       "file": "art/d1dbc5b542005ae346184f51b93f40320f11b451175289022b105c1781421931.png",
+       "sha256": "d1dbc5b542005ae346184f51b93f40320f11b451175289022b105c1781421931",
+       "mime": "image/png",
+       "width": 420,
+       "height": 2048,
+       "bytes": 1024173,
+       "anchors": {
+        "feet": {
+         "x": 210,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · unhappy",
+      "pose": "standing",
+      "expression": "unhappy",
+      "outfit": "default",
+      "art": {
+       "file": "art/2665acda63f679df791e48fa4c6e184418debaf4f572f4f14c85ebd313a0ecdd.png",
+       "sha256": "2665acda63f679df791e48fa4c6e184418debaf4f572f4f14c85ebd313a0ecdd",
+       "mime": "image/png",
+       "width": 420,
+       "height": 2048,
+       "bytes": 1020856,
+       "anchors": {
+        "feet": {
+         "x": 210,
+         "y": 2047
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-dasha",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Dasha",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "girl",
+    "student"
+   ],
+   "sourceId": "oga-vn-characters-cabbit",
+   "sourceFiles": [
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Dasha--Broad_Smile.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Dasha--Duty_Smile.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Dasha--Unhappy.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/char-dasha.webp",
+   "attributionRequired": false,
+   "kit": {
+    "poses": [
+     "standing"
+    ],
+    "expressions": [
+     "broad smile",
+     "duty smile",
+     "unhappy"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Standing · duty smile",
+      "pose": "standing",
+      "expression": "duty smile",
+      "outfit": "default",
+      "art": {
+       "file": "art/6a44f2303e37fe89d5108ce7811131b47ef87dc803140104954d2baa9591c13a.png",
+       "sha256": "6a44f2303e37fe89d5108ce7811131b47ef87dc803140104954d2baa9591c13a",
+       "mime": "image/png",
+       "width": 512,
+       "height": 2048,
+       "bytes": 808003,
+       "anchors": {
+        "feet": {
+         "x": 256,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · broad smile",
+      "pose": "standing",
+      "expression": "broad smile",
+      "outfit": "default",
+      "art": {
+       "file": "art/7dce9542005b87ef78375f6ff33d0415c3b00a4fb1aac24f71d58e188c759a8f.png",
+       "sha256": "7dce9542005b87ef78375f6ff33d0415c3b00a4fb1aac24f71d58e188c759a8f",
+       "mime": "image/png",
+       "width": 512,
+       "height": 2048,
+       "bytes": 809614,
+       "anchors": {
+        "feet": {
+         "x": 256,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · unhappy",
+      "pose": "standing",
+      "expression": "unhappy",
+      "outfit": "default",
+      "art": {
+       "file": "art/5622c271cf5369a4421eb7449486f985fcddaddcaf3dd090acef0406092bb3c2.png",
+       "sha256": "5622c271cf5369a4421eb7449486f985fcddaddcaf3dd090acef0406092bb3c2",
+       "mime": "image/png",
+       "width": 512,
+       "height": 2048,
+       "bytes": 807914,
+       "anchors": {
+        "feet": {
+         "x": 256,
+         "y": 2047
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-student",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Student",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "boy",
+    "student"
+   ],
+   "sourceId": "oga-vn-characters-cabbit",
+   "sourceFiles": [
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Blushing.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Duty_Smile.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Puzzled.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Unhappy.png",
+    "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Wide_Smile.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/char-student.webp",
+   "attributionRequired": false,
+   "kit": {
+    "poses": [
+     "standing"
+    ],
+    "expressions": [
+     "blushing",
+     "duty smile",
+     "puzzled",
+     "unhappy",
+     "wide smile"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Standing · duty smile",
+      "pose": "standing",
+      "expression": "duty smile",
+      "outfit": "default",
+      "art": {
+       "file": "art/1c8fa9fb1b0006954ba3b69ce7d735d2e2925169c8840d9d82053136a6a0835c.png",
+       "sha256": "1c8fa9fb1b0006954ba3b69ce7d735d2e2925169c8840d9d82053136a6a0835c",
+       "mime": "image/png",
+       "width": 534,
+       "height": 2048,
+       "bytes": 658906,
+       "anchors": {
+        "feet": {
+         "x": 267,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · wide smile",
+      "pose": "standing",
+      "expression": "wide smile",
+      "outfit": "default",
+      "art": {
+       "file": "art/b685017d5e8369cbf769258ab133eb9b562f334163d56d8a8562754984d95957.png",
+       "sha256": "b685017d5e8369cbf769258ab133eb9b562f334163d56d8a8562754984d95957",
+       "mime": "image/png",
+       "width": 534,
+       "height": 2048,
+       "bytes": 660120,
+       "anchors": {
+        "feet": {
+         "x": 267,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · blushing",
+      "pose": "standing",
+      "expression": "blushing",
+      "outfit": "default",
+      "art": {
+       "file": "art/f5868488ab11e54504533e2740508cab7af9f96e5dffdd94a70216033be7cc1c.png",
+       "sha256": "f5868488ab11e54504533e2740508cab7af9f96e5dffdd94a70216033be7cc1c",
+       "mime": "image/png",
+       "width": 534,
+       "height": 2048,
+       "bytes": 662929,
+       "anchors": {
+        "feet": {
+         "x": 267,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · puzzled",
+      "pose": "standing",
+      "expression": "puzzled",
+      "outfit": "default",
+      "art": {
+       "file": "art/ca393b57a9bd1a36c49d6cfd4c342a08e9254aefc96109ddb1587d29945cef25.png",
+       "sha256": "ca393b57a9bd1a36c49d6cfd4c342a08e9254aefc96109ddb1587d29945cef25",
+       "mime": "image/png",
+       "width": 534,
+       "height": 2048,
+       "bytes": 658722,
+       "anchors": {
+        "feet": {
+         "x": 267,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · unhappy",
+      "pose": "standing",
+      "expression": "unhappy",
+      "outfit": "default",
+      "art": {
+       "file": "art/6f316784630f807fcd862c312cc1aa7d84fb1015f4b15aef8db6bf2759c547a5.png",
+       "sha256": "6f316784630f807fcd862c312cc1aa7d84fb1015f4b15aef8db6bf2759c547a5",
+       "mime": "image/png",
+       "width": 534,
+       "height": 2048,
+       "bytes": 659809,
+       "anchors": {
+        "feet": {
+         "x": 267,
+         "y": 2047
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-codel",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Codel",
+   "genres": [
+    "school",
+    "romance"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "boy"
+   ],
+   "sourceId": "oga-codel-sprite-lisadikaprio",
+   "sourceFiles": [
+    "oga-codel-sprite-lisadikaprio/Codel_sprite.zip!Codel1.png",
+    "oga-codel-sprite-lisadikaprio/Codel_sprite.zip!Codel2.png",
+    "oga-codel-sprite-lisadikaprio/Codel_sprite.zip!Codel3.png",
+    "oga-codel-sprite-lisadikaprio/Codel_sprite.zip!Codel4.png",
+    "oga-codel-sprite-lisadikaprio/Codel_sprite.zip!Codel5.png",
+    "oga-codel-sprite-lisadikaprio/Codel_sprite.zip!Codel6.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/char-codel.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "standing"
+    ],
+    "expressions": [
+     "expression 1",
+     "expression 2",
+     "expression 3",
+     "expression 4",
+     "expression 5",
+     "expression 6"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Standing · expression 1",
+      "pose": "standing",
+      "expression": "expression 1",
+      "outfit": "default",
+      "art": {
+       "file": "art/35939a06d01dab761d6782a4f71d03983d62a9ebdbfd8930ef070447568e5fa1.png",
+       "sha256": "35939a06d01dab761d6782a4f71d03983d62a9ebdbfd8930ef070447568e5fa1",
+       "mime": "image/png",
+       "width": 654,
+       "height": 2040,
+       "bytes": 905728,
+       "anchors": {
+        "feet": {
+         "x": 327,
+         "y": 2039
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · expression 2",
+      "pose": "standing",
+      "expression": "expression 2",
+      "outfit": "default",
+      "art": {
+       "file": "art/8a9fa660381cb5a84228c32639e726c0eda32870db9043ea59bcb3263dba6802.png",
+       "sha256": "8a9fa660381cb5a84228c32639e726c0eda32870db9043ea59bcb3263dba6802",
+       "mime": "image/png",
+       "width": 654,
+       "height": 2040,
+       "bytes": 905209,
+       "anchors": {
+        "feet": {
+         "x": 327,
+         "y": 2039
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · expression 3",
+      "pose": "standing",
+      "expression": "expression 3",
+      "outfit": "default",
+      "art": {
+       "file": "art/264c940733fac0bc2e1d45d79570ac8464ebfc292a9bd0a788599b3e9dc9fbdf.png",
+       "sha256": "264c940733fac0bc2e1d45d79570ac8464ebfc292a9bd0a788599b3e9dc9fbdf",
+       "mime": "image/png",
+       "width": 654,
+       "height": 2040,
+       "bytes": 895076,
+       "anchors": {
+        "feet": {
+         "x": 327,
+         "y": 2039
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · expression 4",
+      "pose": "standing",
+      "expression": "expression 4",
+      "outfit": "default",
+      "art": {
+       "file": "art/1ef8071e747c033026ef3ef910886a74b9e657f5143550a05150a3d00f1d2832.png",
+       "sha256": "1ef8071e747c033026ef3ef910886a74b9e657f5143550a05150a3d00f1d2832",
+       "mime": "image/png",
+       "width": 654,
+       "height": 2040,
+       "bytes": 892377,
+       "anchors": {
+        "feet": {
+         "x": 327,
+         "y": 2039
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · expression 5",
+      "pose": "standing",
+      "expression": "expression 5",
+      "outfit": "default",
+      "art": {
+       "file": "art/e9f866f78afa98e9ef1029337b7e2507a8b7f4f8910e62433df24f4b88d5653c.png",
+       "sha256": "e9f866f78afa98e9ef1029337b7e2507a8b7f4f8910e62433df24f4b88d5653c",
+       "mime": "image/png",
+       "width": 654,
+       "height": 2040,
+       "bytes": 893231,
+       "anchors": {
+        "feet": {
+         "x": 327,
+         "y": 2039
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · expression 6",
+      "pose": "standing",
+      "expression": "expression 6",
+      "outfit": "default",
+      "art": {
+       "file": "art/5b37179fa8dfe846de666b619d8267c1874a014db878f96cde66601a4532e9a0.png",
+       "sha256": "5b37179fa8dfe846de666b619d8267c1874a014db878f96cde66601a4532e9a0",
+       "mime": "image/png",
+       "width": 654,
+       "height": 2040,
+       "bytes": 892265,
+       "anchors": {
+        "feet": {
+         "x": 327,
+         "y": 2039
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-dragon",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Dragon portrait",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "pencil",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "dragon"
+   ],
+   "sourceId": "oga-dragon-portrait-metashinryu",
+   "sourceFiles": [
+    "oga-dragon-portrait-metashinryu/Dalenos.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-dragon.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/cb771028089cb3c100c94867112cec781a33e5dc37128cf58b614477a322602b.png",
+       "sha256": "cb771028089cb3c100c94867112cec781a33e5dc37128cf58b614477a322602b",
+       "mime": "image/png",
+       "width": 1539,
+       "height": 2048,
+       "bytes": 1819517,
+       "anchors": {
+        "feet": {
+         "x": 769,
+         "y": 2046
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-bandit-siren",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Bandit siren",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "watercolour",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "monster",
+    "siren"
+   ],
+   "sourceId": "oga-watercolour-monsters-gibson",
+   "sourceFiles": [
+    "oga-watercolour-monsters-gibson/Bandit_Siren.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-bandit-siren.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/f99e59b6bf8b55c6dcb564e52ba616866e50a8fdea005b363a15fe434e760b48.png",
+       "sha256": "f99e59b6bf8b55c6dcb564e52ba616866e50a8fdea005b363a15fe434e760b48",
+       "mime": "image/png",
+       "width": 1195,
+       "height": 2048,
+       "bytes": 2383191,
+       "anchors": {
+        "feet": {
+         "x": 597,
+         "y": 2047
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-seraphim",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Corrupted seraphim",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "watercolour",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "monster",
+    "angel"
+   ],
+   "sourceId": "oga-watercolour-monsters-gibson",
+   "sourceFiles": [
+    "oga-watercolour-monsters-gibson/Corrupted_Seraphim.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-seraphim.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/eb282f6be270faa455801e5f7082663f290e700d69fe53ff8e6dce1f3bf65e26.png",
+       "sha256": "eb282f6be270faa455801e5f7082663f290e700d69fe53ff8e6dce1f3bf65e26",
+       "mime": "image/png",
+       "width": 1830,
+       "height": 1823,
+       "bytes": 3928452,
+       "anchors": {
+        "feet": {
+         "x": 915,
+         "y": 1822
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-splash-elemental",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Splash elemental",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "watercolour",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "monster",
+    "water"
+   ],
+   "sourceId": "oga-watercolour-monsters-gibson",
+   "sourceFiles": [
+    "oga-watercolour-monsters-gibson/Splash_Elemental.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-splash-elemental.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/3cca90b9743b6e938c7d2b675212f4d3ee184353f2b1ac68ad65a4efaf0799eb.png",
+       "sha256": "3cca90b9743b6e938c7d2b675212f4d3ee184353f2b1ac68ad65a4efaf0799eb",
+       "mime": "image/png",
+       "width": 675,
+       "height": 1407,
+       "bytes": 1108502,
+       "anchors": {
+        "feet": {
+         "x": 337,
+         "y": 1406
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-bird",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster bird",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "monster",
+    "bird"
+   ],
+   "sourceId": "oga-monster-pack-ironthunder",
+   "sourceFiles": [
+    "oga-monster-pack-ironthunder/Bird_4.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-bird.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/c5146722ad5e16ef91b020a1308de4f93b3a1eadef1f0185eb621dd89356729a.png",
+       "sha256": "c5146722ad5e16ef91b020a1308de4f93b3a1eadef1f0185eb621dd89356729a",
+       "mime": "image/png",
+       "width": 360,
+       "height": 388,
+       "bytes": 109972,
+       "anchors": {
+        "feet": {
+         "x": 179,
+         "y": 385
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-lizard",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster lizard",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "monster",
+    "lizard"
+   ],
+   "sourceId": "oga-monster-pack-ironthunder",
+   "sourceFiles": [
+    "oga-monster-pack-ironthunder/Lizard_1.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-lizard.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/658c94d2c467b8cb464fea1739eda39aae0909740b1c79bc9373f5fd486d15be.png",
+       "sha256": "658c94d2c467b8cb464fea1739eda39aae0909740b1c79bc9373f5fd486d15be",
+       "mime": "image/png",
+       "width": 482,
+       "height": 254,
+       "bytes": 96662,
+       "anchors": {
+        "feet": {
+         "x": 241,
+         "y": 252
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-snake",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster snake",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "monster",
+    "snake"
+   ],
+   "sourceId": "oga-monster-pack-ironthunder",
+   "sourceFiles": [
+    "oga-monster-pack-ironthunder/Snake_2.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-snake.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/fc04c34c78abf22f27c156f16b25388964c19c7add573e1bbeec5e05186d472e.png",
+       "sha256": "fc04c34c78abf22f27c156f16b25388964c19c7add573e1bbeec5e05186d472e",
+       "mime": "image/png",
+       "width": 295,
+       "height": 260,
+       "bytes": 71099,
+       "anchors": {
+        "feet": {
+         "x": 148,
+         "y": 257
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cr-spider",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster spider",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "monster",
+    "spider"
+   ],
+   "sourceId": "oga-monster-pack-ironthunder",
+   "sourceFiles": [
+    "oga-monster-pack-ironthunder/Spider_1.png"
+   ],
+   "modifications": "Trimmed transparent margins; scaled to at most 2048 px; no other changes.",
+   "thumb": "thumbs/cr-spider.webp",
+   "attributionRequired": true,
+   "kit": {
+    "poses": [
+     "single pose"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Single pose · default",
+      "pose": "single pose",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/07e2b958cfde5532ea201fcf0be1509f3d3ca0d4af116faa0b270f4a9e1a538c.png",
+       "sha256": "07e2b958cfde5532ea201fcf0be1509f3d3ca0d4af116faa0b270f4a9e1a538c",
+       "mime": "image/png",
+       "width": 280,
+       "height": 157,
+       "bytes": 53299,
+       "anchors": {
+        "feet": {
+         "x": 140,
+         "y": 155
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

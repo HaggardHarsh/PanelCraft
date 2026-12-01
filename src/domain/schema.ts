@@ -40,6 +40,21 @@ const assetMeta = z.object({
   provenance: z.string().max(500),
   facing: z.enum(['left', 'right']).optional(),
   anchors: z.object({ feet: point.optional(), neck: point.optional(), hand: point.optional() }),
+  license: z
+    .object({
+      catalogEntryId: z.string().max(120),
+      catalogVersion: z.string().max(60),
+      sourceId: z.string().max(120),
+      title: z.string().max(400),
+      creator: z.string().max(400),
+      creatorUrl: z.string().max(2000).nullable(),
+      sourceUrl: z.string().max(2000),
+      license: z.enum(['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'public-domain']),
+      licenseUrl: z.string().max(2000),
+      attributionText: z.string().max(2000).nullable(),
+      modifications: z.string().max(2000),
+    })
+    .optional(),
 });
 
 const printTemplate = z.object({

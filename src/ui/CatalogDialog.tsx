@@ -1,0 +1,250 @@
+import { Download, Heart, Loader2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useEditor, type EditorStore } from '../app/store';
+import { catalogInsertCommands, downloadPack, entryArts, favorites, fetchArt, isPackOffline, loadManifest, thumbUrl, toggleFavorite } from '../catalog/client';
+import type { CatalogCategory, CatalogEntry, CatalogKitVariant, CatalogManifest } from '../catalog/types';
+import { Modal } from './common';
+
+const CATEGORY_LABEL: Record<CatalogCategory, string> = { background: 'Backgrounds', character: 'Cast', creature: 'Creatures', prop: 'Props & weapons', effect: 'Effects & powers', lettering: 'Balloons & SFX', texture: 'Paper & texture' };
+const LICENSE_LABEL: Record<string, string> = { 'CC0-1.0': 'CC0 1.0', 'CC-BY-3.0': 'CC BY 3.0', 'CC-BY-4.0': 'CC BY 4.0', 'public-domain': 'Public domain' };
+
+/** Open artwork catalog: human-made art under CC0, CC BY or public domain, with its licence record. */
+export function CatalogDialog({ store, initial, onClose }: { store: EditorStore; initial?: CatalogCategory | 'all'; onClose: () => void }) {
+  const panelId = useEditor(store, (s) => s.panelId);
+  const sceneId = useEditor(store, (s) => s.sceneId);
+  const [m, setM] = useState<CatalogManifest | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState<CatalogCategory | 'all' | 'favorites'>(initial ?? 'all');
+  const [pack, setPack] = useState('all');
+  const [color, setColor] = useState<'any' | 'color' | 'mono'>('any');
+  const [genre, setGenre] = useState('any');
+  const [style, setStyle] = useState('any');
+  const [favs, setFavs] = useState(favorites);
+  const [picked, setPicked] = useState<CatalogEntry | null>(null);
+  const [variant, setVariant] = useState(0);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [offline, setOffline] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    loadManifest()
+      .then(async (mm) => {
+        setM(mm);
+        const o: Record<string, boolean> = {};
+        for (const p of mm.packs) o[p.id] = await isPackOffline(p.id);
+        setOffline(o);
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
+  }, []);
+
+  const genres = useMemo(() => [...new Set(m?.entries.flatMap((e) => e.genres) ?? [])].sort(), [m]);
+  const styles = useMemo(() => [...new Set(m?.entries.map((e) => e.style) ?? [])].sort(), [m]);
+  const shown = useMemo(() => {
+    if (!m) return [];
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return m.entries.filter((e) => {
+      if (cat === 'favorites' ? !favs.has(e.id) : cat !== 'all' && e.category !== cat) return false;
+      if (pack !== 'all' && e.pack !== pack) return false;
+      if (color !== 'any' && e.color !== color) return false;
+      if (genre !== 'any' && !e.genres.includes(genre)) return false;
+      if (style !== 'any' && e.style !== style) return false;
+      const hay = [e.name, ...e.tags, ...e.genres, e.style, ...(e.kit?.poses ?? []), ...(e.kit?.expressions ?? []), m.sources[e.sourceId]?.creator ?? ''].join(' ').toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  }, [m, q, cat, pack, color, genre, style, favs]);
+
+  const needsPanel = picked && !['background', 'prop', 'character'].includes(picked.category);
+  const insert = async () => {
+    if (!m || !picked) return;
+    setBusy('insert');
+    setError(null);
+    try {
+      for (const a of entryArts(picked)) if (!store.assets.has(a.sha256)) store.assets.add(a.sha256, await fetchArt(a));
+      const v: CatalogKitVariant | undefined = picked.kit?.variants[variant];
+      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId }, v);
+      if (store.dispatch({ type: 'batch', label, commands }).ok) {
+        store.toast(`${label}. Its licence record was copied into this comic.`);
+        onClose();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const src = picked && m ? m.sources[picked.sourceId] : null;
+  return (
+    <Modal
+      title="Artwork catalog"
+      size="full"
+      onClose={onClose}
+      footer={
+        <>
+          <span className="small muted" style={{ flex: 1 }}>
+            Open, human-made art (CC0, CC BY, public domain). Inserted art and its licence travel inside your comic and its .panelcraft file.
+          </span>
+          <button className="btn" onClick={onClose}>
+            Close
+          </button>
+          <button className="btn primary" disabled={!picked || !!busy || (!!needsPanel && !panelId)} onClick={() => void insert()} title={needsPanel && !panelId ? 'Select a panel first' : undefined}>
+            {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} Insert
+          </button>
+        </>
+      }
+    >
+      {error && (
+        <div className="notice error" role="alert">
+          {error}
+        </div>
+      )}
+      {!m ? (
+        <p className="muted">
+          <Loader2 size={14} className="spin" /> Loading the catalog…
+        </p>
+      ) : (
+        <div className="catalog">
+          <div className="catalog-filters row">
+            <input type="search" aria-label="Search the catalog" placeholder="Search: sword, classroom, smile, lightning…" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
+            <select aria-label="Pack" value={pack} onChange={(e) => setPack(e.target.value)}>
+              <option value="all">All packs</option>
+              {m.packs.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <select aria-label="Genre" value={genre} onChange={(e) => setGenre(e.target.value)}>
+              <option value="any">Any genre</option>
+              {genres.map((g) => (
+                <option key={g}>{g}</option>
+              ))}
+            </select>
+            <select aria-label="Style" value={style} onChange={(e) => setStyle(e.target.value)}>
+              <option value="any">Any style</option>
+              {styles.map((g) => (
+                <option key={g}>{g}</option>
+              ))}
+            </select>
+            <select aria-label="Colour" value={color} onChange={(e) => setColor(e.target.value as typeof color)}>
+              <option value="any">Colour or mono</option>
+              <option value="color">Colour</option>
+              <option value="mono">Monochrome</option>
+            </select>
+          </div>
+          <div className="art-tabs" role="tablist" aria-label="Category">
+            {(['all', 'favorites', ...Object.keys(CATEGORY_LABEL)] as const).map((c) => (
+              <button key={c} role="tab" aria-selected={cat === c} className={`btn sm ${cat === c ? 'primary' : ''}`} onClick={() => setCat(c as typeof cat)}>
+                {c === 'all' ? 'All' : c === 'favorites' ? 'Favorites' : CATEGORY_LABEL[c as CatalogCategory]}
+              </button>
+            ))}
+          </div>
+          <div className="catalog-body">
+            <ul className="art-grid" aria-label="Catalog entries">
+              {shown.map((e) => (
+                <li key={e.id}>
+                  <button className="art-item" aria-pressed={picked?.id === e.id} onClick={() => (setPicked(e), setVariant(0))} title={e.name}>
+                    <span className="art-thumb">
+                      <img src={thumbUrl(e)} alt="" loading="lazy" />
+                    </span>
+                    <span>
+                      <b>{e.name}</b>
+                      {favs.has(e.id) && <Heart size={11} fill="currentColor" style={{ marginLeft: 4 }} aria-label="Favorite" />}
+                      <br />
+                      <span className="faint" style={{ padding: 0 }}>
+                        {LICENSE_LABEL[m.sources[e.sourceId]?.license] ?? ''} · {e.kit ? (e.kit.singlePose ? 'single pose' : `${e.kit.poses.length} poses`) : CATEGORY_LABEL[e.category]}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {!shown.length && <li className="muted small">Nothing matches these filters.</li>}
+            </ul>
+            <aside className="catalog-detail" aria-label="Entry details">
+              {picked && src ? (
+                <div className="stack">
+                  <img src={thumbUrl(picked)} alt={picked.name} style={{ maxWidth: '100%', borderRadius: 8 }} />
+                  <div className="row">
+                    <h3 style={{ margin: 0, flex: 1 }}>{picked.name}</h3>
+                    <button className="btn sm ghost" aria-pressed={favs.has(picked.id)} aria-label={favs.has(picked.id) ? 'Remove from favorites' : 'Add to favorites'} onClick={() => setFavs(new Set(toggleFavorite(picked.id)))}>
+                      <Heart size={13} fill={favs.has(picked.id) ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
+                  {picked.kit && (
+                    <div className="field">
+                      <label htmlFor="cat-variant">{picked.kit.singlePose ? 'Expression (single pose)' : 'Pose and expression'}</label>
+                      <select id="cat-variant" value={variant} onChange={(e) => setVariant(Number(e.target.value))}>
+                        {picked.kit.variants.map((v, i) => (
+                          <option key={v.name} value={i}>
+                            {v.name}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="faint small">The whole kit joins your cast; this variant is placed in the panel.</p>
+                    </div>
+                  )}
+                  <dl className="preset-facts">
+                    <dt>Creator</dt>
+                    <dd>{src.creator}</dd>
+                    <dt>Licence</dt>
+                    <dd>
+                      <a href={src.licenseUrl} target="_blank" rel="noreferrer">
+                        {LICENSE_LABEL[src.license]}
+                      </a>
+                      {picked.attributionRequired ? ' · credit required' : ''}
+                    </dd>
+                    <dt>Source</dt>
+                    <dd>
+                      <a href={src.sourceUrl} target="_blank" rel="noreferrer">
+                        {src.title}
+                      </a>{' '}
+                      ({src.published})
+                    </dd>
+                    <dt>Changes</dt>
+                    <dd>{picked.modifications}</dd>
+                    <dt>Made by hand</dt>
+                    <dd className="small">{src.humanAuthorshipEvidence}</dd>
+                  </dl>
+                </div>
+              ) : (
+                <p className="muted small">Pick an entry to see its creator, licence and what was changed.</p>
+              )}
+              <div className="section-title" style={{ marginTop: 16 }}>
+                Offline packs
+              </div>
+              {m.packs.map((p) => (
+                <div className="row small" key={p.id}>
+                  <span style={{ flex: 1 }}>
+                    {p.name} · {p.entryIds.length} entries · {(p.bytes / 1e6).toFixed(1)} MB
+                  </span>
+                  {offline[p.id] ? (
+                    <span className="chip">offline</span>
+                  ) : (
+                    <button
+                      className="btn sm"
+                      disabled={!!busy}
+                      aria-label={`Download ${p.name} for offline use`}
+                      onClick={async () => {
+                        setBusy(p.id);
+                        try {
+                          await downloadPack(m, p.id);
+                          setOffline((o) => ({ ...o, [p.id]: true }));
+                        } catch (e) {
+                          setError(e instanceof Error ? e.message : String(e));
+                        } finally {
+                          setBusy(null);
+                        }
+                      }}
+                    >
+                      {busy === p.id ? <Loader2 size={12} className="spin" /> : <Download size={12} />}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </aside>
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}

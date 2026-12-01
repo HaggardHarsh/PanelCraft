@@ -1,0 +1,1637 @@
+{
+ "entries": [
+  {
+   "id": "bg-classroom-bright",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Bright classroom",
+   "sourceId": "oga-classroom-002",
+   "file": "classroom01_0.jpg",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "tags": [
+    "classroom",
+    "blackboard",
+    "day"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-classroom-windows",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Classroom windows",
+   "sourceId": "oga-classroom-002",
+   "file": "classroom4.png",
+   "genres": [
+    "school",
+    "romance"
+   ],
+   "tags": [
+    "classroom",
+    "window",
+    "blinds"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-classroom-empty",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Empty classroom",
+   "sourceId": "oga-classroom-002",
+   "file": "classroom001.jpg",
+   "genres": [
+    "school"
+   ],
+   "tags": [
+    "classroom",
+    "sunlight"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-school-lockers",
+   "pack": "school-city",
+   "category": "background",
+   "name": "School lockers",
+   "sourceId": "oga-classroom-002",
+   "file": "lockers_0.jpg",
+   "genres": [
+    "school"
+   ],
+   "tags": [
+    "lockers",
+    "hallway"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-school-exterior",
+   "pack": "school-city",
+   "category": "background",
+   "name": "School building",
+   "sourceId": "oga-anime-school-exterior-homunculus",
+   "file": "school.png",
+   "genres": [
+    "school"
+   ],
+   "tags": [
+    "exterior",
+    "day"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-entrance-day",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Entrance hall (day)",
+   "sourceId": "oga-hallway-daynight-lisadikaprio",
+   "file": "entrance_-_brightly_lit.png",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "tags": [
+    "hallway",
+    "day"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-entrance-night",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Entrance hall (night)",
+   "sourceId": "oga-hallway-daynight-lisadikaprio",
+   "file": "entrance_-_dark_night.png",
+   "genres": [
+    "school",
+    "horror"
+   ],
+   "tags": [
+    "hallway",
+    "night"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-auditorium",
+   "pack": "school-city",
+   "category": "background",
+   "name": "School auditorium",
+   "sourceId": "oga-vn-auditorium-frances",
+   "file": "audi_scaled_1.png",
+   "genres": [
+    "school"
+   ],
+   "tags": [
+    "stage",
+    "seats"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-parlour",
+   "pack": "school-city",
+   "category": "background",
+   "name": "Parlour",
+   "sourceId": "oga-midnight68-interiors-2011",
+   "file": "parlour001.jpg",
+   "genres": [
+    "slice-of-life"
+   ],
+   "tags": [
+    "home",
+    "interior"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-cold-mountain",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Cold mountain",
+   "sourceId": "oga-oil-painting-landscapes-jap",
+   "file": "coldmountain.png",
+   "genres": [
+    "fantasy",
+    "adventure"
+   ],
+   "tags": [
+    "mountain",
+    "snow"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-desert-clouds",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Clouds over the desert",
+   "sourceId": "oga-oil-painting-landscapes-jap",
+   "file": "cloudsinthedesert.png",
+   "genres": [
+    "fantasy",
+    "adventure"
+   ],
+   "tags": [
+    "desert",
+    "sky"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-swamp-sunset",
+   "pack": "fantasy-action",
+   "category": "background",
+   "name": "Swamp at sunset",
+   "sourceId": "oga-oil-painting-landscapes-jap",
+   "file": "sunsetintheswamp.png",
+   "genres": [
+    "fantasy",
+    "horror"
+   ],
+   "tags": [
+    "swamp",
+    "sunset"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": false,
+   "mods": null
+  },
+  {
+   "id": "bg-mono-nihonbashi",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Bridge at dawn (Hiroshige)",
+   "sourceId": "met-hiroshige-tokaido",
+   "file": "DP122174.jpg",
+   "genres": [
+    "historical"
+   ],
+   "tags": [
+    "bridge",
+    "town",
+    "crowd"
+   ],
+   "style": "ukiyo-e",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "crop": [
+    0.06,
+    0.08,
+    0.94,
+    0.92
+   ],
+   "mono": true,
+   "mods": null
+  },
+  {
+   "id": "bg-mono-snow",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Clear weather after snow (Hiroshige)",
+   "sourceId": "met-hiroshige-tokaido",
+   "file": "DP123228.jpg",
+   "genres": [
+    "historical",
+    "fantasy"
+   ],
+   "tags": [
+    "snow",
+    "mountain",
+    "castle"
+   ],
+   "style": "ukiyo-e",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "crop": [
+    0.06,
+    0.08,
+    0.94,
+    0.92
+   ],
+   "mono": true,
+   "mods": null
+  },
+  {
+   "id": "bg-mono-shower",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Sudden shower (Hiroshige)",
+   "sourceId": "met-hiroshige-tokaido",
+   "file": "DP123216.jpg",
+   "genres": [
+    "historical",
+    "action"
+   ],
+   "tags": [
+    "rain",
+    "road"
+   ],
+   "style": "ukiyo-e",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "crop": [
+    0.06,
+    0.08,
+    0.94,
+    0.92
+   ],
+   "mono": true,
+   "mods": null
+  },
+  {
+   "id": "bg-mono-manga-street",
+   "pack": "mono-manga",
+   "category": "background",
+   "name": "Manga street sketch",
+   "sourceId": "oga-manga-bg-kutejnikov",
+   "file": "manga_bg.jpg",
+   "genres": [
+    "slice-of-life"
+   ],
+   "tags": [
+    "street",
+    "ink"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": "eye-level",
+   "crop": null,
+   "mono": true,
+   "mods": null
+  },
+  {
+   "id": "prop-sword-falcata",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Curved sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 5,
+   "grip": 0.88,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-sword-gladius",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Short sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 6,
+   "grip": 0.82,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-sword-long",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Long sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 1,
+   "grip": 0.9,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-sword-sickle",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Sickle sword",
+   "sourceId": "oga-ancient-armory",
+   "file": "swords_3.png",
+   "comp": 3,
+   "grip": 0.88,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "sword",
+    "blade"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-axe-battle",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Battle axe",
+   "sourceId": "oga-ancient-armory",
+   "file": "axes.png",
+   "comp": 0,
+   "grip": 0.8,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "axe"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-axe-bearded",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Bearded axe",
+   "sourceId": "oga-ancient-armory",
+   "file": "axes.png",
+   "comp": 2,
+   "grip": 0.8,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "axe"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-spear-long",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Spear",
+   "sourceId": "oga-ancient-armory",
+   "file": "spears_2.png",
+   "comp": 0,
+   "grip": 0.65,
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "spear",
+    "polearm"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-shield-round",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Round shield",
+   "sourceId": "oga-ancient-armory",
+   "file": "shields_4.png",
+   "comp": 0,
+   "grip": "center",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-shield-tall",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Tall shield",
+   "sourceId": "oga-ancient-armory",
+   "file": "shields_4.png",
+   "comp": 2,
+   "grip": "center",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "prop-shield-oval",
+   "pack": "fantasy-action",
+   "category": "prop",
+   "name": "Oval shield",
+   "sourceId": "oga-ancient-armory",
+   "file": "shields_4.png",
+   "comp": 3,
+   "grip": "center",
+   "genres": [
+    "fantasy",
+    "action",
+    "historical"
+   ],
+   "tags": [
+    "shield"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": "side"
+  },
+  {
+   "id": "fx-bright-explosion",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Bright explosion",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--bright-explosion.svg",
+   "svgFill": "#ff8a1f",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "explosion",
+    "impact"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-spiky-explosion",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Spiky explosion",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--spiky-explosion.svg",
+   "svgFill": "#ffcf1f",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "explosion",
+    "impact"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-punch-blast",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Punch blast",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--punch-blast.svg",
+   "svgFill": "#ff4d3d",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "impact",
+    "punch"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-lightning",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Lightning branches",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--lightning-branches.svg",
+   "svgFill": "#3fe0ff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "lightning",
+    "magic"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-saber-slash",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Sword slash",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--saber-slash.svg",
+   "svgFill": "#e8f6ff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "slash",
+    "sword"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-claw-slashes",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Claw slashes",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--claw-slashes.svg",
+   "svgFill": "#ff2d55",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "slash",
+    "monster"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-fireball",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Fireball",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--fireball.svg",
+   "svgFill": "#ff6a00",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "fire",
+    "magic"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-fire-ring",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Ring of fire",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--fire-ring.svg",
+   "svgFill": "#ff5a1f",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "fire",
+    "aura"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-whirlwind",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Whirlwind",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--whirlwind.svg",
+   "svgFill": "#9ff2ff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "wind",
+    "speed"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-sonic-boom",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Sonic boom",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--sonic-boom.svg",
+   "svgFill": "#ffffff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "speed",
+    "impact"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-sun-rays",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Radiant rays",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--sun-radiations.svg",
+   "svgFill": "#ffd84d",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "glow",
+    "reveal"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-vortex",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Vortex",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--vortex.svg",
+   "svgFill": "#b06bff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "magic",
+    "portal"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-water-splash",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Water splash",
+   "sourceId": "game-icons-lorc",
+   "file": "lorc--water-splash.svg",
+   "svgFill": "#4db8ff",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "water"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-sparkles",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Sparkles",
+   "sourceId": "game-icons-delapouite",
+   "file": "delapouite--sparkles.svg",
+   "svgFill": "#fff27a",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "sparkle",
+    "romance"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-laser-burst",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Laser burst",
+   "sourceId": "game-icons-skoll",
+   "file": "skoll--laser-burst.svg",
+   "svgFill": "#ff3fd2",
+   "genres": [
+    "action",
+    "fantasy"
+   ],
+   "tags": [
+    "sci-fi",
+    "energy"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-kaboom",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Comic explosion",
+   "sourceId": "oga-comic-explosion-kaboom-beyer",
+   "file": "Explosion_0.png",
+   "genres": [
+    "action",
+    "comedy"
+   ],
+   "tags": [
+    "explosion",
+    "kaboom"
+   ],
+   "style": "vector",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-marker-bubbles",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Marker speech and thought bubbles",
+   "sourceId": "openclipart-doodle-bubbles-kimabbott",
+   "file": "Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation-2000px.png",
+   "genres": [
+    "comedy",
+    "slice-of-life"
+   ],
+   "tags": [
+    "balloon",
+    "hand-drawn"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-speech-balloons",
+   "pack": "mono-manga",
+   "category": "lettering",
+   "name": "Speech balloon set",
+   "sourceId": "openclipart-comic-balloons-culturalibre",
+   "file": "speech-balloons-2000px.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon",
+    "burst",
+    "thought"
+   ],
+   "style": "vector",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-1",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 1",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-1.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-2",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 2",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-2.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-3",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 3",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-3.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-4",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 4",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-4.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-5",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 5",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-5.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-6",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 6",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-6.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-7",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 7",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-7.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-8",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 8",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-8.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-9",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 9",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-9.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "lt-balloon-10",
+   "pack": "school-city",
+   "category": "lettering",
+   "name": "Hand-drawn balloon 10",
+   "sourceId": "oga-comic-speech-balloons-rawdanitsu",
+   "file": "Comic_0.zip!Comic/comic-10.png",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "balloon"
+   ],
+   "style": "ink",
+   "color": "mono",
+   "viewpoint": null
+  },
+  {
+   "id": "tx-paper-white",
+   "pack": "mono-manga",
+   "category": "texture",
+   "name": "White paper",
+   "sourceId": "ambientcg-paper",
+   "file": "Paper001_2K-JPG.zip!Paper001_2K-JPG_Color.jpg",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "paper"
+   ],
+   "style": "photo-scan",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "tx-paper-kraft",
+   "pack": "mono-manga",
+   "category": "texture",
+   "name": "Kraft paper",
+   "sourceId": "ambientcg-paper",
+   "file": "Paper004_1K-JPG.zip!Paper004_1K-JPG_Color.jpg",
+   "genres": [
+    "any"
+   ],
+   "tags": [
+    "paper",
+    "brown"
+   ],
+   "style": "photo-scan",
+   "color": "color",
+   "viewpoint": null
+  }
+ ],
+ "kits": [
+  {
+   "id": "char-kuudere",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Kuudere student",
+   "sourceId": "oga-kuudere-sprite-lisadikaprio",
+   "genres": [
+    "school",
+    "romance"
+   ],
+   "tags": [
+    "girl",
+    "student",
+    "uniform"
+   ],
+   "style": "anime",
+   "singlePose": false,
+   "variants": [
+    {
+     "pose": "head up",
+     "outfit": "school uniform",
+     "expression": "neutral",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/neutral.png"
+    },
+    {
+     "pose": "head up",
+     "outfit": "school uniform",
+     "expression": "smile",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/smile.png"
+    },
+    {
+     "pose": "head up",
+     "outfit": "school uniform",
+     "expression": "pissed",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/pissed.png"
+    },
+    {
+     "pose": "head up",
+     "outfit": "school uniform",
+     "expression": "neutral blush",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/neutral blush.png"
+    },
+    {
+     "pose": "head up",
+     "outfit": "school uniform",
+     "expression": "smile blush",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/school uniform/smile blush.png"
+    },
+    {
+     "pose": "head down",
+     "outfit": "school uniform",
+     "expression": "neutral",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/neutral.png"
+    },
+    {
+     "pose": "head down",
+     "outfit": "school uniform",
+     "expression": "smile",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/smile.png"
+    },
+    {
+     "pose": "head down",
+     "outfit": "school uniform",
+     "expression": "pissed",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/pissed.png"
+    },
+    {
+     "pose": "head down",
+     "outfit": "school uniform",
+     "expression": "neutral blush",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/neutral blush.png"
+    },
+    {
+     "pose": "head down",
+     "outfit": "school uniform",
+     "expression": "smile blush",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD DOWN/school uniform/smile blush.png"
+    },
+    {
+     "pose": "head up",
+     "outfit": "casual",
+     "expression": "neutral",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/casual/neutral.png"
+    },
+    {
+     "pose": "head up",
+     "outfit": "casual",
+     "expression": "smile",
+     "file": "kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio/HEAD UP/casual/smile.png"
+    }
+   ]
+  },
+  {
+   "id": "char-anna",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Anna",
+   "sourceId": "oga-vn-characters-cabbit",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "tags": [
+    "girl",
+    "student"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "duty smile",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Duty_Smile.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "broad smile",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Broad_Smile.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "blushing",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Blushing.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "unhappy",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Anna--Unhappy.png"
+    }
+   ]
+  },
+  {
+   "id": "char-dasha",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Dasha",
+   "sourceId": "oga-vn-characters-cabbit",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "tags": [
+    "girl",
+    "student"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "duty smile",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Dasha--Duty_Smile.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "broad smile",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Dasha--Broad_Smile.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "unhappy",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Dasha--Unhappy.png"
+    }
+   ]
+  },
+  {
+   "id": "char-student",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Student",
+   "sourceId": "oga-vn-characters-cabbit",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "tags": [
+    "boy",
+    "student"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "duty smile",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Duty_Smile.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "wide smile",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Wide_Smile.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "blushing",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Blushing.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "puzzled",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Puzzled.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "unhappy",
+     "file": "VN_Characters_by_cabbit_KusSv.zip!VN Characters (by cabbit KusSv)/VN_Student--Unhappy.png"
+    }
+   ]
+  },
+  {
+   "id": "char-codel",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Codel",
+   "sourceId": "oga-codel-sprite-lisadikaprio",
+   "genres": [
+    "school",
+    "romance"
+   ],
+   "tags": [
+    "boy"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "expression 1",
+     "file": "Codel_sprite.zip!Codel1.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "expression 2",
+     "file": "Codel_sprite.zip!Codel2.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "expression 3",
+     "file": "Codel_sprite.zip!Codel3.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "expression 4",
+     "file": "Codel_sprite.zip!Codel4.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "expression 5",
+     "file": "Codel_sprite.zip!Codel5.png"
+    },
+    {
+     "pose": "standing",
+     "outfit": "default",
+     "expression": "expression 6",
+     "file": "Codel_sprite.zip!Codel6.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-dragon",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Dragon portrait",
+   "sourceId": "oga-dragon-portrait-metashinryu",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "dragon"
+   ],
+   "style": "pencil",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Dalenos.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-bandit-siren",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Bandit siren",
+   "sourceId": "oga-watercolour-monsters-gibson",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "siren"
+   ],
+   "style": "watercolour",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Bandit_Siren.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-seraphim",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Corrupted seraphim",
+   "sourceId": "oga-watercolour-monsters-gibson",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "angel"
+   ],
+   "style": "watercolour",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Corrupted_Seraphim.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-splash-elemental",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Splash elemental",
+   "sourceId": "oga-watercolour-monsters-gibson",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "water"
+   ],
+   "style": "watercolour",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Splash_Elemental.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-bird",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster bird",
+   "sourceId": "oga-monster-pack-ironthunder",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "bird"
+   ],
+   "style": "painterly",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Bird_4.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-lizard",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster lizard",
+   "sourceId": "oga-monster-pack-ironthunder",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "lizard"
+   ],
+   "style": "painterly",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Lizard_1.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-snake",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster snake",
+   "sourceId": "oga-monster-pack-ironthunder",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "snake"
+   ],
+   "style": "painterly",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Snake_2.png"
+    }
+   ]
+  },
+  {
+   "id": "cr-spider",
+   "pack": "fantasy-action",
+   "category": "creature",
+   "name": "Monster spider",
+   "sourceId": "oga-monster-pack-ironthunder",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "monster",
+    "spider"
+   ],
+   "style": "painterly",
+   "singlePose": true,
+   "variants": [
+    {
+     "pose": "single pose",
+     "outfit": "default",
+     "expression": "default",
+     "file": "Spider_1.png"
+    }
+   ]
+  }
+ ],
+ "packs": [
+  {
+   "id": "school-city",
+   "name": "School & city",
+   "description": "Classrooms, halls and town interiors with anime-style students."
+  },
+  {
+   "id": "fantasy-action",
+   "name": "Fantasy & action",
+   "description": "Painted landscapes, monsters, historical weapons and impact effects."
+  },
+  {
+   "id": "mono-manga",
+   "name": "Monochrome manga",
+   "description": "Public-domain woodblock scenes in grayscale, ink sketches, balloons and paper."
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+// Portability: catalog art (backdrop, character, weapon, effect) survives drawing, undo/redo, offline
+// reopen and restore in a clean profile, with matching artwork and credits.
+import { expect, test, type Page } from '@playwright/test';
+import { strFromU8, unzipSync } from 'fflate';
+import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { newComic, watch } from './helpers';
+
+test.describe.configure({ mode: 'serial' });
+const OUT = join(tmpdir(), 'panelcraft-e2e');
+const A = join(OUT, 'catalog-a.panelcraft');
+const B = join(OUT, 'catalog-b.panelcraft');
+
+async function insertFromCatalog(page: Page, tab: string, search: string) {
+  await page.getByRole('button', { name: 'Insert' }).click();
+  await page.getByRole('menuitem', { name: /Open artwork catalog/ }).click();
+  const d = page.getByRole('dialog', { name: 'Artwork catalog' });
+  await d.getByRole('tab', { name: tab }).click();
+  await d.getByLabel('Search the catalog').fill(search);
+  await d.getByRole('list', { name: 'Catalog entries' }).getByRole('button').first().click();
+  await expect(d.getByLabel('Entry details')).toContainText('Licence');
+  await d.getByRole('button', { name: 'Insert', exact: true }).click();
+  await expect(d).toHaveCount(0, { timeout: 20_000 });
+}
+
+async function downloadProject(page: Page, path: string) {
+  await page.getByRole('button', { name: 'File' }).click();
+  const dl = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /Download project/ }).click();
+  await (await dl).saveAs(path);
+  const files = unzipSync(new Uint8Array(readFileSync(path)));
+  const project = JSON.parse(strFromU8(files['project.json']));
+  const licensed = Object.values(project.assets as Record<string, { hash: string; license?: { catalogEntryId: string } }>)
+    .filter((a) => a.license)
+    .map((a) => `${a.license!.catalogEntryId}:${a.hash}`)
+    .sort();
+  const art = Object.keys(files).filter((f) => f.startsWith('assets/')).sort();
+  return { credits: files['CREDITS.txt'] ? strFromU8(files['CREDITS.txt']) : '', licensed, art };
+}
+
+test('insert catalog art, draw over it, undo/redo, reopen offline, restore in a clean profile', async ({ page, context, browser }) => {
+  const w = watch(page);
+  await newComic(page, 'Vertical episode', true);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await insertFromCatalog(page, 'Backgrounds', 'classroom windows');
+  await insertFromCatalog(page, 'Cast', 'kuudere');
+  await expect(page.locator('.char-head', { hasText: 'Kuudere student' })).toBeVisible();
+  await insertFromCatalog(page, 'Props & weapons', 'short sword');
+  await insertFromCatalog(page, 'Effects & powers', 'lightning');
+  for (const n of ['Kuudere student', 'Short sword', 'Lightning branches']) await expect(page.locator('.layer-row', { hasText: n })).toBeVisible();
+
+  // Draw over the art, then undo and redo the stroke.
+  await page.keyboard.press('b');
+  const box = (await page.locator('.canvas-base').boundingBox())!;
+  await page.mouse.move(box.x + 100, box.y + 100);
+  await page.mouse.down();
+  for (let i = 0; i < 15; i++) await page.mouse.move(box.x + 100 + i * 12, box.y + 100 + i * 8, { steps: 2 });
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveAttribute('title', /Paint/);
+  await page.locator('.statusbar').click();
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.toast')).toContainText('Undid: Paint');
+  await page.keyboard.press('Control+Shift+z');
+  await expect(page.locator('.toast')).toContainText('Redid: Paint');
+  await page.screenshot({ path: join(OUT, 'catalog-inserted.png') });
+
+  // Credits are listed in Publish for attribution-required art (the kuudere kit is CC BY 4.0).
+  await page.getByRole('tab', { name: 'Publish' }).click();
+  await expect(page.getByLabel('Artwork credits')).toContainText('credit required');
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally', { timeout: 15_000 });
+  const a = await downloadProject(page, A);
+  expect(a.licensed.length).toBeGreaterThanOrEqual(4);
+  expect(a.credits).toContain('LisadiKaprio');
+  expect(a.credits).toContain('CC BY 4.0');
+
+  // Reopen offline: the art comes from local storage.
+  await page.evaluate(() => navigator.serviceWorker?.ready);
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await expect(page.locator('.char-head', { hasText: 'Kuudere student' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.layer-row', { hasText: 'Lightning branches' })).toBeVisible();
+  await context.setOffline(false);
+  expect(w.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(e))).toEqual([]);
+
+  // Restore in a clean profile and export again: the same art and the same credits.
+  const ctx = await browser.newContext();
+  const fresh = await ctx.newPage();
+  await fresh.goto('/');
+  await fresh.setInputFiles('input[type=file]', A);
+  await expect(fresh.locator('.save-pill')).toHaveText('Saved locally', { timeout: 20_000 });
+  await fresh.getByRole('tab', { name: 'Draw' }).click();
+  await expect(fresh.locator('.char-head', { hasText: 'Kuudere student' })).toBeVisible();
+  const b = await downloadProject(fresh, B);
+  expect(b.licensed).toEqual(a.licensed);
+  expect(b.art).toEqual(a.art);
+  expect(b.credits).toBe(a.credits.replace(/“[^”]*”/, b.credits.match(/“[^”]*”/)![0]));
+  await ctx.close();
+});

@@ -72,6 +72,22 @@ export interface AssetMeta {
   provenance: string;
   facing?: Facing;
   anchors: AssetAnchors;
+  /** Licence record for catalog artwork, copied into the project so it travels with the art. */
+  license?: AssetLicense;
+}
+
+export interface AssetLicense {
+  catalogEntryId: string;
+  catalogVersion: string;
+  sourceId: string;
+  title: string;
+  creator: string;
+  creatorUrl: string | null;
+  sourceUrl: string;
+  license: 'CC0-1.0' | 'CC-BY-3.0' | 'CC-BY-4.0' | 'public-domain';
+  licenseUrl: string;
+  attributionText: string | null;
+  modifications: string;
 }
 
 // ---------- Story ----------

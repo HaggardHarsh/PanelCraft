@@ -1,3 +1,4 @@
+import { creditsText, projectCredits } from '../catalog/client';
 import { strFromU8, strToU8, unzip, zipSync, type Unzipped } from 'fflate';
 import { newId } from '../domain/commands';
 import { validateProject } from '../domain/schema';
@@ -54,6 +55,8 @@ export async function serializeProject(project: Project, getBlob: (hash: string)
   files['manifest.json'] = strToU8(JSON.stringify(manifest, null, 2));
   files['project.json'] = strToU8(JSON.stringify(doc));
   files['script.txt'] = strToU8(printScript(project) + '\n');
+  const credits = creditsText(project.title, projectCredits(project));
+  if (credits) files['CREDITS.txt'] = strToU8(credits);
   const zipped = zipSync(files as never, { level: 6 });
   if (zipped.byteLength > ARCHIVE_MAX_COMPRESSED) throw new Error('This project is larger than the 200 MiB portable-file limit and could not be reopened.');
   return new Blob([zipped as BlobPart], { type: 'application/zip' });

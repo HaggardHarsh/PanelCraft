@@ -8,6 +8,10 @@ A comic and webtoon editor for independent creators. You write, stage, draw, let
 
 **Starts blank, demos on request.** A new comic has no cast, no backdrop and no artwork. Finished examples live behind **Browse demos** on the home screen: five original webtoon-style episodes (school romance, action fantasy, romance fantasy, sports, cyberpunk) with bright backdrops, focus lines, impact bursts, petals, rain and system windows. Opening one creates a separate comic you can edit or delete.
 
+**Real publishing formats.** New Comic offers a JIS B5 manga page (right-to-left, 3 mm bleed, 600 PPI) and a WEBTOON CANVAS vertical episode (1,600 px master, 800 px strips up to 1,280 px), each blank or from an editable sample. The chosen output profile is saved with the project. Paged comics draw in **Draw on Page** (the whole page with bleed, trim, safe area and numbered frames) or **Draw Panel by Panel**; both edit the same layers and share one undo history.
+
+**Open artwork catalog.** 69 human-made entries (backgrounds, cast kits, creatures, weapons, effects, balloons, paper) under CC0, CC BY or public domain, each with its creator, source, licence and hash. Inserted art carries its licence record into the comic, and exports include a credits file when attribution is required. See [docs/catalog.md](docs/catalog.md).
+
 ## Run
 
 ```bash
@@ -68,6 +72,7 @@ Every document change is a validated command that advances the revision by exact
 - [docs/ai-service.md](docs/ai-service.md): configuration, quotas, safety rules, provider qualification
 - [docs/psd-compatibility.md](docs/psd-compatibility.md): PSD matrix verified with psd-tools
 - [docs/performance.md](docs/performance.md): measured results and hardware
+- [docs/catalog.md](docs/catalog.md): open artwork catalog, sources and licences
 - [docs/demo.md](docs/demo.md): submission demo script
 - [docs/kiro.md](docs/kiro.md): how Kiro was used
 

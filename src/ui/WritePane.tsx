@@ -1,4 +1,4 @@
-import { BookOpen, ChevronDown, ChevronUp, Clapperboard, FilePlus2, LayoutTemplate, Plus, Scissors, Trash2 } from 'lucide-react';
+import { BookOpen, Image as ImageIcon, ChevronDown, ChevronUp, Clapperboard, FilePlus2, LayoutTemplate, Plus, Scissors, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { newId, type Command } from '../domain/commands';
@@ -134,7 +134,7 @@ const KIND_OPTS: { value: LineKind; label: string }[] = [
   { value: 'sfx', label: 'SFX' },
 ];
 
-export function ScriptEditor({ store, onImport, onRemoveLine }: { store: EditorStore; onImport: () => void; onRemoveLine: (lineId: ID) => void }) {
+export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog }: { store: EditorStore; onImport: () => void; onRemoveLine: (lineId: ID) => void; onCatalog?: () => void }) {
   const project = useEditor(store, (s) => s.project);
   const sceneId = useEditor(store, (s) => s.sceneId);
   const panelId = useEditor(store, (s) => s.panelId);
@@ -201,6 +201,11 @@ export function ScriptEditor({ store, onImport, onRemoveLine }: { store: EditorS
           <h2 className="truncate">{scene.title}</h2>
         </div>
         <span className="spacer" />
+        {onCatalog && (
+          <button className="btn sm" onClick={onCatalog} title="Set this scene's backdrop from the open artwork catalog">
+            <ImageIcon size={13} /> Scene backdrop
+          </button>
+        )}
         <button className="btn sm" onClick={() => setTemplates(true)} title="Add a set of storyboard panels">
           <LayoutTemplate size={13} /> Template
         </button>

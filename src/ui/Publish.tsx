@@ -6,6 +6,7 @@ import { PRINT_TEMPLATES } from '../domain/defaults';
 import { chapterPanels, readingOrder } from '../domain/resolve';
 import type { ID, PrintLayout, PrintTemplate, Project } from '../domain/types';
 import { autoLayout, exportPages, exportPdf, pageSizePx, preflightPrint, slotGeometry } from '../publish/print';
+import { creditsText, projectCredits } from '../catalog/client';
 import { DEFAULT_STRIP, downloadBlob, exportStrips, planStrip, preflightPlans, safeFileName, type StripOptions } from '../render/canvasExport';
 import { buildRenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
@@ -60,6 +61,7 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
             </button>
           </div>
           <p className="faint small">Every output renders from the same panels, layers and lettering you see in the editor.</p>
+          <CreditsBox project={project} panelIds={panels.map((p) => p.id)} base={base} />
           {progress && (
             <div className="card stack" role="status">
               <span className="small">
@@ -92,6 +94,43 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
       )}
     </div>
   );
+}
+
+/** Credits for catalog art in this chapter: copy for publisher descriptions, or save as a file. */
+function CreditsBox({ project, panelIds, base }: { project: Project; panelIds: ID[]; base: string }) {
+  const credits = projectCredits(project, panelIds);
+  if (!credits.length) return null;
+  const text = creditsText(project.title, credits);
+  const required = credits.some((c) => c.attributionRequired);
+  return (
+    <div className="card stack" aria-label="Artwork credits">
+      <div className="section-title" style={{ margin: 0 }}>
+        Artwork credits
+      </div>
+      <ul className="small" style={{ margin: 0, paddingLeft: 16 }}>
+        {credits.map((c) => (
+          <li key={c.sourceId}>
+            {c.title} by {c.creator} ({c.license}){c.attributionRequired ? ' · credit required' : ''}
+          </li>
+        ))}
+      </ul>
+      {required && <p className="faint small">Exports of this chapter include a credits file.</p>}
+      <div className="row">
+        <button className="btn sm" onClick={() => void navigator.clipboard.writeText(text)}>
+          Copy credits
+        </button>
+        <button className="btn sm" onClick={() => downloadBlob(new Blob([text], { type: 'text/plain' }), `${base}-CREDITS.txt`)}>
+          Download credits.txt
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** After an export: save the credits file when the chapter uses art that requires attribution. */
+export function exportCredits(project: Project, panelIds: ID[], base: string) {
+  const credits = projectCredits(project, panelIds);
+  if (credits.some((c) => c.attributionRequired)) downloadBlob(new Blob([creditsText(project.title, credits)], { type: 'text/plain' }), `${base}-CREDITS.txt`);
 }
 
 function ReaderPanel({ project, renderer, panelId }: { project: Project; renderer: RenderService; panelId: ID }) {
@@ -213,6 +252,7 @@ function WebtoonView({ store, renderer, chapterId, base, run, busy }: { store: E
               run('Rendering strips', async (signal, prog) => {
                 const r = await exportStrips(plans, panels.map((p) => p.gap), renderer.resources, opts, base, (d, t) => prog(d, t), signal);
                 downloadBlob(r.blob, r.filename);
+                exportCredits(project, panels.map((p) => p.id), base);
                 if (r.oversized.length) store.toast(`Exported, but file${r.oversized.length === 1 ? '' : 's'} ${r.oversized.join(', ')} exceed${r.oversized.length === 1 ? 's' : ''} the ${Math.round((opts.maxFileBytes ?? 0) / 1e6)} MB upload limit.`, 'error');
                 else store.toast(`Exported ${r.files} file${r.files === 1 ? '' : 's'} (${opts.width} px wide, slices ≤ ${opts.maxHeight} px): ${r.filename}`);
               })
@@ -419,6 +459,7 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
             onClick={() =>
               run('Rendering PDF', async (signal, prog) => {
                 downloadBlob(await exportPdf(project, layout, renderer.resources, prog, signal), `${base}.pdf`);
+                exportCredits(project, layout.pages.flatMap((pg) => pg.slots.map((s) => s.panelId)), base);
                 store.toast(`Exported ${layout.pages.length}-page PDF at ${t.ppi} PPI.`);
               })
             }
@@ -437,6 +478,7 @@ function PrintView({ store, renderer, chapterId, base, run, busy }: { store: Edi
                     const files: Record<string, Uint8Array> = {};
                     for (let i = 0; i < blobs.length; i++) files[`${base}-p${String(i + 1).padStart(3, '0')}.${f === 'png' ? 'png' : 'jpg'}`] = new Uint8Array(await blobs[i].arrayBuffer());
                     downloadBlob(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: 'application/zip' }), `${base}-pages.zip`);
+                    exportCredits(project, layout.pages.flatMap((pg) => pg.slots.map((s) => s.panelId)), base);
                   })
                 }
               >
