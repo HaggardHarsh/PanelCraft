@@ -13,7 +13,7 @@ function serviceWorker(): Plugin {
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
       const featured = FEATURED_KEYS.map((key) => CURATED.find((a) => a.key === key)!.image);
-      const artFiles = [...featured, ...HOME_ART.map((a) => a.thumb), '/art/CREDITS.txt', '/catalog/manifest.json'];
+      const artFiles = [...featured, ...HOME_ART.map((a) => a.image), '/art/CREDITS.txt', '/catalog/manifest.json'];
       const hash = createHash('sha256').update(files.sort().join('|'));
       for (const path of artFiles) hash.update(readFileSync('public' + path));
       const version = hash.digest('hex').slice(0, 12);

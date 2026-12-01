@@ -23,9 +23,9 @@ export function LetteringStudio({ onOpen, onError }: { onOpen: (panel: number, l
   return (
     <section className="lettering-studio" aria-label="Editable starter comic">
       <div className="lettering-desk">
-        <h1>
+        <h2>
           Before the <em>wave</em>
-        </h1>
+        </h2>
         <p>Rewrite a line in this three-panel comic. Open it in the editor to keep drawing.</p>
         <div className="lettering-input">
           <div className="line-tools">
@@ -116,48 +116,83 @@ function FormatMark({ preset, layout }: { preset: string; layout: string }) {
   );
 }
 
-export function HomeTools({
-  onFormat,
-  onCatalog,
-}: {
-  onFormat: (preset: string, layout: string) => void;
-  onCatalog: (category: CatalogCategory | 'all') => void;
-}) {
+type BrowseArt = (category: CatalogCategory | 'all', entryId?: string) => void;
+
+const artSections = [
+  ['background', 'Backgrounds'],
+  ['character', 'Characters'],
+  ['creature', 'Creatures'],
+  ['prop', 'Props'],
+  ['effect', 'Effects'],
+  ['lettering', 'Lettering'],
+  ['texture', 'Textures'],
+] as const;
+
+export function ArtWall({ onBrowse }: { onBrowse: BrowseArt }) {
   return (
-    <div className="home-tools">
-      <section aria-label="Format starters">
-        <h2>Start with a format</h2>
-        <div className="format-links">
-          {FORMATS.map((f) => (
-            <button key={f.preset} onClick={() => onFormat(f.preset, f.layout)}>
-              <span className="format-mark">
-                <FormatMark preset={f.preset} layout={f.layout} />
-              </span>
+    <section className="art-wall" aria-labelledby="wall-title">
+      <div className="wall-heading">
+        <h1 id="wall-title">
+          Artwork <em>library</em>
+        </h1>
+        <button className="wall-browse" onClick={() => onBrowse('all')}>
+          Browse all <ArrowUpRight size={17} />
+        </button>
+      </div>
+      <div className="wall-works">
+        {HOME_ART.map((piece) => (
+          <button
+            key={piece.id}
+            className="wall-work"
+            data-work={piece.id}
+            onClick={() => onBrowse(piece.category, piece.id)}
+            aria-label={`View ${piece.title} by ${piece.artist}`}
+          >
+            <img src={piece.image} alt="" />
+            <span className="work-caption">
+              <strong>{piece.title}</strong>
               <span>
-                <strong>{f.name}</strong>
-                <small>{f.detail}</small>
+                {piece.artist} · {piece.medium}
               </span>
-              <ChevronRight size={14} />
-            </button>
-          ))}
-        </div>
-      </section>
-      <section aria-label="Browse human-made artwork">
-        <div className="tools-heading">
-          <h2>Artwork library</h2>
-          <button onClick={() => onCatalog('all')}>
-            Browse all <ArrowUpRight size={14} />
+            </span>
+            <ArrowUpRight className="work-open" size={20} aria-hidden="true" />
           </button>
-        </div>
-        <div className="art-doors">
-          {HOME_ART.map((a) => (
-            <button key={a.category} onClick={() => onCatalog(a.category)}>
-              <img src={a.thumb} alt="" width={80} height={52} />
-              <strong>{a.label}</strong>
-            </button>
-          ))}
-        </div>
-      </section>
-    </div>
+        ))}
+      </div>
+      <nav className="wall-index" aria-label="Browse artwork by category">
+        {artSections.map(([category, label]) => (
+          <button key={category} onClick={() => onBrowse(category)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+    </section>
+  );
+}
+
+export function HomeTools({ onFormat, onLetter }: { onFormat: (preset: string, layout: string) => void; onLetter: () => void }) {
+  return (
+    <section className="home-tools" aria-label="Format starters">
+      <div className="tools-heading">
+        <h2>Start a comic</h2>
+        <button onClick={onLetter}>
+          Letter a comic <ChevronRight size={15} />
+        </button>
+      </div>
+      <div className="format-links">
+        {FORMATS.map((f) => (
+          <button key={f.preset} onClick={() => onFormat(f.preset, f.layout)}>
+            <span className="format-mark">
+              <FormatMark preset={f.preset} layout={f.layout} />
+            </span>
+            <span>
+              <strong>{f.name}</strong>
+              <small>{f.detail}</small>
+            </span>
+            <ChevronRight size={14} />
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

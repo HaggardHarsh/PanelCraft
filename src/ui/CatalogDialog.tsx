@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { catalogInsertCommands, downloadPack, entryArts, favorites, fetchArt, isPackOffline, loadManifest, thumbUrl, toggleFavorite } from '../catalog/client';
 import type { CatalogCategory, CatalogEntry, CatalogKitVariant, CatalogManifest } from '../catalog/types';
+import { HOME_ART } from '../assets/homeArt';
 import { Modal } from './common';
 
 const CATEGORY_LABEL: Record<CatalogCategory, string> = {
@@ -35,10 +36,12 @@ export function CatalogDialog({
 
 export function CatalogBrowser({
   initial,
+  initialEntry,
   onClose,
   editor,
 }: {
   initial?: CatalogCategory | 'all';
+  initialEntry?: string;
   onClose: () => void;
   editor?: { store: EditorStore; sceneId: string; panelId: string | null; keepOpen?: boolean };
 }) {
@@ -65,12 +68,13 @@ export function CatalogBrowser({
     loadManifest()
       .then(async (mm) => {
         setM(mm);
+        if (initialEntry) setPicked(mm.entries.find((entry) => entry.id === initialEntry) ?? null);
         const o: Record<string, boolean> = {};
         for (const p of mm.packs) o[p.id] = await isPackOffline(p.id);
         setOffline(o);
       })
       .catch((e) => setError(e instanceof Error ? e.message : String(e)));
-  }, []);
+  }, [initialEntry]);
 
   const genres = useMemo(() => [...new Set(m?.entries.flatMap((e) => e.genres) ?? [])].sort(), [m]);
   const styles = useMemo(() => [...new Set(m?.entries.map((e) => e.style) ?? [])].sort(), [m]);
@@ -118,6 +122,7 @@ export function CatalogBrowser({
     }
   };
 
+  const galleryImage = editor ? undefined : HOME_ART.find((piece) => piece.id === picked?.id)?.image;
   const src = picked && m ? m.sources[picked.sourceId] : null;
   return (
     <Modal
@@ -274,7 +279,7 @@ export function CatalogBrowser({
               {picked && src ? (
                 <div className="stack">
                   <div className={'large-preview' + (darkPreview ? ' dark' : '')}>
-                    <img src={thumbUrl(picked)} alt={picked.name} />
+                    <img src={galleryImage ?? thumbUrl(picked)} alt={picked.name} />
                   </div>
                   <button className="btn sm" aria-pressed={darkPreview} onClick={() => setDarkPreview(!darkPreview)}>
                     Dark preview background

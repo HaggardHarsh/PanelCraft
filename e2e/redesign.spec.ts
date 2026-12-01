@@ -4,6 +4,7 @@ import { watch } from './helpers';
 test('edit a featured balloon, reopen offline, then make a fresh copy', async ({ page, context }) => {
   const observed = watch(page);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Letter a comic' }).click();
   await page.getByRole('button', { name: /Edit this panel · 2/ }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#balloon-text')).toHaveValue('Do you hear that?');
@@ -20,6 +21,7 @@ test('edit a featured balloon, reopen offline, then make a fresh copy', async ({
   await expect(page.getByLabel('Dialogue for Fisher').first()).toHaveValue('A storm is coming.');
   await page.getByRole('button', { name: 'Back to projects' }).click();
   await expect(page.getByRole('heading', { name: 'Previous Projects' })).toBeVisible();
+  await page.getByRole('button', { name: 'Letter a comic' }).click();
   await page.getByRole('button', { name: /Edit this panel · 2/ }).click();
   await expect(page.locator('#balloon-text')).toHaveValue('Do you hear that?');
   expect(observed.errors).toEqual([]);
@@ -27,6 +29,7 @@ test('edit a featured balloon, reopen offline, then make a fresh copy', async ({
 
 test('page drawing, panel editing, archive and print share a single layout', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Letter a comic' }).click();
   await page.getByRole('button', { name: /Edit this panel · 2/ }).click();
   await page.getByRole('button', { name: 'Draw on Page' }).click();
   await expect(page.locator('.frame-mark')).toHaveCount(3);
@@ -60,6 +63,7 @@ test('page drawing, panel editing, archive and print share a single layout', asy
 
 test('catalog supports repeated scoped insertions and undo', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Letter a comic' }).click();
   await page.getByRole('button', { name: /Edit this panel · 1/ }).click();
   await page.getByRole('button', { name: 'Library', exact: true }).click();
   const d = page.getByRole('dialog', { name: 'Artwork catalog' });
@@ -103,6 +107,7 @@ test('a vertical Manhua has an editable episode and a phone reader', async ({ pa
 
 test('home lettering updates the preview and carries edits into the new comic', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Letter a comic' }).click();
   await page.getByLabel('Dialogue', { exact: true }).fill('The tide is turning.');
   await expect(page.locator('.spread-panel').nth(2)).toContainText('The tide is turning.');
   await page.getByRole('button', { name: 'Preview panel 1' }).click();
@@ -143,6 +148,7 @@ test('home shortcuts open the matching sample or browse artwork without creating
 test('previous projects shows the most recent three until expanded', async ({ page }) => {
   await page.goto('/');
   for (let i = 0; i < 4; i++) {
+    await page.getByRole('button', { name: 'Letter a comic' }).click();
     await page.getByRole('button', { name: 'Edit this comic' }).click();
     await page.getByRole('button', { name: 'Back to projects' }).click();
   }
@@ -152,4 +158,19 @@ test('previous projects shows the most recent three until expanded', async ({ pa
   await expect(previous.getByRole('listitem')).toHaveCount(4);
   await previous.getByRole('button', { name: 'Show fewer' }).click();
   await expect(previous.getByRole('listitem')).toHaveCount(3);
+});
+
+test('gallery pieces open their own catalog record and restore focus on close', async ({ page }) => {
+  await page.goto('/');
+  for (const [title, artist] of [['Swamp at sunset', 'JAP'], ['Dragon portrait', 'MetaShinryu'], ['Sudden shower', 'Utagawa Hiroshige']]) {
+    const opener = page.getByRole('button', { name: `View ${title} by ${artist}` });
+    await opener.click();
+    const details = page.getByLabel('Entry details');
+    await expect(details.getByRole('heading', { name: new RegExp(title) })).toBeVisible();
+    await expect(details).toContainText(artist);
+    await expect(details.getByRole('link', { name: /CC/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  }
+  await expect(page.getByRole('region', { name: 'Previous Projects' })).toContainText('No comics yet.');
 });

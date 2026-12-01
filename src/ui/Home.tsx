@@ -10,7 +10,7 @@ import { DemoGallery } from './DemoGallery';
 
 import { NewComicDialog } from './NewComicDialog';
 import { ComicCover } from './ComicCover';
-import { HomeTools, LetteringStudio } from './HomeStudio';
+import { ArtWall, HomeTools, LetteringStudio } from './HomeStudio';
 import { CatalogBrowser } from './CatalogDialog';
 import type { CatalogCategory } from '../catalog/types';
 type Row = Awaited<ReturnType<typeof listProjects>>[number];
@@ -30,7 +30,8 @@ export function Home(props: {
   assets: AssetStore;
 }) {
   const [chooser, setChooser] = useState<{ preset?: string; layout?: string } | null>(null);
-  const [catalog, setCatalog] = useState<CatalogCategory | 'all' | null>(null);
+  const [catalog, setCatalog] = useState<{ category: CatalogCategory | 'all'; entryId?: string } | null>(null);
+  const [lettering, setLettering] = useState(false);
   const [allProjects, setAllProjects] = useState(false);
   const [gallery, setGallery] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -93,8 +94,8 @@ export function Home(props: {
               if (f) props.onImport(f);
             }}
           />
-          <LetteringStudio onOpen={props.onFeatured} onError={setLoadError} />
-          <HomeTools onFormat={(preset, layout) => setChooser({ preset, layout })} onCatalog={setCatalog} />
+          <ArtWall onBrowse={(category, entryId) => setCatalog({ category, entryId })} />
+          <HomeTools onFormat={(preset, layout) => setChooser({ preset, layout })} onLetter={() => setLettering(true)} />
           {(props.error || loadError) && (
             <div className="notice error" role="alert" style={{ marginBottom: 16 }}>
               {props.error ?? loadError}
@@ -159,7 +160,18 @@ export function Home(props: {
         </main>
       </div>
       {chooser && <NewComicDialog initialPreset={chooser.preset} initialLayout={chooser.layout} onClose={() => setChooser(null)} onCreate={props.onNew} />}
-      {catalog && <CatalogBrowser initial={catalog} onClose={() => setCatalog(null)} />}
+      {lettering && (
+        <Modal title="Letter a comic" size="wide" onClose={() => setLettering(false)}>
+          <LetteringStudio
+            onOpen={props.onFeatured}
+            onError={(message) => {
+              setLettering(false);
+              setLoadError(message);
+            }}
+          />
+        </Modal>
+      )}
+      {catalog && <CatalogBrowser initial={catalog.category} initialEntry={catalog.entryId} onClose={() => setCatalog(null)} />}
       {confirm && (
         <Modal
           title={`Delete “${confirm.title}”?`}

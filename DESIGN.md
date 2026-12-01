@@ -63,7 +63,7 @@ components:
 
 ## Overview
 
-Artists can enter the studio by choosing a panel in a credited comic spread. Its lettering, cropping and gutters introduce the same decisions they will make on their own pages. Visitors can reletter the spread, start from a format, or browse credited artwork. Previous Projects shows the three most recent local comics in compact rows.
+The home gallery pairs a full-size oil landscape with a pencil study and a woodblock print. Each work opens its credited catalog record. Creators can start with a format or open the lettering exercise. Previous Projects shows the three most recent local comics in compact rows.
 
 ## Colors
 
