@@ -26,6 +26,7 @@ import {
 import { buildRenderPlan, pacingFlags } from '../render/plan';
 import { metrics } from '../render/service';
 import { NumberField, Slider } from './common';
+import { CharacterCrop } from './CharacterCrop';
 
 export interface InspectorActions {
   previewScene: (change: { sceneId: ID; characterId: ID; field: LookField; value: string }) => void;
@@ -736,22 +737,7 @@ function CharacterProps({ store, project, panelId, r, actions }: { store: Editor
       <NumberField label="X (scene)" value={inst.x} min={POSITION_MIN} max={POSITION_MAX} onCommit={(x) => setI({ x })} />
       <NumberField label="Y (feet)" value={inst.y} min={POSITION_MIN} max={POSITION_MAX} onCommit={(y) => setI({ y })} />
       <NumberField label="Scale" value={inst.scale} min={SCALE_MIN} max={SCALE_MAX} step={0.05} onCommit={(scale) => setI({ scale })} />
-      <div className="field">
-        <label htmlFor="crop">Crop</label>
-        <select
-          id="crop"
-          value={inst.crop ? (inst.crop.h < 0.5 ? 'head' : inst.crop.h < 0.8 ? 'bust' : 'custom') : 'none'}
-          onChange={(e) => {
-            const v = e.target.value;
-            setI({ crop: v === 'none' ? null : v === 'head' ? { x: 0, y: 0, w: 1, h: 0.42 } : { x: 0, y: 0, w: 1, h: 0.62 } });
-          }}
-        >
-          <option value="none">Full figure</option>
-          <option value="bust">Waist up</option>
-          <option value="head">Head and shoulders</option>
-          {inst.crop && inst.crop.h >= 0.8 && <option value="custom">Custom</option>}
-        </select>
-      </div>
+      <CharacterCrop key={inst.id} store={store} project={project} panelId={panelId} instance={inst} name={c.name} onChange={(crop) => setI({ crop })} />
       <div className="stack" style={{ marginTop: 8 }}>
         <button className="btn sm" onClick={() => actions.newVariation(c.id, { panelId, instanceId: inst.id })}>
           <Wand2 size={13} /> New variation of {c.name}…

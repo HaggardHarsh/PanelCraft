@@ -117,6 +117,16 @@ export interface PlanImage {
   role: 'background' | 'body' | 'head' | 'figure' | 'prop' | 'image';
 }
 
+export function figureBounds(items: PlanImage[]): Rect {
+  const [first, ...rest] = items;
+  const bounds = boundsOf(first.matrix, first.w, first.h);
+  return rest.reduce((rect, item) => unionRect(rect, boundsOf(item.matrix, item.w, item.h))!, bounds);
+}
+
+export function orientCrop(crop: Rect, mirrored: boolean): Rect {
+  return mirrored ? { ...crop, x: 1 - crop.x - crop.w } : crop;
+}
+
 export interface LayoutBubble {
   bubbleId: ID;
   lineId: ID;
@@ -435,7 +445,6 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
     const flip = (main.facing ?? 'right') !== inst.facing ? -1 : 1;
     const bodyM = mul(camM, mul(translate(inst.x, inst.y), mul(scaleM(flip * inst.scale, inst.scale), translate(-feet.x, -feet.y))));
     const items: PlanImage[] = [img(main, bodyM, c.artwork.kind === 'modular' ? 'body' : 'figure')];
-    let bounds = boundsOf(bodyM, main.width, main.height);
     const hand = (c.artwork.kind === 'figure' ? c.artwork.hand : undefined) ?? main.anchors.hand ?? { x: main.width * 0.75, y: main.height * 0.55 };
     handPoints.set(inst.characterId, applyMatrix(bodyM, hand));
     let headPoint = applyMatrix(bodyM, { x: main.width / 2, y: main.height * 0.12 });
@@ -445,17 +454,16 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
       const hn = head.anchors.neck ?? { x: head.width / 2, y: head.height };
       const headM = mul(bodyM, translate(neck.x - hn.x, neck.y - hn.y));
       items.push(img(head, headM, 'head'));
-      bounds = unionRect(bounds, boundsOf(headM, head.width, head.height))!;
       headPoint = applyMatrix(headM, { x: head.width / 2, y: head.height * 0.5 });
     }
     headPoints.set(inst.characterId, headPoint);
+    const bounds = figureBounds(items);
     let clipRect: Rect | null = null;
     if (inst.crop) {
-      const cr = inst.crop;
-      clipRect = boundsOf(mul(bodyM, translate(cr.x * main.width, cr.y * main.height)), cr.w * main.width, cr.h * main.height);
-      bounds = clipRect;
+      const cr = orientCrop(inst.crop, flip < 0);
+      clipRect = { x: bounds.x + cr.x * bounds.w, y: bounds.y + cr.y * bounds.h, w: cr.w * bounds.w, h: cr.h * bounds.h };
     }
-    charContent.set(inst.id, { content: { t: 'images', items, clipRect }, bounds });
+    charContent.set(inst.id, { content: { t: 'images', items, clipRect }, bounds: clipRect ?? bounds });
   }
 
   const propContent = new Map<ID, { content: PlanContent; bounds: Rect | null }>();
