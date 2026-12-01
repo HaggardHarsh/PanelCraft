@@ -8,6 +8,7 @@ import {
   EyeOff,
   FolderPlus,
   Image as ImageIcon,
+  ImagePlus,
   Layers as LayersIcon,
   Lock,
   MessageSquare,
@@ -37,7 +38,7 @@ const ICON: Record<Layer['kind'], ReactNode> = {
   group: <LayersIcon size={13} />,
 };
 
-export function LayersPanel({ store }: { store: EditorStore }) {
+export function LayersPanel({ store, onAddImages }: { store: EditorStore; onAddImages: () => void }) {
   const project = useEditor(store, (s) => s.project);
   const panelId = useEditor(store, (s) => s.panelId);
   const selection = useEditor(store, (s) => s.selection);
@@ -185,13 +186,14 @@ export function LayersPanel({ store }: { store: EditorStore }) {
   const canDelete = a && !['character', 'lettering', 'prop', 'background'].includes(a.kind);
   return (
     <div>
+      <div className="row" style={{ marginBottom: 6 }}>
+        <button className="btn sm" onClick={onAddImages}><ImagePlus size={14} /> Add image layer…</button>
+        <button className="btn sm" aria-label="New paint layer" onClick={() => addAbove(paintLayer(newId('ly'), `Paint ${Date.now() % 1000}`))}><Brush size={14} /> New paint layer</button>
+      </div>
       <ul className="layers" role="tree" aria-label="Layers (top first)" aria-multiselectable="true">
         {[...panel.layers].reverse().map((l) => row(l, 0))}
       </ul>
       <div className="layer-tools" role="toolbar" aria-label="Layer actions">
-        <button className="btn icon sm ghost" title="New paint layer" aria-label="New paint layer" onClick={() => addAbove(paintLayer(newId('ly'), `Paint ${Date.now() % 1000}`))}>
-          <Brush size={14} />
-        </button>
         <button className="btn icon sm ghost" title="New group" aria-label="New group" onClick={() => addAbove(groupLayer(newId('ly'), 'Group'))}>
           <FolderPlus size={14} />
         </button>

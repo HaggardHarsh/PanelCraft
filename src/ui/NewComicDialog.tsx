@@ -1,16 +1,30 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { layoutFrames, VERTICAL_PANELS, customTemplate, layoutName, PAGE_LAYOUTS, PRESETS, VERTICAL_LAYOUT, type CustomSize } from '../publish/presets';
+import { ChoiceTabs } from './ChoiceTabs';
 import { Modal } from './common';
 
 const FAMILIES = ['Manga', 'Manhwa / webtoon', 'Manhua', 'Western / custom'] as const;
+const familyChoices = FAMILIES.map((value) => ({ value, label: value }));
 const describe = (id: string) => (id === VERTICAL_LAYOUT.id ? VERTICAL_LAYOUT.description : PAGE_LAYOUTS.find((l) => l.id === id)?.description);
 
 /** New Comic: browse by manga / manhwa / manhua / western, pick the real format, then blank or a sample layout. */
-export function NewComicDialog({ onCreate, onClose }: { onCreate: (presetId: string, layoutId: string | null, custom?: CustomSize) => void; onClose: () => void }) {
-  const [family, setFamily] = useState<(typeof FAMILIES)[number]>('Manga');
-  const [picked, setPicked] = useState(PRESETS[0].id);
+export function NewComicDialog({
+  onCreate,
+  onClose,
+  initialPreset,
+  initialLayout,
+}: {
+  initialPreset?: string;
+  initialLayout?: string;
+  onCreate: (presetId: string, layoutId: string | null, custom?: CustomSize) => void;
+  onClose: () => void;
+}) {
+  const panelId = useId();
+  const first = PRESETS.find((p) => p.id === initialPreset) ?? PRESETS[0];
+  const [family, setFamily] = useState<(typeof FAMILIES)[number]>(first.family);
+  const [picked, setPicked] = useState(first.id);
   const preset = PRESETS.find((p) => p.id === picked)!;
-  const [layout, setLayout] = useState(preset.layouts[0]);
+  const [layout, setLayout] = useState(initialLayout && first.layouts.includes(initialLayout) ? initialLayout : first.layouts[0]);
   const [custom, setCustom] = useState<CustomSize>({ width: 180, height: 260, unit: 'mm', ppi: 300, bleed: 3, reading: 'ltr' });
   const pick = (id: string) => {
     const p = PRESETS.find((x) => x.id === id)!;
@@ -58,20 +72,17 @@ export function NewComicDialog({ onCreate, onClose }: { onCreate: (presetId: str
         </>
       }
     >
-      <div className="art-tabs" role="tablist" aria-label="Comic family">
-        {FAMILIES.map((f) => (
-          <button
-            key={f}
-            role="tab"
-            aria-selected={family === f}
-            className={`btn sm ${family === f ? 'primary' : ''}`}
-            onClick={() => (setFamily(f), pick(PRESETS.find((p) => p.family === f)!.id))}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-      <div className="preset-workbench">
+      <ChoiceTabs
+        label="Comic family"
+        panelId={panelId}
+        choices={familyChoices}
+        selected={family}
+        onSelect={(value) => {
+          setFamily(value);
+          pick(PRESETS.find((preset) => preset.family === value)!.id);
+        }}
+      />
+      <div className="preset-workbench" id={panelId} role="tabpanel" aria-label={family}>
         <div className="preset-options">
           <ul className="demo-grid" aria-label="Formats">
             {PRESETS.filter((p) => p.family === family).map((p) => (
@@ -136,7 +147,15 @@ export function NewComicDialog({ onCreate, onClose }: { onCreate: (presetId: str
               <rect width={width} height={height} fill="var(--proof-paper)" />
               {frames.map((frame, index) => (
                 <g key={index}>
-                  <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} fill="var(--proof-tint)" stroke="var(--proof-rule)" strokeWidth={width / 180} />
+                  <rect
+                    x={frame.x}
+                    y={frame.y}
+                    width={frame.w}
+                    height={frame.h}
+                    fill="var(--proof-tint)"
+                    stroke="var(--proof-rule)"
+                    strokeWidth={width / 180}
+                  />
                   <text
                     x={frame.x + frame.w / 2}
                     y={frame.y + frame.h / 2}

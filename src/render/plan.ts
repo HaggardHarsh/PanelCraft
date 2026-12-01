@@ -114,7 +114,18 @@ export interface PlanImage {
   matrix: Matrix;
   w: number;
   h: number;
+  source?: Rect;
   role: 'background' | 'body' | 'head' | 'figure' | 'prop' | 'image';
+}
+
+export function figureBounds(items: PlanImage[]): Rect {
+  const [first, ...rest] = items;
+  const bounds = boundsOf(first.matrix, first.w, first.h);
+  return rest.reduce((rect, item) => unionRect(rect, boundsOf(item.matrix, item.w, item.h))!, bounds);
+}
+
+export function orientCrop(crop: Rect, mirrored: boolean): Rect {
+  return mirrored ? { ...crop, x: 1 - crop.x - crop.w } : crop;
 }
 
 export interface LayoutBubble {
@@ -172,7 +183,7 @@ export interface PlanLayer {
 }
 
 export interface HitBox {
-  kind: 'character' | 'prop' | 'bubble' | 'image' | 'shape';
+  kind: 'character' | 'prop' | 'bubble' | 'image' | 'shape' | 'background';
   id: ID;
   layerId: ID;
   rect: Rect;
@@ -415,6 +426,15 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
     return { asset: asset.hash, matrix, w: asset.width, h: asset.height, role };
   };
 
+  function croppedImage(a: AssetMeta, matrix: Matrix, role: PlanImage['role'], crop?: Rect | null) {
+    const item = img(a, matrix, role);
+    if (!crop) return { item, bounds: boundsOf(matrix, a.width, a.height) };
+    const source = { x: crop.x * a.width, y: crop.y * a.height, w: crop.w * a.width, h: crop.h * a.height };
+    item.source = source;
+    const bounds = boundsOf(mul(matrix, translate(source.x, source.y)), source.w, source.h);
+    return { item, bounds };
+  }
+
   for (const c of r.characters) {
     const inst = c.instance;
     const feetAt = applyMatrix(camM, { x: inst.x, y: inst.y });
@@ -435,7 +455,6 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
     const flip = (main.facing ?? 'right') !== inst.facing ? -1 : 1;
     const bodyM = mul(camM, mul(translate(inst.x, inst.y), mul(scaleM(flip * inst.scale, inst.scale), translate(-feet.x, -feet.y))));
     const items: PlanImage[] = [img(main, bodyM, c.artwork.kind === 'modular' ? 'body' : 'figure')];
-    let bounds = boundsOf(bodyM, main.width, main.height);
     const hand = (c.artwork.kind === 'figure' ? c.artwork.hand : undefined) ?? main.anchors.hand ?? { x: main.width * 0.75, y: main.height * 0.55 };
     handPoints.set(inst.characterId, applyMatrix(bodyM, hand));
     let headPoint = applyMatrix(bodyM, { x: main.width / 2, y: main.height * 0.12 });
@@ -445,17 +464,16 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
       const hn = head.anchors.neck ?? { x: head.width / 2, y: head.height };
       const headM = mul(bodyM, translate(neck.x - hn.x, neck.y - hn.y));
       items.push(img(head, headM, 'head'));
-      bounds = unionRect(bounds, boundsOf(headM, head.width, head.height))!;
       headPoint = applyMatrix(headM, { x: head.width / 2, y: head.height * 0.5 });
     }
     headPoints.set(inst.characterId, headPoint);
+    const bounds = figureBounds(items);
     let clipRect: Rect | null = null;
     if (inst.crop) {
-      const cr = inst.crop;
-      clipRect = boundsOf(mul(bodyM, translate(cr.x * main.width, cr.y * main.height)), cr.w * main.width, cr.h * main.height);
-      bounds = clipRect;
+      const cr = orientCrop(inst.crop, flip < 0);
+      clipRect = { x: bounds.x + cr.x * bounds.w, y: bounds.y + cr.y * bounds.h, w: cr.w * bounds.w, h: cr.h * bounds.h };
     }
-    charContent.set(inst.id, { content: { t: 'images', items, clipRect }, bounds });
+    charContent.set(inst.id, { content: { t: 'images', items, clipRect }, bounds: clipRect ?? bounds });
   }
 
   const propContent = new Map<ID, { content: PlanContent; bounds: Rect | null }>();
@@ -480,7 +498,8 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
   const bubbleLayouts = new Map<ID, LayoutBubble>();
   for (const rb of r.bubbles) bubbleLayouts.set(rb.bubble.id, layoutBubble(rb, H, metrics, headPoints));
 
-  const build = (l: Layer): PlanLayer => {
+  const build = (l: Layer, ancestorsVisible: boolean): PlanLayer => {
+    const visible = ancestorsVisible && l.visible;
     const base = {
       id: l.id,
       name: l.name,
@@ -495,26 +514,43 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
     if (l.mask) for (const h of Object.values(l.mask.tiles)) usedTiles.add(h);
     switch (l.kind) {
       case 'background': {
-        const a = r.location?.backgroundAsset ? assets[r.location.backgroundAsset] : undefined;
+        const hash = l.asset ?? r.location?.backgroundAsset;
+        const a = hash && assets[hash];
         if (!a) return { ...base, content: { t: 'none' }, bounds: null };
-        const m = mul(camM, scaleM(SCENE_WIDTH / a.width, SCENE_HEIGHT / a.height));
-        return { ...base, content: { t: 'images', items: [img(a, m, 'background')], clipRect: null }, bounds: boundsOf(m, a.width, a.height) };
+        let m = mul(camM, scaleM(SCENE_WIDTH / a.width, SCENE_HEIGHT / a.height));
+        const cx = PANEL_WIDTH / 2, cy = H / 2;
+        if (l.asset || l.crop) {
+          const crop = l.crop ?? { x: 0, y: 0, w: 1, h: 1 };
+          const cover = Math.max(PANEL_WIDTH / (a.width * crop.w), H / (a.height * crop.h));
+          m = mul(translate(cx, cy), mul(scaleM(cover, cover), translate(-(crop.x + crop.w / 2) * a.width, -(crop.y + crop.h / 2) * a.height)));
+        }
+        if (l.scale !== undefined || l.x || l.y) {
+          const scale = l.scale ?? 1;
+          m = mul(translate(cx + (l.x ?? 0), cy + (l.y ?? 0)), mul(scaleM(scale, scale), mul(translate(-cx, -cy), m)));
+        }
+        const { item, bounds } = croppedImage(a, m, 'background', l.crop);
+        // Backdrops often cover more than the panel. Keep the handles on the visible artwork.
+        const x = Math.max(0, bounds.x), y = Math.max(0, bounds.y);
+        const w = Math.min(PANEL_WIDTH, bounds.x + bounds.w) - x;
+        const h = Math.min(H, bounds.y + bounds.h) - y;
+        if (visible && w > 0 && h > 0) hits.push({ kind: 'background', id: l.id, layerId: l.id, rect: { x, y, w, h } });
+        return { ...base, content: { t: 'images', items: [item], clipRect: null }, bounds };
       }
       case 'character': {
         const cc = charContent.get(l.instanceId) ?? { content: { t: 'none' } as PlanContent, bounds: null };
-        if (cc.bounds) hits.push({ kind: 'character', id: l.instanceId, layerId: l.id, rect: cc.bounds });
+        if (visible && cc.bounds) hits.push({ kind: 'character', id: l.instanceId, layerId: l.id, rect: cc.bounds });
         return { ...base, content: cc.content, bounds: cc.bounds, instanceId: l.instanceId };
       }
       case 'prop': {
         const pc = propContent.get(l.propId) ?? { content: { t: 'none' } as PlanContent, bounds: null };
-        if (pc.bounds) hits.push({ kind: 'prop', id: l.propId, layerId: l.id, rect: pc.bounds });
+        if (visible && pc.bounds) hits.push({ kind: 'prop', id: l.propId, layerId: l.id, rect: pc.bounds });
         return { ...base, content: pc.content, bounds: pc.bounds, propId: l.propId };
       }
       case 'lettering': {
         const b = bubbleLayouts.get(l.bubbleId);
         if (!b) return { ...base, content: { t: 'none' }, bounds: null };
         const rect = { x: b.x, y: b.y, w: b.w, h: b.h };
-        hits.push({ kind: 'bubble', id: l.bubbleId, layerId: l.id, rect });
+        if (visible) hits.push({ kind: 'bubble', id: l.bubbleId, layerId: l.id, rect });
         return { ...base, content: { t: 'lettering', bubble: b }, bounds: rect, bubbleId: l.bubbleId };
       }
       case 'paint': {
@@ -526,24 +562,24 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
         if (!a) return { ...base, content: { t: 'missing', rect: { x: 0, y: 0, w: 80, h: 80 }, label: 'Image missing' }, bounds: null };
         const local = mul(translate(l.x, l.y), mul(rotateM(l.rotation), mul(scaleM((l.flipX ? -1 : 1) * l.scale, l.scale), translate(-a.width / 2, -a.height / 2))));
         const m = l.space === 'scene' ? mul(camM, local) : local;
-        const bounds = boundsOf(m, a.width, a.height);
-        hits.push({ kind: 'image', id: l.id, layerId: l.id, rect: bounds });
-        return { ...base, content: { t: 'images', items: [img(a, m, 'image')], clipRect: null }, bounds };
+        const { item, bounds } = croppedImage(a, m, 'image', l.crop);
+        if (visible) hits.push({ kind: 'image', id: l.id, layerId: l.id, rect: bounds });
+        return { ...base, content: { t: 'images', items: [item], clipRect: null }, bounds };
       }
       case 'shape': {
         const bounds = shapeBounds(l.shape);
-        hits.push({ kind: 'shape', id: l.id, layerId: l.id, rect: bounds });
+        if (visible) hits.push({ kind: 'shape', id: l.id, layerId: l.id, rect: bounds });
         return { ...base, content: { t: 'shape', path: shapePath(l.shape), fill: l.shape.fill, stroke: l.shape.stroke, strokeWidth: l.shape.strokeWidth }, bounds };
       }
       case 'adjustment':
         return { ...base, content: { t: 'adjust', adjust: l.adjust }, bounds: null };
       case 'group': {
-        const children = l.children.map(build);
+        const children = l.children.map((child) => build(child, visible));
         return { ...base, content: { t: 'group', children }, bounds: children.reduce<Rect | null>((a, c) => unionRect(a, c.bounds), null) };
       }
     }
   };
-  const layers = r.panel.layers.map(build);
+  const layers = r.panel.layers.map((layer) => build(layer, true));
   return {
     panelId,
     width: PANEL_WIDTH,

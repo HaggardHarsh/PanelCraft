@@ -258,6 +258,28 @@ describe('character library', () => {
     expect(resolveInstance(u.project, u.project.panels[target.id].characters.at(-1)!, target.id).variant!.id).toBe(v1);
   });
 
+  it('crops the assembled head and body and mirrors asymmetric crops when facing changes', () => {
+    const p = demo();
+    const panelId = panels(p)[0].id;
+    const instanceId = mira(p, 0).id;
+    for (const facing of ['left', 'right'] as const) {
+      const placed = run(p, { type: 'setInstance', panelId, instanceId, patch: { facing, crop: null } });
+      const layerFor = (project: Project) => flattenLayers(buildRenderPlan(project, panelId, FIXTURE_METRICS).layers).find((l) => l.instanceId === instanceId)!;
+      const layer = layerFor(placed);
+      if (layer.content.t !== 'images' || !layer.bounds) throw new Error('Expected character artwork');
+      expect(layer.content.items.map((item) => item.role)).toEqual(['body', 'head']);
+      const bounds = layer.bounds;
+      const crop = { x: 0.1, y: 0, w: 0.5, h: 0.42 };
+      const cropped = layerFor(run(placed, { type: 'setInstance', panelId, instanceId, patch: { crop } }));
+      const mirrored = layer.content.items[0].matrix[0] < 0;
+      expect(cropped.bounds!.x).toBeCloseTo(bounds.x + bounds.w * (mirrored ? 0.4 : 0.1));
+      expect(cropped.bounds!.y).toBeCloseTo(bounds.y);
+      expect(cropped.bounds!.w).toBeCloseTo(bounds.w * crop.w);
+      expect(cropped.bounds!.h).toBeCloseTo(bounds.h * crop.h);
+      expect(cropped.content.t === 'images' && cropped.content.clipRect).toEqual(cropped.bounds);
+    }
+  });
+
   it('independent copies are detached paint layers and can be relinked', () => {
     const p = demo();
     const pid = panels(p)[0].id;

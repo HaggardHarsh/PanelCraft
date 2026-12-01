@@ -14,6 +14,7 @@ import bangers from '@fontsource/bangers/files/bangers-latin-400-normal.woff2?ur
 import patrick from '@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2?url';
 import './ui/styles.css';
 import './ui/studio-design.css';
+import './ui/home.css';
 import { App } from './app/App';
 import { registerWorkerFont } from './render/service';
 

@@ -262,7 +262,7 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
         </div>
       )}
       {t === 'balloon' && <span className="faint">Drag from a balloon to place its tail tip.</span>}
-      {t === 'move' && <><span className="faint desktop-tool-hint">Click to select, drag to move, Shift-click to add to the selection. Arrow keys nudge.</span><span className="touch-tool-hint">Tap to select. Drag to move.</span></>}
+      {t === 'move' && <><span className="faint desktop-tool-hint">Drag to move. Drag a selection corner to resize. Shift-click to multi-select. Arrow keys nudge.</span><span className="touch-tool-hint">Tap to select. Drag to move or drag a selection corner to resize.</span></>}
       <span className="spacer" />
       {panelId && raster && (
         <>

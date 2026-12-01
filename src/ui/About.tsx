@@ -16,11 +16,17 @@ export function AboutContent() {
         The <strong>Character Library</strong> is the heart of it. Draw a character once, save the original art and layers, and summon them in any chapter. Ask for a new pose or a changed feature and you get a draft built from <em>your</em> references. You review it, paint over it, and decide whether it is used once, saved to the library, or rolled out to selected panels. Nothing changes your comic without your approval.
       </p>
       <p className="faint small">
-        Projects and libraries live in this browser. “Download project” makes a portable backup. AI features run through this deployment's own server and only when you send something; manual drawing never needs it. Artwork: original PanelCraft art. Fonts: Comic Neue, Bangers, Patrick Hand (SIL Open Font License,{' '}
+        Projects and libraries live in this browser. Choose “Download project” in the editor to save a portable backup. Drawing works offline. AI requests go to the studio’s server when you send them.
+      </p>
+      <p className="small muted">
+        PanelCraft includes original artwork and pieces from credited artists. Each catalog entry lists its creator, source, and license.{' '}
+        <a href="/art/CREDITS.txt" target="_blank" rel="noreferrer">Homepage artwork credits</a>
+      </p>
+      <p className="small muted">
+        Comic Neue, Bangers, and Patrick Hand use the SIL Open Font License.{' '}
         <a href="/licenses/" target="_blank" rel="noreferrer">
-          license texts
+          Font licenses
         </a>
-        ).
       </p>
     </div>
   );

@@ -133,9 +133,14 @@ const shape = z.object({
   radius: z.number().min(0).max(400),
 });
 
+const artCrop = z.object({
+  x: num.min(0).max(1), y: num.min(0).max(1),
+  w: num.positive().max(1), h: num.positive().max(1),
+}).refine((r) => r.x + r.w <= 1.000001 && r.y + r.h <= 1.000001).nullable().optional();
+
 const layer: z.ZodType<Layer> = z.lazy(() =>
   z.discriminatedUnion('kind', [
-    z.object({ ...layerBase, kind: z.literal('background') }),
+    z.object({ ...layerBase, kind: z.literal('background'), asset: hash.optional(), scale: num.min(0.01).max(20).optional(), x: num.optional(), y: num.optional(), crop: artCrop }),
     z.object({ ...layerBase, kind: z.literal('character'), instanceId: id }),
     z.object({ ...layerBase, kind: z.literal('prop'), propId: id }),
     z.object({ ...layerBase, kind: z.literal('lettering'), bubbleId: id }),
@@ -150,6 +155,7 @@ const layer: z.ZodType<Layer> = z.lazy(() =>
       scale: z.number().min(0.01).max(20),
       rotation: z.number().min(-360).max(360),
       flipX: z.boolean(),
+      crop: artCrop,
     }),
     z.object({ ...layerBase, kind: z.literal('shape'), shape }),
     z.object({ ...layerBase, kind: z.literal('adjustment'), adjust: adjustment }),
@@ -515,7 +521,7 @@ export function checkReferences(p: Project): string[] {
       if (l.kind === 'character') layerRefs.instance.set(l.instanceId, (layerRefs.instance.get(l.instanceId) ?? 0) + 1);
       if (l.kind === 'lettering') layerRefs.bubble.set(l.bubbleId, (layerRefs.bubble.get(l.bubbleId) ?? 0) + 1);
       if (l.kind === 'prop') layerRefs.prop.set(l.propId, (layerRefs.prop.get(l.propId) ?? 0) + 1);
-      if (l.kind === 'image') asset(l.asset, `${where} image layer “${l.name}”`);
+      if (l.kind === 'image' || (l.kind === 'background' && l.asset)) asset(l.asset, `${where} image layer “${l.name}”`);
       if (l.kind === 'paint') paintLayers.set(l.id, l.detachedFrom);
     });
     if (backgrounds > 1) err(`${where} has more than one background layer.`);

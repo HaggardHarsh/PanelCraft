@@ -1,3 +1,4 @@
+import { openProjects } from './helpers';
 import { expect, test } from '@playwright/test';
 import { cpus, totalmem } from 'node:os';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { join } from 'node:path';
 test('performance: 100-panel project and a painted 4096 px panel', async ({ page, browserName }) => {
   test.setTimeout(300_000);
   await page.goto('/');
-  await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('button', { name: 'Start creating' }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('tab', { name: 'Manhwa / webtoon' }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode \(WEBTOON/ }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
@@ -51,12 +52,13 @@ test('performance: 100-panel project and a painted 4096 px panel', async ({ page
 
   // Painted panel at 4096 px wide (density 5.12 on a fresh project before painting).
   await page.getByRole('button', { name: 'Back to projects' }).click();
+  await openProjects(page);
   await page.getByRole('button', { name: 'Open Untitled comic' }).first().click();
   await page.getByRole('tab', { name: 'Write' }).click();
   const big = await page.evaluate(() => (window as unknown as { __pc: { panels: () => number } }).__pc.panels());
   console.log('panels in big project', big);
   await page.getByRole('button', { name: 'Back to projects' }).click();
-  await page.getByRole('button', { name: 'New comic' }).click();
+  await page.getByRole('button', { name: 'Start creating' }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('tab', { name: 'Manhwa / webtoon' }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: /Vertical episode \(WEBTOON/ }).click();
   await page.getByRole('dialog', { name: 'New comic' }).getByRole('button', { name: 'Start blank' }).click();
@@ -81,6 +83,7 @@ test('performance: 100-panel project and a painted 4096 px panel', async ({ page
   const rasterWidth = await page.evaluate(() => (window as unknown as { __pc?: { raster: () => number } }).__pc?.raster());
   // Export the 100-panel project as webtoon strips.
   await page.getByRole('button', { name: 'Back to projects' }).click();
+  await openProjects(page);
   await page.getByRole('button', { name: 'Open Untitled comic' }).nth(1).click();
   await page.getByRole('tab', { name: 'Publish' }).click();
   await page.getByRole('tab', { name: /Webtoon strips/ }).click();

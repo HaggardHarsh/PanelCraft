@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
+import { produce } from 'immer';
 import { useEditor, type EditorStore } from '../app/store';
 import { findLayerByInstance, newId } from '../domain/commands';
-import { artInsertIndex, findLayer, paintLayer } from '../domain/layers';
+import { artInsertIndex, findLayer, findLayerDraft, paintLayer } from '../domain/layers';
 import { resolvePanel } from '../domain/resolve';
-import { layerBase, rasterSize, SCENE_HEIGHT, type ID, type Layer, type Point, type Rect } from '../domain/types';
+import { layerBase, rasterSize, POSITION_MAX, POSITION_MIN, SCALE_MAX, SCALE_MIN, SCENE_HEIGHT, type Panel, type ID, type Layer, type Point, type Rect } from '../domain/types';
 import { BrushStroke } from '../draw/brush';
 import { fillRegion, gradient, sampleLayer, sampleVisible, screentone, surfaceFor } from '../draw/ops';
 import { selectionCanvas, selectionOutline, selectPolygon, selectRect, selectWand } from '../draw/selection';
@@ -18,7 +19,51 @@ interface Props {
   onStatus?: (s: string) => void;
 }
 
+const corners = [
+  { name: 'top-left', x: 0, y: 0 }, { name: 'top-right', x: 1, y: 0 },
+  { name: 'bottom-left', x: 0, y: 1 }, { name: 'bottom-right', x: 1, y: 1 },
+] as const;
+type Corner = (typeof corners)[number];
+
+type PlacementGesture = {
+  kind: 'placement';
+  pointerId: number;
+  panel: Panel;
+  target: 'character' | 'background' | 'image';
+  id: ID;
+  layerId: ID;
+  origin: Point & { scale: number };
+  start: Point;
+  cur: Point;
+  unitScale: number;
+  constrain: boolean;
+  resize?: { diagonal: Point; anchor: Point };
+};
+
+function placementAt(g: PlacementGesture, pointer: Point, constrain = g.constrain) {
+  const { origin } = g;
+  let dx = pointer.x - g.start.x;
+  let dy = pointer.y - g.start.y;
+  let scale = origin.scale;
+  if (g.resize) {
+    const { diagonal, anchor } = g.resize;
+    const factor = 1 + (dx * diagonal.x + dy * diagonal.y) / (diagonal.x ** 2 + diagonal.y ** 2);
+    const min = g.target === 'character' ? SCALE_MIN : 0.01;
+    const max = g.target === 'character' ? SCALE_MAX : 20;
+    scale = Math.max(min, Math.min(max, origin.scale * factor));
+    dx = (origin.x - anchor.x) * (scale / origin.scale - 1);
+    dy = (origin.y - anchor.y) * (scale / origin.scale - 1);
+  } else {
+    if (constrain) Math.abs(dx) > Math.abs(dy) ? (dy = 0) : (dx = 0);
+    dx /= g.unitScale;
+    dy /= g.unitScale;
+  }
+  const limit = (v: number) => g.target === 'background' ? v : Math.max(POSITION_MIN, Math.min(POSITION_MAX, v));
+  return { scale, x: limit(origin.x + dx), y: limit(origin.y + dy) };
+}
+
 type Gesture =
+  | PlacementGesture
   | { kind: 'pan'; sx: number; sy: number; ox: number; oy: number }
   | { kind: 'stroke'; stroke: BrushStroke; layerId: ID; target: 'pixels' | 'mask'; erase: boolean; surfacePromise: ReturnType<typeof surfaceFor>; last: Point; liveStarted?: boolean }
   | { kind: 'move'; hit: HitBox; start: Point; cur: Point }
@@ -48,7 +93,19 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
   const [hover, setHover] = useState<Point | null>(null);
   const [busy, setBusy] = useState(false);
   const panel = panelId ? project.panels[panelId] : null;
-  const plan = useMemo<RenderPlan | null>(() => (panelId && project.panels[panelId] ? buildRenderPlan(project, panelId, metrics()) : null), [project, panelId]);
+  const placement = gesture?.kind === 'placement' && gesture.panel === panel && tool.tool === 'move' &&
+    workspace === 'draw' && selection?.kind === 'layer' && selection.layerId === gesture.layerId && !selection.also.length ? gesture : null;
+  const plan = useMemo<RenderPlan | null>(() => {
+    if (!panel) return null;
+    if (!placement) return buildRenderPlan(project, panel.id, metrics());
+    const patch = placementAt(placement, placement.cur);
+    const preview = produce(panel, (draft) => {
+      const item = placement.target === 'character' ? draft.characters.find((c) => c.id === placement.id)
+        : findLayerDraft(draft.layers, placement.layerId)?.layer;
+      if (item) Object.assign(item, patch);
+    });
+    return buildRenderPlan({ ...project, panels: { ...project.panels, [panel.id]: preview } }, panel.id, metrics());
+  }, [project, panel, placement]);
   const raster = panel ? rasterSize(project, panel) : { w: 1600, h: 1200 };
   const density = project.canvas.density;
 
@@ -150,9 +207,35 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
   const selCanvas = useMemo(() => (pixelSel ? selectionCanvas(pixelSel) : null), [pixelSel]);
   const rasterPoint = (p: Point) => ({ x: p.x * density, y: p.y * density });
 
+  const startPlacement = (e: RPE, hit: HitBox, corner?: Corner) => {
+    if (!plan || !panel || busy || gesture || !e.isPrimary || e.button !== 0 || e.altKey) return;
+    const layer = findLayer(panel.layers, hit.layerId)?.layer;
+    if (!layer || (layer.kind !== 'background' && layer.kind !== 'image' && layer.kind !== 'character')) return;
+    const item = layer.kind === 'character' ? panel.characters.find((c) => c.id === hit.id) : layer;
+    if (!item) return;
+    const origin = { x: item.x ?? 0, y: item.y ?? 0, scale: item.scale ?? 1 };
+    const sceneSpace = layer.kind === 'character' || (layer.kind === 'image' && layer.space === 'scene');
+    const start = toPanel(e);
+    let resize: PlacementGesture['resize'];
+    if (corner) {
+      const { x, y, w, h } = hit.rect;
+      const fixed = { x: x + (1 - corner.x) * w, y: y + (1 - corner.y) * h };
+      let anchor = fixed;
+      if (sceneSpace) anchor = applyMatrix(invert(cameraM(plan)), fixed);
+      if (layer.kind === 'background') anchor = { x: fixed.x - plan.width / 2, y: fixed.y - plan.height / 2 };
+      resize = { anchor, diagonal: { x: (corner.x * 2 - 1) * w, y: (corner.y * 2 - 1) * h } };
+    }
+    e.stopPropagation();
+    e.preventDefault();
+    hostRef.current!.focus({ preventScroll: true });
+    hostRef.current!.setPointerCapture(e.pointerId);
+    setGesture({ kind: 'placement', pointerId: e.pointerId, panel, target: layer.kind, id: hit.id, layerId: layer.id,
+      start, cur: start, origin, unitScale: sceneSpace ? plan.camera.s : 1, constrain: e.shiftKey, resize });
+  };
+
   const onPointerDown = async (e: RPE<HTMLDivElement>) => {
     if (!plan || !panelId || !panel) return;
-    if (busy) return;
+    if (busy || gesture?.kind === 'placement') return;
     const p = toPanel(e);
     const t = tool.tool;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -237,9 +320,12 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       store.select({ kind: 'panel' });
       return;
     }
-    const layer = findLayer(panel.layers, hit.layerId)?.layer;
     store.selectLayer(hit.layerId, e.shiftKey);
-    if (layer?.locked) return;
+    if (!canTransform(panel.layers, hit.layerId)) return;
+    if (workspace === 'draw' && (hit.kind === 'background' || hit.kind === 'image') && !e.shiftKey) {
+      startPlacement(e, hit);
+      return;
+    }
     setGesture({ kind: 'move', hit, start: p, cur: p });
   };
 
@@ -254,7 +340,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
     const p = toPanel(e);
     setHover(p);
     const g = gesture;
-    if (!g) return;
+    if (!g || (g.kind === 'placement' && e.pointerId !== g.pointerId)) return;
     if (g.kind === 'pan') setOffset({ x: g.ox + e.clientX - g.sx, y: g.oy + e.clientY - g.sy });
     else if (g.kind === 'stroke') {
       const events = 'getCoalescedEvents' in e.nativeEvent ? e.nativeEvent.getCoalescedEvents() : [e.nativeEvent];
@@ -264,7 +350,8 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       }
       g.last = p;
       drawLive(g);
-    } else setGesture({ ...g, cur: p } as Gesture);
+    } else if (g.kind === 'placement') setGesture({ ...g, cur: p, constrain: e.shiftKey });
+    else setGesture({ ...g, cur: p } as Gesture);
   };
 
   /** Incremental live preview: only the region the stroke touched since the last frame is redrawn. */
@@ -301,6 +388,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
 
   const onPointerUp = async (e: RPE<HTMLDivElement>) => {
     const g = gesture;
+    if (g?.kind === 'placement' && e.pointerId !== g.pointerId) return;
     setGesture(null);
     if (!g || !panelId || !panel || !plan) return;
     const p = toPanel(e);
@@ -322,6 +410,14 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
         setBusy(false);
         liveRef.current?.getContext('2d')?.clearRect(0, 0, liveRef.current.width, liveRef.current.height);
       }
+      return;
+    }
+    if (g.kind === 'placement') {
+      if (!placement) return;
+      const patch = placementAt(g, p, e.shiftKey);
+      if (patch.scale === g.origin.scale && patch.x === g.origin.x && patch.y === g.origin.y) return;
+      if (g.target === 'character') store.dispatch({ type: 'setInstance', panelId, instanceId: g.id, patch });
+      else store.dispatch({ type: 'updateLayer', panelId, layerId: g.layerId, patch });
       return;
     }
     if (g.kind === 'move') {
@@ -403,6 +499,10 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
         const pl = panel.props[hit.id];
         store.dispatch({ type: 'setProp', panelId, propId: hit.id, patch: { x: Math.round(pl.x + dx / s), y: Math.round(pl.y + dy / s) } });
       }
+    } else if (hit.kind === 'background') {
+      const layer = findLayer(panel.layers, hit.layerId)?.layer;
+      if (layer?.kind === 'background') store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id,
+        patch: { x: (layer.x ?? 0) + dx, y: (layer.y ?? 0) + dy } });
     } else if (hit.kind === 'image') {
       const l = findLayer(panel.layers, hit.layerId)?.layer;
       if (l?.kind === 'image') {
@@ -433,7 +533,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       if (!d || !plan || !panel || selection?.kind !== 'layer' || e.ctrlKey || e.metaKey) return;
       if (t.closest('[role="tree"],[role="listbox"]')) return;
       const hit = plan.hits.find((h) => h.layerId === selection.layerId);
-      if (!hit) return;
+      if (!hit || !canTransform(panel.layers, hit.layerId)) return;
       e.preventDefault();
       const step = e.shiftKey ? 10 : 1;
       commitMove(hit, d[0] * step * (hit.kind === 'character' || hit.kind === 'prop' ? plan.camera.s : 1), d[1] * step * (hit.kind === 'character' || hit.kind === 'prop' ? plan.camera.s : 1), false);
@@ -456,6 +556,9 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
   const g = gesture;
   const moveOffset = (layerId: ID) => (g?.kind === 'move' && (g.hit.layerId === layerId || (selection?.kind === 'layer' && selection.also.includes(layerId))) ? { dx: g.cur.x - g.start.x, dy: g.cur.y - g.start.y } : null);
   const selectedIds = selection?.kind === 'layer' ? [selection.layerId, ...selection.also] : [];
+  const resizeHit = workspace === 'draw' && tool.tool === 'move' && (!g || !!placement) &&
+    (activeLayer?.kind === 'character' || activeLayer?.kind === 'background' || activeLayer?.kind === 'image') && selectedIds.length === 1 && canTransform(panel.layers, activeLayer.id)
+    ? plan.hits.find((hit) => hit.layerId === activeLayer.id && hit.rect.w > 0 && hit.rect.h > 0) : null;
   const cursor = tool.tool === 'hand' || g?.kind === 'pan' ? 'grab' : PAINT_TOOLS.includes(tool.tool) ? 'crosshair' : SELECTION_TOOLS.includes(tool.tool) || SHAPE_TOOLS.includes(tool.tool) ? 'crosshair' : tool.tool === 'zoom' ? 'zoom-in' : 'default';
   const brushPx = (tool.tool === 'eraser' ? tool.eraserSize : tool.brush.size) * zoom;
   const outline = pixelSel ? selectionOutline(pixelSel, Math.max(1, Math.round(density / Math.min(2, zoom)))) : null;
@@ -468,7 +571,9 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={() => {
+      onLostPointerCapture={(e) => { if (gesture?.kind === 'placement' && e.pointerId === gesture.pointerId) setGesture(null); }}
+      onPointerCancel={(e) => {
+        if (gesture?.kind === 'placement' && e.pointerId !== gesture.pointerId) return;
         setGesture(null);
         liveRef.current?.getContext('2d')?.clearRect(0, 0, 9999, 9999);
       }}
@@ -485,6 +590,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       }}
       style={{ cursor }}
       aria-label={`Canvas for panel. Tool: ${tool.tool}`}
+      tabIndex={-1}
       role="application"
     >
       <div className="canvas-frame" style={{ width: cssW, height: cssH, transform: embedded ? undefined : `translate(${offset.x}px, ${offset.y}px)` }}>
@@ -507,6 +613,22 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
             if (!sel && !mo) return null;
             const r = mo ? { ...h.rect, x: h.rect.x + mo.dx, y: h.rect.y + mo.dy } : h.rect;
             return <rect key={h.layerId} className="sel-box" x={r.x} y={r.y} width={r.w} height={r.h} />;
+          })}
+          {resizeHit && corners.map((corner) => {
+            const { x, y, w, h } = resizeHit.rect;
+            const cx = x + w * corner.x;
+            const cy = y + h * corner.y;
+            const size = 8 / zoom;
+            const target = Math.min(26 / zoom, w, h);
+            return (
+              <g key={corner.name} data-resize-corner={corner.name} className="artwork-resize-handle"
+                transform={`translate(${cx} ${cy})`} style={{ cursor: corner.x === corner.y ? 'nwse-resize' : 'nesw-resize' }}
+                onPointerDown={(e) => startPlacement(e, resizeHit, corner)}>
+                <title>Drag to resize {resizeHit.kind}</title>
+                <rect x={-target / 2} y={-target / 2} width={target} height={target} fill="transparent" />
+                <rect x={-size / 2} y={-size / 2} width={size} height={size} className="handle-mark" />
+              </g>
+            );
           })}
           {plan.bubbles.filter((b) => b.overflow).map((b) => (
             <g key={b.bubbleId} className="overflow-mark">
@@ -542,6 +664,16 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       {lasso && <div className="viewport-badge">Click to add points · double-click or Enter to close · Esc to cancel</div>}
     </div>
   );
+}
+
+function canTransform(layers: Layer[], id: ID): boolean {
+  let location = findLayer(layers, id);
+  while (location) {
+    if (!location.layer.visible || location.layer.locked) return false;
+    if (!location.parentId) return true;
+    location = findLayer(layers, location.parentId);
+  }
+  return false;
 }
 
 function cameraM(plan: RenderPlan) {

@@ -168,8 +168,8 @@ export function App() {
       assets={assets}
       onOpen={open}
       onNew={(preset, layout, custom) => openStore(createFromPreset(preset, layout, { custom }), null).set({ workspace: 'draw' })}
-      onFeatured={async (index) => {
-        const { project, blobs } = await buildFeatured();
+      onFeatured={async (index, lines) => {
+        const { project, blobs } = await buildFeatured(lines);
         assets.addAll(blobs);
         const editor = openStore(project, null);
         editor.set({ workspace: 'draw', drawView: 'panel' });

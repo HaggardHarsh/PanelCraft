@@ -1,8 +1,10 @@
 import { Download, Heart, Loader2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { catalogInsertCommands, downloadPack, entryArts, favorites, fetchArt, isPackOffline, loadManifest, thumbUrl, toggleFavorite } from '../catalog/client';
 import { isShareAlike, type CatalogCategory, type CatalogEntry, type CatalogKitVariant, type CatalogManifest } from '../catalog/types';
+import { HOME_ART } from '../assets/homeArt';
+import { ChoiceTabs } from './ChoiceTabs';
 import { Modal } from './common';
 
 const CATEGORY_LABEL: Record<CatalogCategory, string> = {
@@ -14,22 +16,46 @@ const CATEGORY_LABEL: Record<CatalogCategory, string> = {
   lettering: 'Balloons & SFX',
   texture: 'Paper & texture',
 };
+const categoryChoices = [
+  { value: 'all', label: 'All' },
+  { value: 'favorites', label: 'Favorites' },
+  ...(Object.keys(CATEGORY_LABEL) as CatalogCategory[]).map((value) => ({ value, label: CATEGORY_LABEL[value] })),
+] as const;
+
 const LICENSE_LABEL: Record<string, string> = { 'CC0-1.0': 'CC0 1.0', 'CC-BY-3.0': 'CC BY 3.0', 'CC-BY-4.0': 'CC BY 4.0', 'CC-BY-SA-3.0': 'CC BY-SA 3.0', 'CC-BY-SA-4.0': 'CC BY-SA 4.0', 'public-domain': 'Public domain' };
 
-/** Open artwork catalog: human-made art under CC0, CC BY or public domain, with its licence record. */
+/** Open artwork catalog: human-made art under CC0, CC BY, CC BY-SA or public domain, with its licence record. */
 export function CatalogDialog({
   store,
   initial,
   keepOpen,
+  backdropScope,
   onClose,
 }: {
   store: EditorStore;
   initial?: CatalogCategory | 'all';
   keepOpen?: boolean;
+  backdropScope?: 'scene' | 'panel' | 'layer';
   onClose: () => void;
 }) {
   const panelId = useEditor(store, (s) => s.panelId);
   const sceneId = useEditor(store, (s) => s.sceneId);
+  return <CatalogBrowser initial={initial} onClose={onClose} editor={{ store, sceneId, panelId, keepOpen, backdropScope }} />;
+}
+
+export function CatalogBrowser({
+  initial,
+  initialEntry,
+  onClose,
+  editor,
+}: {
+  initial?: CatalogCategory | 'all';
+  initialEntry?: string;
+  onClose: () => void;
+  editor?: { store: EditorStore; sceneId: string; panelId: string | null; backdropScope?: 'scene' | 'panel' | 'layer'; keepOpen?: boolean };
+}) {
+  const panelId = editor?.panelId;
+  const resultsId = useId();
   const [m, setM] = useState<CatalogManifest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -44,7 +70,7 @@ export function CatalogDialog({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [insertMessage, setInsertMessage] = useState('');
   const [darkPreview, setDarkPreview] = useState(false);
-  const [scope, setScope] = useState<'scene' | 'panel'>('scene');
+  const [scope, setScope] = useState<'scene' | 'panel' | 'layer'>(editor?.backdropScope ?? (panelId ? 'panel' : 'scene'));
   const [variant, setVariant] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [offline, setOffline] = useState<Record<string, boolean>>({});
@@ -53,12 +79,13 @@ export function CatalogDialog({
     loadManifest()
       .then(async (mm) => {
         setM(mm);
+        if (initialEntry) setPicked(mm.entries.find((entry) => entry.id === initialEntry) ?? null);
         const o: Record<string, boolean> = {};
         for (const p of mm.packs) o[p.id] = await isPackOffline(p.id);
         setOffline(o);
       })
       .catch((e) => setError(e instanceof Error ? e.message : String(e)));
-  }, []);
+  }, [initialEntry]);
 
   const genres = useMemo(() => [...new Set(m?.entries.flatMap((e) => e.genres) ?? [])].sort(), [m]);
   const styles = useMemo(() => [...new Set(m?.entries.map((e) => e.style) ?? [])].sort(), [m]);
@@ -85,16 +112,27 @@ export function CatalogDialog({
       setVariant(0);
     }
   }, [picked, shown]);
-  const needsPanel = picked && !['background', 'prop', 'character'].includes(picked.category);
+  const asImageLayer = editor?.backdropScope === 'layer';
+  const needsPanel = asImageLayer || picked && !['background', 'prop', 'character'].includes(picked.category);
   const insert = async () => {
-    if (!m || !picked) return;
+    if (!m || !picked || !editor) return;
+    const { store, sceneId, panelId, keepOpen } = editor;
     setBusy('insert');
     setError(null);
     try {
-      for (const a of entryArts(picked)) if (!store.assets.has(a.sha256)) store.assets.add(a.sha256, await fetchArt(a));
       const v: CatalogKitVariant | undefined = picked.kit?.variants[variant];
-      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope }, v);
+      const assets = asImageLayer ? [v?.art ?? picked.art ?? picked.kit!.variants[0].art] : entryArts(picked);
+      for (const a of assets) if (!store.assets.has(a.sha256)) store.assets.add(a.sha256, await fetchArt(a));
+      const { label, commands } = catalogInsertCommands(store.project, m, picked, { sceneId, panelId, backdropScope: scope, asImageLayer }, v);
       if (store.dispatch({ type: 'batch', label, commands }).ok) {
+        if (picked.category === 'background' && scope === 'panel' && panelId) store.selectBackground(panelId);
+        if (asImageLayer || (picked.category === 'background' && scope === 'layer')) {
+          const added = commands.find((command) => command.type === 'addLayer');
+          if (added && store.getState().panelId === added.panelId) {
+            store.selectLayer(added.layer.id);
+            if (asImageLayer) store.setTool({ tool: 'move' });
+          }
+        }
         store.toast(`${label}. Its licence record was copied into this comic.`);
         if (keepOpen) setInsertMessage(label + ' inserted');
         else onClose();
@@ -106,6 +144,7 @@ export function CatalogDialog({
     }
   };
 
+  const galleryImage = editor ? undefined : HOME_ART.find((piece) => piece.id === picked?.id)?.image;
   const src = picked && m ? m.sources[picked.sourceId] : null;
   return (
     <Modal
@@ -120,19 +159,23 @@ export function CatalogDialog({
             </span>
           )}
           <span className="small muted catalog-footnote" style={{ flex: 1 }}>
-            Open, human-made art (CC0, CC BY, CC BY-SA, public domain). Inserted art and its licence travel inside your comic and its .panelcraft file.
+            {editor
+              ? 'Catalog art uses CC0, CC BY, CC BY-SA, or public domain terms. Inserted art and its licence travel inside your comic and its .panelcraft file.'
+              : 'Save favorites here, then insert them from the library while drawing.'}
           </span>
           <button className="btn" onClick={onClose}>
             Close
           </button>
-          <button
-            className="btn primary"
-            disabled={!picked || !!busy || (!!needsPanel && !panelId)}
-            onClick={() => void insert()}
-            title={needsPanel && !panelId ? 'Select a panel first' : undefined}
-          >
-            {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} Insert
-          </button>
+          {editor && (
+            <button
+              className="btn primary"
+              disabled={!picked || !!busy || (!!needsPanel && !panelId)}
+              onClick={() => void insert()}
+              title={needsPanel && !panelId ? 'Select a panel first' : undefined}
+            >
+              {busy === 'insert' ? <Loader2 size={13} className="spin" /> : null} {asImageLayer ? 'Add image layer' : 'Insert'}
+            </button>
+          )}
         </>
       }
     >
@@ -189,13 +232,7 @@ export function CatalogDialog({
               <option value="mono">Monochrome</option>
             </select>
           </div>
-          <div className="art-tabs" role="tablist" aria-label="Category">
-            {(['all', 'favorites', ...Object.keys(CATEGORY_LABEL)] as const).map((c) => (
-              <button key={c} role="tab" aria-selected={cat === c} className={`btn sm ${cat === c ? 'primary' : ''}`} onClick={() => setCat(c as typeof cat)}>
-                {c === 'all' ? 'All' : c === 'favorites' ? 'Favorites' : CATEGORY_LABEL[c as CatalogCategory]}
-              </button>
-            ))}
-          </div>
+          <ChoiceTabs label="Category" panelId={resultsId} choices={categoryChoices} selected={cat} onSelect={setCat} />
           <p className="catalog-count small muted" role="status">
             {shown.length} of {m.entries.length} entries
           </p>
@@ -231,7 +268,7 @@ export function CatalogDialog({
               </div>
             ))}
           </details>
-          <div className="catalog-body">
+          <div className="catalog-body" id={resultsId} role="tabpanel" aria-label={categoryChoices.find((choice) => choice.value === cat)?.label}>
             <ul className="art-grid" aria-label="Catalog entries">
               {shown.map((e) => (
                 <li key={e.id}>
@@ -262,17 +299,18 @@ export function CatalogDialog({
               {picked && src ? (
                 <div className="stack">
                   <div className={'large-preview' + (darkPreview ? ' dark' : '')}>
-                    <img src={thumbUrl(picked)} alt={picked.name} />
+                    <img src={galleryImage ?? thumbUrl(picked)} alt={picked.name} />
                   </div>
                   <button className="btn sm" aria-pressed={darkPreview} onClick={() => setDarkPreview(!darkPreview)}>
                     Dark preview background
                   </button>
-                  {picked.category === 'background' && panelId && (
+                  {picked.category === 'background' && panelId && !asImageLayer && (
                     <label>
                       Apply backdrop to{' '}
                       <select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
                         <option value="scene">Whole scene</option>
                         <option value="panel">Selected panel</option>
+                        <option value="layer">New image layer</option>
                       </select>
                     </label>
                   )}
@@ -287,7 +325,7 @@ export function CatalogDialog({
                       <Heart size={13} fill={favs.has(picked.id) ? 'currentColor' : 'none'} />
                     </button>
                   </div>
-                  {picked.kit && (
+                  {editor && picked.kit && (
                     <div className="field">
                       <label htmlFor="cat-variant">{picked.kit.singlePose ? 'Expression (single pose)' : 'Pose and expression'}</label>
                       <select id="cat-variant" value={variant} onChange={(e) => setVariant(Number(e.target.value))}>

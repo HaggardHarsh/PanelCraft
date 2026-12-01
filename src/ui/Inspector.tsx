@@ -2,6 +2,7 @@ import { Link2Off, Sparkles, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { BUILTIN_STYLES } from '../domain/defaults';
+import type { LayerPatch } from '../domain/commands';
 import { findLayer } from '../domain/layers';
 import { evaluateContinuity, expectedPropHolder, lineages, lookOptions, resolvePanel, type LookSource, type ResolvedInstance } from '../domain/resolve';
 import {
@@ -26,6 +27,7 @@ import {
 import { buildRenderPlan, pacingFlags } from '../render/plan';
 import { metrics } from '../render/service';
 import { NumberField, Slider } from './common';
+import { CharacterCrop, ImageCrop } from './CharacterCrop';
 
 export interface InspectorActions {
   previewScene: (change: { sceneId: ID; characterId: ID; field: LookField; value: string }) => void;
@@ -35,7 +37,7 @@ export interface InspectorActions {
   detach: (panelId: ID, instanceId: ID) => void;
   newVariation: (characterId: ID, opts?: { panelId?: ID; instanceId?: ID }) => void;
   createCharacter: (from: 'layers' | 'crop' | 'import') => void;
-  browseArt: (initial?: 'backdrop' | 'effect' | 'overlay' | 'prop' | 'creature') => void;
+  browseArt: (initial?: 'backdrop' | 'effect' | 'overlay' | 'prop' | 'creature', scope?: 'scene' | 'panel') => void;
 }
 
 const SOURCE_LABEL: Record<LookSource, string> = { override: 'this panel', continuity: 'story event', scene: 'scene default', character: 'character default' };
@@ -164,7 +166,7 @@ function PanelProps({ store, project, panelId, actions }: { store: EditorStore; 
             Duplicate
           </button>
           <button className="btn sm danger" onClick={() => actions.deletePanel(panelId)}>
-            Delete…
+            Delete panel…
           </button>
         </div>
       </div>
@@ -242,7 +244,7 @@ export function SceneProps({ store, project, sceneId, actions }: { store: Editor
           <input type="checkbox" checked={allAtLocation} onChange={(e) => setAllAtLocation(e.target.checked)} /> Backdrop changes apply to all {sharedWith + 1} scenes at this location
         </label>
       )}
-      <button className="btn sm" style={{ alignSelf: 'flex-start', marginBottom: 6 }} onClick={() => actions.browseArt('backdrop')}>
+      <button className="btn sm" style={{ alignSelf: 'flex-start', marginBottom: 6 }} onClick={() => actions.browseArt('backdrop', 'scene')}>
         Browse backdrops…
       </button>
       {Object.values(project.props).map((pr) => (
@@ -447,13 +449,14 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
     );
   }
   if (layer.kind === 'image') {
-    const up = (patch: Record<string, number | boolean>) => store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id, patch });
+    const up = (patch: LayerPatch) => store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id, patch });
     return (
       <div className="section">
         <div className="section-title">Image · {project.assets[layer.asset]?.name}</div>
         <NumberField label="X" value={layer.x} min={POSITION_MIN} max={POSITION_MAX} onCommit={(x) => up({ x })} />
         <NumberField label="Y" value={layer.y} min={POSITION_MIN} max={POSITION_MAX} onCommit={(y) => up({ y })} />
         <NumberField label="Scale" value={layer.scale} min={0.01} max={20} step={0.05} onCommit={(scale) => up({ scale })} />
+        {project.assets[layer.asset] && <ImageCrop store={store} asset={project.assets[layer.asset]} crop={layer.crop} onChange={(crop) => up({ crop })} />}
         <NumberField label="Rotation" value={layer.rotation} min={-360} max={360} suffix="°" onCommit={(rotation) => up({ rotation })} />
         <div className="field">
           <label htmlFor="img-flip">Flip</label>
@@ -510,11 +513,31 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
     );
   }
   if (layer.kind === 'background') {
+    const hash = layer.asset ?? r.location?.backgroundAsset;
+    const asset = hash ? project.assets[hash] : null;
+    const up = (patch: LayerPatch) => store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id, patch });
     return (
       <div className="section">
-        <div className="section-title">Background</div>
-        <p className="faint small">The backdrop comes from the scene's location. Change it under Scene below.</p>
-        <SceneProps store={store} project={project} sceneId={r.scene.id} actions={actions} />
+        <div className="section-title">Panel background</div>
+        <div className="field">
+          <label htmlFor="panel-backdrop">Artwork</label>
+          <select id="panel-backdrop" value={layer.asset ?? ''} onChange={(e) => store.dispatch({ type: 'setPanelBackdrop', panelId, asset: e.target.value || null })}>
+            <option value="">Use scene backdrop</option>
+            {Object.values(project.assets).filter((a) => a.role === 'background' || a.hash === layer.asset).map((a) => <option key={a.hash} value={a.hash}>{a.name}</option>)}
+          </select>
+        </div>
+        {asset && <>
+          <Slider label="Zoom" min={0.05} max={Math.max(4, layer.scale ?? 1)} step={0.01} value={layer.scale ?? 1}
+            format={(scale) => Math.round(scale * 100) + '%'}
+            onChange={(scale) => store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id, patch: { scale } }, { groupKey: 'backdrop-zoom-' + layer.id })}
+            onCommit={() => store.endTypingGroup()} />
+          <NumberField label="Scale" value={layer.scale ?? 1} min={0.01} max={20} step={0.05} onCommit={(scale) => up({ scale })} />
+          <NumberField label="Offset X" value={layer.x ?? 0} min={-8000} max={8000} onCommit={(x) => up({ x })} />
+          <NumberField label="Offset Y" value={layer.y ?? 0} min={-8000} max={8000} onCommit={(y) => up({ y })} />
+          <ImageCrop store={store} asset={asset} crop={layer.crop} onChange={(crop) => up({ crop })} />
+        </>}
+        <p className="muted small">Edits here apply to this panel.</p>
+        <button className="btn sm" onClick={() => actions.browseArt('backdrop', 'panel')}>Choose panel background…</button>
       </div>
     );
   }
@@ -736,22 +759,7 @@ function CharacterProps({ store, project, panelId, r, actions }: { store: Editor
       <NumberField label="X (scene)" value={inst.x} min={POSITION_MIN} max={POSITION_MAX} onCommit={(x) => setI({ x })} />
       <NumberField label="Y (feet)" value={inst.y} min={POSITION_MIN} max={POSITION_MAX} onCommit={(y) => setI({ y })} />
       <NumberField label="Scale" value={inst.scale} min={SCALE_MIN} max={SCALE_MAX} step={0.05} onCommit={(scale) => setI({ scale })} />
-      <div className="field">
-        <label htmlFor="crop">Crop</label>
-        <select
-          id="crop"
-          value={inst.crop ? (inst.crop.h < 0.5 ? 'head' : inst.crop.h < 0.8 ? 'bust' : 'custom') : 'none'}
-          onChange={(e) => {
-            const v = e.target.value;
-            setI({ crop: v === 'none' ? null : v === 'head' ? { x: 0, y: 0, w: 1, h: 0.42 } : { x: 0, y: 0, w: 1, h: 0.62 } });
-          }}
-        >
-          <option value="none">Full figure</option>
-          <option value="bust">Waist up</option>
-          <option value="head">Head and shoulders</option>
-          {inst.crop && inst.crop.h >= 0.8 && <option value="custom">Custom</option>}
-        </select>
-      </div>
+      <CharacterCrop key={inst.id} store={store} project={project} panelId={panelId} instance={inst} name={c.name} onChange={(crop) => setI({ crop })} />
       <div className="stack" style={{ marginTop: 8 }}>
         <button className="btn sm" onClick={() => actions.newVariation(c.id, { panelId, instanceId: inst.id })}>
           <Wand2 size={13} /> New variation of {c.name}…

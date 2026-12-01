@@ -1,6 +1,6 @@
 import { produce, type Draft as ImmerDraft } from 'immer';
 import { DEFAULT_STYLE_FOR } from './defaults';
-import { artInsertIndex, clone, cloneLayers, containsLayer, findLayer } from './layers';
+import { artInsertIndex, clone, cloneLayers, containsLayer, findLayer, findLayerWhere } from './layers';
 import { validateProject } from './schema';
 import {
   expectedStateDiff,
@@ -64,6 +64,7 @@ export type LayerPatch = Partial<{
   mask: Layer['mask'];
   effects: Layer['effects'];
   collapsed: boolean;
+  crop: Rect | null;
   // image
   x: number;
   y: number;
@@ -158,6 +159,7 @@ export type Command =
   | { type: 'updateProp'; propId: ID; patch: Partial<{ name: string; asset: string | null }> }
   | { type: 'addLocation'; name: string; backgroundAsset: string | null; id?: ID }
   | { type: 'updateLocation'; locationId: ID; patch: Partial<{ name: string; backgroundAsset: string | null }> }
+  | { type: 'setPanelBackdrop'; panelId: ID; asset: string | null }
   /**
    * Change a scene's backdrop. 'scene' never changes other scenes: a location shared with other scenes
    * is split off into a copy for this scene. 'location' changes every scene at the scene's location.
@@ -777,6 +779,12 @@ function apply(d: D, cmd: Command): string {
       for (const k of common) if (p[k] !== undefined) (layer as unknown as Record<string, unknown>)[k] = clone(p[k]);
       if (layer.kind === 'group' && p.collapsed !== undefined) layer.collapsed = p.collapsed;
       if (layer.kind === 'image') for (const k of ['x', 'y', 'scale', 'rotation', 'flipX'] as const) if (p[k] !== undefined) (layer as unknown as Record<string, unknown>)[k] = p[k];
+      if (layer.kind === 'background') {
+        if (p.scale !== undefined) layer.scale = p.scale;
+        if (p.x !== undefined) layer.x = p.x;
+        if (p.y !== undefined) layer.y = p.y;
+      }
+      if ((layer.kind === 'image' || layer.kind === 'background') && p.crop !== undefined) layer.crop = clone(p.crop);
       if (layer.kind === 'shape' && p.shape) layer.shape = clone(p.shape);
       if (layer.kind === 'adjustment' && p.adjust) {
         if (p.adjust.type !== layer.adjust.type) fail('Add a new adjustment layer to change its type.');
@@ -966,6 +974,23 @@ function apply(d: D, cmd: Command): string {
       const id = cmd.id ?? newId('loc');
       d.locations[id] = { id, name: cmd.name.trim() || 'Location', backgroundAsset: cmd.backgroundAsset };
       return 'Add location';
+    }
+    case 'setPanelBackdrop': {
+      const panel = panelOf(d, cmd.panelId);
+      let bg = findLayerWhere(panel.layers, (l) => l.kind === 'background');
+      if (!bg) {
+        bg = { ...layerBase(newId('ly'), 'Background'), kind: 'background' };
+        panel.layers.unshift(bg);
+      }
+      if (bg.kind !== 'background') return fail('Select a background layer.');
+      if (cmd.asset) bg.asset = cmd.asset;
+      else delete bg.asset;
+      delete bg.crop;
+      delete bg.scale;
+      delete bg.x;
+      delete bg.y;
+      bg.visible = true;
+      return 'Change panel background';
     }
     case 'setSceneBackdrop': {
       const scene = sceneOf(d, cmd.sceneId);

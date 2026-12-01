@@ -134,7 +134,7 @@ const KIND_OPTS: { value: LineKind; label: string }[] = [
   { value: 'sfx', label: 'SFX' },
 ];
 
-export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog, onResizePanel }: { onResizePanel?: (panelId: ID) => void; store: EditorStore; onImport: () => void; onRemoveLine: (lineId: ID) => void; onCatalog?: () => void }) {
+export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog, onResizePanel, onDeletePanel }: { onDeletePanel: (panelId: ID) => void; onResizePanel?: (panelId: ID) => void; store: EditorStore; onImport: () => void; onRemoveLine: (lineId: ID) => void; onCatalog?: () => void }) {
   const project = useEditor(store, (s) => s.project);
   const sceneId = useEditor(store, (s) => s.sceneId);
   const panelId = useEditor(store, (s) => s.panelId);
@@ -207,8 +207,8 @@ export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog, onResiz
         </div>
         <span className="spacer" />
         {onCatalog && (
-          <button className="btn sm" onClick={onCatalog} title="Set this scene's backdrop from the open artwork catalog">
-            <ImageIcon size={13} /> Scene backdrop
+          <button className="btn sm" onClick={onCatalog} title={panelId ? "Choose a background for the selected panel" : "Choose a scene backdrop"}>
+            <ImageIcon size={13} /> {panelId ? 'Panel background' : 'Scene backdrop'}
           </button>
         )}
         <button className="btn sm" onClick={() => setTemplates(true)} title="Add a set of storyboard panels">
@@ -257,6 +257,9 @@ export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog, onResiz
               </button>
               <button className="btn icon sm ghost" aria-label={`Move panel ${i + 1} down`} disabled={i === scene.beatIds.length - 1} onClick={() => store.dispatch({ type: 'movePanel', panelId: beat.panelId, toIndex: i + 1 })}>
                 <ChevronDown size={12} />
+              </button>
+              <button className="btn icon sm ghost danger" aria-label={`Delete panel ${i + 1}`} title="Delete panel" onClick={() => onDeletePanel(beat.panelId)}>
+                <Trash2 size={13} />
               </button>
             </div>
             {beat.panelId === panelId && onResizePanel && (

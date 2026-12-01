@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { executeCommand, firstSceneId, type Command, type CommandResult } from '../domain/commands';
 import { closeGroup, emptyHistory, record, redo, undo, type History } from '../domain/history';
-import { findLayer } from '../domain/layers';
+import { findLayer, findLayerWhere } from '../domain/layers';
 import { locatePanel } from '../domain/resolve';
 import type { ID, Project } from '../domain/types';
 import { blobHashes, logError, newSession, ProjectDeletedError, saveProject, SaveConflictError, storeBlobs } from '../persistence/db';
@@ -251,9 +251,11 @@ export class EditorStore {
     let { panelId, selection, sceneId } = this.state;
     if (!project.scenes[sceneId]) sceneId = firstSceneId(project);
     if (panelId && !project.panels[panelId]) {
-      const first = project.scenes[sceneId].beatIds[0];
-      panelId = first ? project.beats[first].panelId : null;
-      selection = null;
+      const previous = locatePanel(this.state.project, panelId);
+      const beats = project.scenes[sceneId].beatIds;
+      const neighbor = beats[Math.min(previous?.sceneId === sceneId ? previous.index : 0, beats.length - 1)];
+      panelId = neighbor ? project.beats[neighbor].panelId : null;
+      selection = panelId ? { kind: 'panel' } : null;
     }
     if (!panelId && project.scenes[sceneId].beatIds.length) {
       panelId = project.beats[project.scenes[sceneId].beatIds[0]].panelId;
@@ -303,6 +305,12 @@ export class EditorStore {
   select(selection: Selection) {
     this.set({ selection, maskEdit: selection?.kind === 'layer' ? this.state.maskEdit : false });
   }
+  selectBackground(panelId: ID) {
+    const panel = this.project.panels[panelId];
+    const bg = panel && findLayerWhere(panel.layers, (layer) => layer.kind === 'background');
+    if (bg && this.state.panelId === panelId) this.selectLayer(bg.id);
+  }
+
   selectLayer(layerId: ID, additive = false) {
     const cur = this.state.selection;
     if (additive && cur?.kind === 'layer' && cur.layerId !== layerId) {

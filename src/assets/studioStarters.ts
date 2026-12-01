@@ -46,7 +46,7 @@ function apply(project: Project, command: Command) {
   return result.project;
 }
 
-export async function buildFeatured() {
+export async function buildFeatured(lines = FEATURE_LINES) {
   let project = createFromPreset('manga-b5', null, { title: FEATURE_TITLE });
   for (let i = 0; i < FEATURED_KEYS.length; i++) project = apply(project, { type: 'insertBeat', sceneId: 'sc_1', index: i, height: 600 });
   const layout = autoLayout(project, 'ch_1', project.output.page!, [1, 2], FEATURE_TITLE);
@@ -84,7 +84,7 @@ export async function buildFeatured() {
       {
         type: 'addLine',
         beatId: beat.id,
-        line: index ? { kind: 'dialogue', speakerId, text: FEATURE_LINES[index] } : { kind: 'caption', text: FEATURE_LINES[index] },
+        line: index ? { kind: 'dialogue', speakerId, text: lines[index] } : { kind: 'caption', text: lines[index] },
       },
     );
     project = apply(project, { type: 'batch', label: 'Prepare starter panel', commands });

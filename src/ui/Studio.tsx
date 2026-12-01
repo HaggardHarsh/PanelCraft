@@ -35,7 +35,7 @@ import { Inspector, type InspectorActions } from './Inspector';
 import { LayersPanel } from './LayersPanel';
 import { EpisodeDrawing } from './EpisodeDrawing';
 import { creditsText, projectCredits } from '../catalog/client';
-import { ResizableWorkspace } from './ResizableWorkspace';
+import { ResizableWorkspace, LayersDock } from './ResizableWorkspace';
 import { PanelSizeDialog } from './PanelSizeDialog';
 import { Publish } from './Publish';
 import { ScriptSuggestDialog } from './suggest';
@@ -58,9 +58,9 @@ type DialogState =
   | { kind: 'resolve'; issueId: string }
   | { kind: 'continuity' }
   | { kind: 'split'; lineId: ID }
-  | { kind: 'asset' }
+  | { kind: 'asset'; imagesOnly?: boolean }
   | { kind: 'art'; initial?: ArtKind }
-  | { kind: 'catalog'; initial?: CatalogCategory; keepOpen?: boolean }
+  | { kind: 'catalog'; initial?: CatalogCategory; backdropScope?: 'panel' | 'scene' | 'layer'; keepOpen?: boolean }
   | { kind: 'about' }
   | { kind: 'create'; source: CreateSource; target: CreateTarget }
   | { kind: 'sheet'; characterId: ID }
@@ -163,7 +163,7 @@ export function Studio({
     deletePanel: (id) => setDialog({ kind: 'deletePanel', panelId: id }),
     split: (lineId) => setDialog({ kind: 'split', lineId }),
     resolveIssue: (issueId) => setDialog({ kind: 'resolve', issueId }),
-    browseArt: (initial) => setDialog(initial === 'backdrop' ? { kind: 'catalog', initial: 'background' } : { kind: 'art', initial }),
+    browseArt: (initial, backdropScope) => setDialog(initial === 'backdrop' ? { kind: 'catalog', initial: 'background', backdropScope } : { kind: 'art', initial }),
     detach: (pid, instanceId) => void detach(pid, instanceId),
     newVariation: (characterId, opts) =>
       setDialog({
@@ -318,7 +318,7 @@ export function Studio({
           );
         return;
       }
-      if (dialogOpen.current || isTextTarget(e.target)) return;
+      if (dialogOpen.current || isTextTarget(e.target) || (e.target instanceof Element && e.target.closest('[role="dialog"]'))) return;
       if (mod && k === 'z') {
         e.preventDefault();
         e.shiftKey ? store.redo() : store.undo();
@@ -334,6 +334,12 @@ export function Studio({
       } else if (mod && k === 'j' && store.getState().workspace === 'draw') {
         e.preventDefault();
         void onSelectionAction('copy').then(() => onSelectionAction('paste'));
+      } else if (e.key === 'Delete' && !mod && store.getState().workspace !== 'publish' && store.getState().selection?.kind === 'panel' && !store.getState().pixelSelection) {
+        const id = store.getState().panelId;
+        if (id) {
+          e.preventDefault();
+          setDialog({ kind: 'deletePanel', panelId: id });
+        }
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && store.getState().workspace === 'draw') {
         const s = store.getState();
         if (s.pixelSelection) {
@@ -392,6 +398,7 @@ export function Studio({
           {issues.some((x) => x.panelId === pid) && <span className="warn-dot" title="Continuity warning" />}
         </button>
       ))}
+      {panelId && <button className="btn sm" onClick={() => actions.deletePanel(panelId)} aria-label="Delete selected panel">Delete panel…</button>}
       <button
         className="film-add"
         aria-label="Add panel"
@@ -731,6 +738,7 @@ export function Studio({
             </aside>
             <section className="script-col" aria-label="Script">
               <ScriptEditor
+                onDeletePanel={actions.deletePanel}
                 onResizePanel={(id) => setDialog({ kind: 'panelSize', panelId: id })}
                 store={store}
                 onImport={() => setDialog({ kind: 'import' })}
@@ -771,6 +779,7 @@ export function Studio({
                   <CastDrawer store={store} actions={castActions} />
                 ) : (
                   <ScriptEditor
+                    onDeletePanel={actions.deletePanel}
                     store={store}
                     onImport={() => setDialog({ kind: 'import' })}
                     onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })}
@@ -780,15 +789,7 @@ export function Studio({
               </div>
             </aside>
             {stage}
-            <aside className="dock right" aria-label="Layers and properties">
-              <div className="dock-body" style={{ flex: '0 1 46%', borderBottom: '1px solid var(--line)' }}>
-                <div className="section-title">Layers</div>
-                <LayersPanel store={store} />
-              </div>
-              <div className="dock-body">
-                <Inspector store={store} actions={actions} />
-              </div>
-            </aside>
+            <LayersDock layers={<LayersPanel store={store} onAddImages={() => setDialog({ kind: 'asset', imagesOnly: true })} />} properties={<Inspector store={store} actions={actions} />} />
           </ResizableWorkspace>
         )}
         {workspace === 'publish' && <Publish store={store} renderer={renderer} />}
@@ -858,8 +859,9 @@ export function Studio({
         <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />
       )}
       {dialog?.kind === 'split' && <SplitDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'asset' && <AssetDialog store={store} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'catalog' && <CatalogDialog store={store} keepOpen={dialog.keepOpen} initial={dialog.initial} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'asset' && <AssetDialog store={store} imagesOnly={dialog.imagesOnly} onClose={() => setDialog(null)}
+        onCatalog={() => setDialog({ kind: 'catalog', initial: 'background', backdropScope: 'layer', keepOpen: true })} />}
+      {dialog?.kind === 'catalog' && <CatalogDialog store={store} backdropScope={dialog.backdropScope} keepOpen={dialog.keepOpen} initial={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'art' && <ArtLibraryDialog store={store} initialKind={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'about' && <AboutDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === 'create' && <CreateCharacterDialog store={store} source={dialog.source} target={dialog.target} onClose={() => setDialog(null)} />}

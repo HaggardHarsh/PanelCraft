@@ -107,7 +107,7 @@ test('add a splash page, then browse pages; Tapas profile shows its limits', asy
   await expect(page.getByRole('application', { name: /Page 1 of 2/ })).toBeVisible();
   await expect(page.locator('.frame-mark')).toHaveCount(5);
   await page.getByRole('button', { name: 'Back to projects' }).click();
-  await expect(page.getByRole('button', { name: 'New comic' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start creating' })).toBeVisible();
 
   await newComic(page, 'Vertical episode (Tapas)', true);
   await page.getByRole('tab', { name: 'Publish' }).click();
