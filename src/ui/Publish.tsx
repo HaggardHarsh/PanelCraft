@@ -14,6 +14,8 @@ import { zipSync } from 'fflate';
 import { PageInk } from './PageInk';
 import { Modal, PanelThumb, usePanelImage } from './common';
 
+import { ResizableWorkspace } from './ResizableWorkspace';
+
 type Tab = 'reader' | 'webtoon' | 'print';
 
 export function Publish({ store, renderer }: { store: EditorStore; renderer: RenderService }) {
@@ -40,7 +42,7 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
   };
 
   return (
-    <div className="work publish">
+    <ResizableWorkspace workspace="publish">
       <aside className="dock" aria-label="Publishing">
         <div className="dock-body stack">
           <div className="section-title">Chapter</div>
@@ -120,7 +122,7 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
           </div>
         </aside>
       )}
-    </div>
+    </ResizableWorkspace>
   );
 }
 

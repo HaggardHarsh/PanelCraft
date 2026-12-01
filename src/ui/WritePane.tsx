@@ -134,7 +134,7 @@ const KIND_OPTS: { value: LineKind; label: string }[] = [
   { value: 'sfx', label: 'SFX' },
 ];
 
-export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog }: { store: EditorStore; onImport: () => void; onRemoveLine: (lineId: ID) => void; onCatalog?: () => void }) {
+export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog, onResizePanel }: { onResizePanel?: (panelId: ID) => void; store: EditorStore; onImport: () => void; onRemoveLine: (lineId: ID) => void; onCatalog?: () => void }) {
   const project = useEditor(store, (s) => s.project);
   const sceneId = useEditor(store, (s) => s.sceneId);
   const panelId = useEditor(store, (s) => s.panelId);
@@ -259,6 +259,11 @@ export function ScriptEditor({ store, onImport, onRemoveLine, onCatalog }: { sto
                 <ChevronDown size={12} />
               </button>
             </div>
+            {beat.panelId === panelId && onResizePanel && (
+              <button className="btn sm panel-size-link" onClick={() => onResizePanel(beat.panelId)} title="Resize this panel">
+                Panel size
+              </button>
+            )}
             <div className="beat-body">{lines.length ? lines.map((l, li) => row(l, bid, li, beat.panelId)) : <span className="faint small">Silent panel.</span>}</div>
           </section>
         );

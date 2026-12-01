@@ -1,0 +1,92 @@
+import { expect, test, type Locator } from '@playwright/test';
+import { newComic } from './helpers';
+
+const width = (pane: Locator) => pane.evaluate((el) => el.getBoundingClientRect().width);
+
+test('workspace dividers resize adjacent panes, persist independently and reset', async ({ page }) => {
+  await newComic(page, 'Vertical episode', true);
+  await page.getByRole('tab', { name: 'Write' }).click();
+  const script = page.getByRole('region', { name: 'Script', exact: true });
+  const before = await width(script);
+  const separator = page.getByRole('separator', { name: 'Script / Canvas' });
+  const rect = (await separator.boundingBox())!;
+  const x = rect.x + rect.width / 2,
+    y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 70, y, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(() => width(script)).toBeCloseTo(before + 70, 0);
+  await separator.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => width(script)).toBeCloseTo(before + 54, 0);
+  await page.reload();
+  await expect.poll(() => width(script)).toBeCloseTo(before + 54, 0);
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await expect(page.getByRole('separator', { name: / \/ / })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Focus canvas' }).click();
+  await expect(page.getByRole('separator', { name: / \/ / })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Publish' }).click();
+  await expect(page.getByRole('separator', { name: / \/ / })).toHaveCount(2);
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await separator.dblclick();
+  await expect.poll(() => width(script)).toBeCloseTo(before, 0);
+  await page.setViewportSize({ width: 820, height: 900 });
+  await expect(page.getByRole('separator', { name: / \/ / })).toHaveCount(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('separator', { name: / \/ / })).toHaveCount(0);
+});
+
+test('panel canvas and printed frame can be resized together, undone and saved', async ({ page }) => {
+  await newComic(page, 'Manga print (JIS B5)', true);
+  const frame = page.locator('.frame-mark rect').first();
+  const initialWidth = await width(frame);
+  const sizeButton = page.getByRole('button', { name: 'Panel size', exact: true });
+  await sizeButton.click();
+  const modal = page.getByRole('dialog', { name: 'Panel size' });
+  const canvas = modal.getByLabel('Canvas height', { exact: true });
+  const initialHeight = await canvas.inputValue();
+  const frameWidth = modal.getByLabel('Frame width (mm)', { exact: true });
+  const w = Number(await frameWidth.inputValue());
+  const nextHeight = Number(initialHeight) < 1000 ? 1050 : 650;
+  await canvas.fill('0');
+  await modal.getByRole('button', { name: 'Apply size' }).click();
+  await expect(modal).toBeVisible();
+  await canvas.fill(String(nextHeight));
+  await frameWidth.fill(String(w - 8));
+  await modal.getByRole('button', { name: 'Apply size' }).click();
+  await expect(modal).toHaveCount(0);
+  await expect.poll(() => width(frame)).toBeLessThan(initialWidth - 5);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect.poll(() => width(frame)).toBeCloseTo(initialWidth, 0);
+  await sizeButton.click();
+  await expect(canvas).toHaveValue(initialHeight);
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(page.locator('.save-pill')).toHaveText('Saved locally');
+  await page.reload();
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await sizeButton.click();
+  await expect(canvas).toHaveValue(String(nextHeight));
+  await expect(frameWidth).toHaveValue(String(w - 8));
+});
+
+test('phone writer can increase or decrease a scroll panel without changing the other panels', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await newComic(page, 'Vertical episode', true);
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await page.getByRole('button', { name: 'Panel 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Panel size', exact: true }).click();
+  const modal = page.getByRole('dialog', { name: 'Panel size' });
+  const input = modal.getByLabel('Canvas height', { exact: true });
+  await expect(input).toHaveValue('700');
+  await modal.getByRole('button', { name: 'Increase Canvas height' }).click();
+  await expect(input).toHaveValue('750');
+  await modal.getByRole('button', { name: 'Decrease Canvas height' }).click();
+  await modal.getByRole('button', { name: 'Decrease Canvas height' }).click();
+  await modal.getByRole('button', { name: 'Apply size' }).click();
+  await page.getByRole('button', { name: 'Panel 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Panel size', exact: true }).click();
+  await expect(input).toHaveValue('1200');
+  await expect(modal.getByRole('button', { name: 'Increase Canvas height' })).toBeDisabled();
+});

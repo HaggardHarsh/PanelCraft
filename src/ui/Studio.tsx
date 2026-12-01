@@ -35,6 +35,8 @@ import { Inspector, type InspectorActions } from './Inspector';
 import { LayersPanel } from './LayersPanel';
 import { EpisodeDrawing } from './EpisodeDrawing';
 import { creditsText, projectCredits } from '../catalog/client';
+import { ResizableWorkspace } from './ResizableWorkspace';
+import { PanelSizeDialog } from './PanelSizeDialog';
 import { Publish } from './Publish';
 import { ScriptSuggestDialog } from './suggest';
 import { OptionsBar, Toolbar } from './Toolbar';
@@ -48,6 +50,7 @@ const PsdDialog = lazy(() => import('./psdDialog').then((m) => ({ default: m.Psd
 
 type DialogState =
   | { kind: 'import' }
+  | { kind: 'panelSize'; panelId: ID }
   | { kind: 'scene'; change: { sceneId: ID; characterId: ID; field: LookField; value: string } }
   | { kind: 'deletePanel'; panelId: ID }
   | { kind: 'deleteScene'; sceneId: ID }
@@ -455,6 +458,11 @@ export function Studio({
                 </button>
               </div>
             )}
+            {panelId && (
+              <button className="btn sm" onClick={() => setDialog({ kind: 'panelSize', panelId })}>
+                Panel size
+              </button>
+            )}
             <button
               className="btn sm focus-toggle"
               aria-label="Focus canvas"
@@ -715,7 +723,7 @@ export function Studio({
           </nav>
         )}
         {workspace === 'write' && (
-          <div className="work write">
+          <ResizableWorkspace workspace="write">
             <aside className="dock" aria-label="Story navigator">
               <div className="dock-body">
                 <Navigator store={store} onDeleteScene={(sid) => setDialog({ kind: 'deleteScene', sceneId: sid })} />
@@ -723,6 +731,7 @@ export function Studio({
             </aside>
             <section className="script-col" aria-label="Script">
               <ScriptEditor
+                onResizePanel={(id) => setDialog({ kind: 'panelSize', panelId: id })}
                 store={store}
                 onImport={() => setDialog({ kind: 'import' })}
                 onRemoveLine={(lineId) => setDialog({ kind: 'removeLine', lineId })}
@@ -743,10 +752,10 @@ export function Studio({
                 {rightTab === 'props' ? <Inspector store={store} actions={actions} /> : <CastDrawer store={store} actions={castActions} />}
               </div>
             </aside>
-          </div>
+          </ResizableWorkspace>
         )}
         {workspace === 'draw' && (
-          <div className="work draw">
+          <ResizableWorkspace workspace="draw" focused={focusCanvas}>
             <Toolbar store={store} />
             <aside className="dock" aria-label="Cast and script">
               <div className="dock-tabs" role="tablist">
@@ -780,7 +789,7 @@ export function Studio({
                 <Inspector store={store} actions={actions} />
               </div>
             </aside>
-          </div>
+          </ResizableWorkspace>
         )}
         {workspace === 'publish' && <Publish store={store} renderer={renderer} />}
 
@@ -838,6 +847,7 @@ export function Studio({
         </div>
       )}
 
+      {dialog?.kind === 'panelSize' && <PanelSizeDialog store={store} panelId={dialog.panelId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'import' && <ImportDialog store={store} renderer={renderer} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'scene' && <ScenePreviewDialog store={store} renderer={renderer} change={dialog.change} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'deletePanel' && <DeletePanelDialog store={store} panelId={dialog.panelId} onClose={() => setDialog(null)} />}

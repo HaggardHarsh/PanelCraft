@@ -941,3 +941,35 @@
 .dialog footer:has(.catalog-insert-status) .catalog-footnote {
   display: none;
 }
+
+.work { position: relative; }
+.pane-divider {
+  position: absolute;
+  inset-block: 0;
+  right: -5px;
+  width: 10px;
+  z-index: 4;
+  touch-action: none;
+  cursor: col-resize;
+  user-select: none;
+}
+.pane-divider::before, .pane-divider::after {
+  content: '';
+  position: absolute;
+  background: var(--line);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.pane-divider::before { inset-block: 0; width: 1px; }
+.pane-divider::after { top: calc(50% - 13px); width: 4px; height: 26px; border-radius: 3px; background: var(--muted); }
+.pane-divider:hover::before, .pane-divider:focus-visible::before, .pane-divider:active::before { width: 3px; background: var(--accent); }
+.pane-divider:focus-visible { outline-offset: -2px; }
+.panel-size-link { margin: 5px 8px 0; }
+.panel-size-form { gap: 12px; }
+.panel-size-form p { margin: 0; }
+.panel-size-form fieldset { border: 1px solid var(--line); padding: 10px; min-width: 0; }
+.panel-size-form legend { padding: 0 4px; }
+.size-dimension { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.size-dimension .row { gap: 4px; }
+.size-dimension input { width: 7em; text-align: center; }
+.dialog:has(.panel-size-form) { width: min(28rem, 94vw); }
