@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'catalog', 'raw')
 OUT = os.path.join(ROOT, 'public', 'catalog')
-VERSION = '2026.12.01-2'
+VERSION = '2026.12.01-3'
 GENERATED = '2026-12-01T00:00:00Z'
 BY = ('CC-BY-3.0', 'CC-BY-4.0')
 
@@ -118,6 +118,8 @@ ENTRIES = [
           ('ink-swirl', 'Ink swirl', 'game-icons-lorc', 'lorc--ink-swirl.svg', '#1d1a24', ['ink', 'mood']),
           ('laser-burst', 'Laser burst', 'game-icons-skoll', 'skoll--laser-burst.svg', '#ff3fd2', ['sci-fi', 'energy']),
       ]],
+    *[dict(id=f'fx-pyro-fire-{i}', pack='fantasy-action', category='effect', name=f'Painted flame {i}', sourceId='oga-cute-pyromancer-laetissima', file={'ora': 'cutepyromancer.zip!cutepyromancer.ora', 'names': n}, genres=['fantasy', 'action'], tags=['fire', 'magic', 'painted'], style='painterly', color='color', viewpoint=None)
+      for i, n in enumerate([['Fire'], ['Fire 2'], ['Fire 3'], ['Fire 4'], ['Fire 5', 'Fire 5 Color']], 1)],
     dict(id='fx-kaboom', pack='fantasy-action', category='effect', name='Comic explosion', sourceId='oga-comic-explosion-kaboom-beyer', file='Explosion_0.png', genres=['action', 'comedy'], tags=['explosion', 'kaboom'], style='vector', color='color', viewpoint=None),
     # Lettering and textures
     dict(id='lt-marker-bubbles', pack='school-city', category='lettering', name='Marker speech and thought bubbles', sourceId='openclipart-doodle-bubbles-kimabbott', file='Permanent-Marker-Thought-and-Speech-Bubble-with-Punctuation-2000px.png', genres=['comedy', 'slice-of-life'], tags=['balloon', 'hand-drawn'], style='ink', color='mono', viewpoint=None),
@@ -128,6 +130,7 @@ ENTRIES = [
 ]
 
 KUUDERE = 'kuudere_lisadikaprio.zip!KUUDERE LisadiKaprio'
+PYRO_BODY = ['Outline', 'Shades', 'Highlights', 'Details', 'Color']
 KITS = [
     dict(id='char-kuudere', pack='school-city', category='character', name='Kuudere student', sourceId='oga-kuudere-sprite-lisadikaprio', genres=['school', 'romance'], tags=['girl', 'student', 'uniform'], style='anime', singlePose=False,
          variants=[dict(pose=pose, outfit=o, expression=e, file=f'{KUUDERE}/{pose.upper()}/{o}/{e}.png') for pose in ['head up', 'head down'] for o in ['school uniform'] for e in ['neutral', 'smile', 'pissed', 'neutral blush', 'smile blush']]
@@ -141,6 +144,14 @@ KITS = [
       ]],
     dict(id='char-codel', pack='school-city', category='character', name='Codel', sourceId='oga-codel-sprite-lisadikaprio', genres=['school', 'romance'], tags=['boy'], style='anime', singlePose=True,
          variants=[dict(pose='standing', outfit='default', expression=f'expression {i}', file=f'Codel_sprite.zip!Codel{i}.png') for i in [1, 2, 3, 4, 5, 6]]),
+    *[dict(id=f'char-madameberry-{o}', pack='school-city', category='character', name=name, sourceId='oga-vn-characters-madameberry', genres=['school', 'slice-of-life'], tags=['girl', 'student', 'layered'], style='anime', singlePose=True,
+           mods='Stacked the creator\'s skin, outline, face and hair layers into one figure per expression; trimmed; scaled to at most 2048 px.',
+           variants=[dict(pose='standing', outfit=o, expression=ex, file={'layers': [f'VisualNovel_Set1_MadameBerry.zip!Set1_{b}_skin2.png', f'VisualNovel_Set1_MadameBerry.zip!Set1_{b}_outline.png', f'VisualNovel_Set1_MadameBerry.zip!face{f}.png', f'VisualNovel_Set1_MadameBerry.zip!hair{h}.png']})
+                     for (f, ex) in [(4, 'neutral'), (3, 'smile'), (1, 'laughing'), (8, 'shocked'), (9, 'worried'), (6, 'sly')]])
+      for (o, name, b, h) in [('hoodie', 'Student in a hoodie', 'body1', '2_color1'), ('dress', 'Student in a dress', 'body4', '1_color3')]],
+    dict(id='char-pyromancer', pack='fantasy-action', category='character', name='Cute pyromancer', sourceId='oga-cute-pyromancer-laetissima', genres=['fantasy', 'comedy'], tags=['mage', 'fire', 'girl'], style='painterly', singlePose=True,
+         mods='Composited the visible character layers of the creator\'s MyPaint .ora (fire layers left out; they are separate effects); trimmed; scaled to at most 2048 px.',
+         variants=[dict(pose='casting', outfit='default', expression='default', file={'ora': 'cutepyromancer.zip!cutepyromancer.ora', 'names': PYRO_BODY})]),
     *[dict(id=f'char-fa-{i}', pack='school-city', category='character', name=n, sourceId='oga-fallingair-vn-sprites', genres=['school', 'drama'], tags=t, style='anime', singlePose=True,
            variants=[dict(pose='standing', outfit='default', expression=e, file=f'character_5.zip!cha {i}/image/pl{i} {e}.png') for e in ex])
       for (i, n, t, ex) in [
@@ -186,6 +197,70 @@ def read(src, ref):
         else:
             data = tarfile.open(fileobj=io.BytesIO(data)).extractfile(m).read()
     return data
+
+def stack_layers(src, refs):
+    """Composite same-canvas PNG layers bottom to top (layered character sets such as madameberry)."""
+    base = None
+    for ref in refs:
+        im = Image.open(io.BytesIO(read(src, ref))).convert('RGBA')
+        if base is None:
+            base = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        if im.size != base.size:
+            raise SystemExit(f'{src}: layer {ref} is {im.size}, expected {base.size}')
+        base.alpha_composite(im)
+    return base
+
+def ora_compose(src, ref, names):
+    """Composite named layers of an OpenRaster (.ora) file using its stack.xml offsets and opacity."""
+    import xml.etree.ElementTree as ET
+    z = zipfile.ZipFile(io.BytesIO(read(src, ref)))
+    root = ET.fromstring(z.read('stack.xml'))
+    W, H = int(root.get('w')), int(root.get('h'))
+    layers = {l.get('name'): l for l in root.iter('layer')}
+    missing = [n for n in names if n not in layers]
+    if missing:
+        raise SystemExit(f'{src}: ORA layers not found: {missing}')
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    # stack.xml lists the top layer first; composite bottom to top in that stack order.
+    for l in reversed([l for l in root.iter('layer') if l.get('name') in names]):
+        im = Image.open(io.BytesIO(z.read(l.get('src')))).convert('RGBA')
+        op = float(l.get('opacity', '1'))
+        if op < 1:
+            im.putalpha(im.getchannel('A').point(lambda v: round(v * op)))
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste(im, (int(l.get('x', 0)), int(l.get('y', 0))))
+        out.alpha_composite(layer)
+    return out
+
+def load(src, spec):
+    """An image spec: a file ref, {'layers': [refs]} or {'ora': ref, 'names': [...]}."""
+    if isinstance(spec, dict) and 'ora' in spec:
+        return ora_compose(src, spec['ora'], spec['names'])
+    if isinstance(spec, dict) and 'layers' in spec:
+        return stack_layers(src, spec['layers'])
+    return Image.open(io.BytesIO(read(src, spec))).convert('RGBA')
+
+def spec_refs(spec):
+    if isinstance(spec, dict):
+        return [spec['ora']] if 'ora' in spec else list(spec['layers'])
+    return [spec]
+
+_hash_ok = set()
+def verify_inputs(sources, entry_id, src, refs):
+    """Every creator file an entry uses must be recorded in sources.json with a matching SHA-256 and size."""
+    listed = {f['name']: f for f in sources[src].get('files', [])}
+    for ref in refs:
+        top = ref.split('!')[0]
+        name = f'{src}/{top}'
+        if name in _hash_ok:
+            continue
+        rec = listed.get(name)
+        if rec is None:
+            raise SystemExit(f'{entry_id}: {name} is not recorded in catalog/sources.json')
+        data = open(os.path.join(RAW, src, top), 'rb').read()
+        if hashlib.sha256(data).hexdigest() != rec['sha256'] or len(data) != rec['bytes']:
+            raise SystemExit(f'{entry_id}: {name} does not match its recorded hash or size')
+        _hash_ok.add(name)
 
 def svg_png(svg: bytes, fill: str, size=1024) -> Image.Image:
     s = svg.decode('utf8')
@@ -281,7 +356,9 @@ def build_single(e):
         im = component(src, e['file'], e['comp'])
         mods.append(f'cut out item {e["comp"] + 1} from {e["file"]}')
     else:
-        im = Image.open(io.BytesIO(read(src, e['file']))).convert('RGBA')
+        im = load(src, e['file'])
+        if isinstance(e['file'], dict):
+            mods.append('composited the named layers from the creator\'s layered file')
     im, _ = trim(im)
     im, k = fit(im, 1024)
     if k < 1:
@@ -301,7 +378,7 @@ def build_kit(e):
     out = []
     first = None
     for v in e['variants']:
-        im = Image.open(io.BytesIO(read(e['sourceId'], v['file']))).convert('RGBA')
+        im = load(e['sourceId'], v['file'])
         im, _ = trim(im)
         im, _ = fit(im, 2048)
         first = first or im
@@ -315,17 +392,21 @@ def main():
     sources = json.load(open(os.path.join(ROOT, 'catalog', 'sources.json')))['sources']
     entries, used = [], set()
     for e in ENTRIES:
+        verify_inputs(sources, e['id'], e['sourceId'], spec_refs(e['file']))
+    for k in KITS:
+        verify_inputs(sources, k['id'], k['sourceId'], [r for v in k['variants'] for r in spec_refs(v['file'])])
+    for e in ENTRIES:
         im, art, mods = build_single(e)
         used.add(e['sourceId'])
         entries.append(dict(id=e['id'], pack=e['pack'], category=e['category'], name=e['name'], genres=e['genres'], style=e['style'], color=e['color'], viewpoint=e['viewpoint'], tags=e['tags'],
-                            sourceId=e['sourceId'], sourceFiles=[f"{e['sourceId']}/{e['file']}"], modifications=(e.get('mods') or ('; '.join(mods) or 'No changes')).capitalize() + '.',
+                            sourceId=e['sourceId'], sourceFiles=sorted({f"{e['sourceId']}/{r}" for r in spec_refs(e['file'])}), modifications=(e.get('mods') or ('; '.join(mods) or 'No changes')).capitalize() + '.',
                             thumb=thumb(im, e['id']), attributionRequired=sources[e['sourceId']]['license'] in BY, art=art))
     for k in KITS:
         im, variants = build_kit(k)
         used.add(k['sourceId'])
         entries.append(dict(id=k['id'], pack=k['pack'], category=k['category'], name=k['name'], genres=k['genres'], style=k['style'], color='color', viewpoint='front', tags=k['tags'],
-                            sourceId=k['sourceId'], sourceFiles=sorted({f"{k['sourceId']}/{v['file']}" for v in k['variants']}),
-                            modifications='Trimmed transparent margins; scaled to at most 2048 px; no other changes.', thumb=thumb(im, k['id']),
+                            sourceId=k['sourceId'], sourceFiles=sorted({f"{k['sourceId']}/{r}" for v in k['variants'] for r in spec_refs(v['file'])}),
+                            modifications=k.get('mods', 'Trimmed transparent margins; scaled to at most 2048 px; no other changes.'), thumb=thumb(im, k['id']),
                             attributionRequired=sources[k['sourceId']]['license'] in BY,
                             kit=dict(poses=sorted({v['pose'] for v in k['variants']}), expressions=sorted({v['expression'] for v in k['variants']}), outfits=sorted({v['outfit'] for v in k['variants']}),
                                      singlePose=k['singlePose'], recolors=[], variants=variants)))

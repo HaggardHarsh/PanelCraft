@@ -10,7 +10,7 @@ A comic and webtoon editor for independent creators. You write, stage, draw, let
 
 **Real publishing formats.** New Comic offers 13 formats: manga print (JIS B5, A5, JIS B6; right-to-left, 3 mm bleed, 600 PPI), manga manuscript (JIS B4, A4), vertical episodes for WEBTOON CANVAS (800 px, slices ≤ 1,280 px) and Tapas (940 px, 10 MB check), manhua pages (1,600 × 2,400 px) and vertical scroll, US comic, A4, US Letter and custom sizes in mm, inches or pixels. Each starts blank or from a sample layout: splash, four-panel grid, six-panel, dialogue, action, five-frame or vertical episode opener; Add page inserts another layout later. The chosen output profile is saved with the project. Paged comics draw in **Draw on Page** (the whole page with bleed, trim, safe area and numbered frames) or **Draw Panel by Panel**; both edit the same layers and share one undo history.
 
-**Open artwork catalog.** 123 human-made entries (35 backgrounds, 24 cast and creature kits, 25 weapons, 25 effects, 14 balloons and paper) under CC0, CC BY or public domain, each with its creator, source, licence and hash. Inserted art carries its licence record into the comic, and exports include a credits file when attribution is required. See [docs/catalog.md](docs/catalog.md).
+**Open artwork catalog.** 131 human-made entries (35 backgrounds, 27 cast and creature kits, 25 weapons, 30 effects, 14 balloons and paper) under CC0, CC BY or public domain, each with its creator, source, licence and hash. Inserted art carries its licence record into the comic, and exports include a credits file when attribution is required. See [docs/catalog.md](docs/catalog.md).
 
 ## Run
 

@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "version": "2026.12.01-2",
+ "version": "2026.12.01-3",
  "generatedAt": "2026-12-01T00:00:00Z",
  "packs": [
   {
    "id": "school-city",
    "name": "School & city",
    "description": "Classrooms, halls and town interiors with anime-style students.",
-   "version": "2026.12.01-2",
+   "version": "2026.12.01-3",
    "entryIds": [
     "bg-classroom-bright",
     "bg-classroom-windows",
@@ -42,18 +42,20 @@
     "char-dasha",
     "char-student",
     "char-codel",
+    "char-madameberry-hoodie",
+    "char-madameberry-dress",
     "char-fa-1",
     "char-fa-3",
     "char-fa-4",
     "char-fa-5"
    ],
-   "bytes": 31526966
+   "bytes": 36264634
   },
   {
    "id": "fantasy-action",
    "name": "Fantasy & action",
    "description": "Painted landscapes, monsters, historical weapons and impact effects.",
-   "version": "2026.12.01-2",
+   "version": "2026.12.01-3",
    "entryIds": [
     "bg-cold-mountain",
     "bg-desert-clouds",
@@ -112,7 +114,13 @@
     "fx-explosion-rays",
     "fx-ink-swirl",
     "fx-laser-burst",
+    "fx-pyro-fire-1",
+    "fx-pyro-fire-2",
+    "fx-pyro-fire-3",
+    "fx-pyro-fire-4",
+    "fx-pyro-fire-5",
     "fx-kaboom",
+    "char-pyromancer",
     "cr-dragon",
     "cr-bandit-siren",
     "cr-seraphim",
@@ -123,13 +131,13 @@
     "cr-spider",
     "cr-plant"
    ],
-   "bytes": 11928160
+   "bytes": 16147620
   },
   {
    "id": "mono-manga",
    "name": "Monochrome manga",
    "description": "Public-domain woodblock scenes in grayscale, ink sketches, balloons and paper.",
-   "version": "2026.12.01-2",
+   "version": "2026.12.01-3",
    "entryIds": [
     "bg-mono-nihonbashi",
     "bg-mono-snow",
@@ -905,6 +913,31 @@
     }
    ]
   },
+  "oga-cute-pyromancer-laetissima": {
+   "id": "oga-cute-pyromancer-laetissima",
+   "title": "Cute Pyromancer",
+   "creator": "laetissima",
+   "creatorUrl": "https://opengameart.org/users/laetissima",
+   "sourceUrl": "https://opengameart.org/content/cute-pyromancer",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260412074024/https://opengameart.org/content/cute-pyromancer; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2012-12-06",
+   "humanAuthorshipEvidence": "Posted 2012-12-06; \"Done in MyPaint\"; zip holds cutepyromancer.ora with 13 layers (Sketch, Outline, Color, Shades, Highlights, Details, five Fire layers, Fire 5 Color, background) and MyPaint stroke maps.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-cute-pyromancer-laetissima/cutepyromancer.png",
+     "sha256": "542ab713f1871680e52c8709e78c39badb5735ce9ecd5716c312dea67d4cb20d",
+     "bytes": 2234916
+    },
+    {
+     "name": "oga-cute-pyromancer-laetissima/cutepyromancer.zip",
+     "sha256": "00f015a1051104be8d88ed494734aa1c53fcd264eb4bac8a13c720bf93f19e1b",
+     "bytes": 11548837
+    }
+   ]
+  },
   "oga-dragon-portrait-metashinryu": {
    "id": "oga-dragon-portrait-metashinryu",
    "title": "Dragon Portrait",
@@ -1237,6 +1270,31 @@
      "name": "oga-vn-characters-cabbit/VN_Characters_by_cabbit_KusSv.zip",
      "sha256": "384736da95d5d8126ffeb28c07dfe9c54a8ae30ad803381c9e80ba22ea436404",
      "bytes": 58206278
+    }
+   ]
+  },
+  "oga-vn-characters-madameberry": {
+   "id": "oga-vn-characters-madameberry",
+   "title": "Visual Novel Style Characters",
+   "creator": "madameberry",
+   "creatorUrl": "https://opengameart.org/users/madameberry",
+   "sourceUrl": "https://opengameart.org/content/visual-novel-style-characters",
+   "retrievedVia": "Internet Archive snapshot https://web.archive.org/web/20260120091552/https://opengameart.org/content/visual-novel-style-characters; local files matched to the page file/preview list by name and byte size",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "published": "2016-02-25",
+   "humanAuthorshipEvidence": "Posted 2016-02-25; zip includes layered Set1.psd (Photoshop CC 2015, XMP created 2016-02-05, modified 2016-02-25; 116 layers incl. per-body skin/clothes/shadow, faces, hair) plus 53 exported PNGs; zip members dated 2016-02-25. Every body has a clothes layer; not built around nudity.",
+   "attributionText": null,
+   "files": [
+    {
+     "name": "oga-vn-characters-madameberry/Set1_PREVIEW.png",
+     "sha256": "e5c1461f28eb2898f323604aa1ea105ca7318ca9e822db934723a211eebe1c73",
+     "bytes": 1089150
+    },
+    {
+     "name": "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip",
+     "sha256": "8c28e86f0bb34e1e865fe864b95340561dd8c390c35caec70305c552ff088289",
+     "bytes": 14340110
     }
    ]
   },
@@ -4235,6 +4293,176 @@
    }
   },
   {
+   "id": "fx-pyro-fire-1",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 1",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "sourceFiles": [
+    "oga-cute-pyromancer-laetissima/cutepyromancer.zip!cutepyromancer.ora"
+   ],
+   "modifications": "Composited the named layers from the creator's layered file; scaled to 1024 px on the long edge.",
+   "thumb": "thumbs/fx-pyro-fire-1.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/644655864b24a21e7a657affe51d71dcb693d0eea8dc371b3ecd310d11028c17.png",
+    "sha256": "644655864b24a21e7a657affe51d71dcb693d0eea8dc371b3ecd310d11028c17",
+    "mime": "image/png",
+    "width": 1024,
+    "height": 720,
+    "bytes": 340466,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-pyro-fire-2",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 2",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "sourceFiles": [
+    "oga-cute-pyromancer-laetissima/cutepyromancer.zip!cutepyromancer.ora"
+   ],
+   "modifications": "Composited the named layers from the creator's layered file; scaled to 1024 px on the long edge.",
+   "thumb": "thumbs/fx-pyro-fire-2.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/2bcc052b515e474a874fe9fb81c079599672e375591565004555dc09ae27924e.png",
+    "sha256": "2bcc052b515e474a874fe9fb81c079599672e375591565004555dc09ae27924e",
+    "mime": "image/png",
+    "width": 1024,
+    "height": 674,
+    "bytes": 465586,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-pyro-fire-3",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 3",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "sourceFiles": [
+    "oga-cute-pyromancer-laetissima/cutepyromancer.zip!cutepyromancer.ora"
+   ],
+   "modifications": "Composited the named layers from the creator's layered file; scaled to 1024 px on the long edge.",
+   "thumb": "thumbs/fx-pyro-fire-3.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/675a56374bb3e8a93612fa12324e2d33752465ac1f42d65d0f9c8cbeb31fd734.png",
+    "sha256": "675a56374bb3e8a93612fa12324e2d33752465ac1f42d65d0f9c8cbeb31fd734",
+    "mime": "image/png",
+    "width": 933,
+    "height": 1024,
+    "bytes": 830954,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-pyro-fire-4",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 4",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "sourceFiles": [
+    "oga-cute-pyromancer-laetissima/cutepyromancer.zip!cutepyromancer.ora"
+   ],
+   "modifications": "Composited the named layers from the creator's layered file; scaled to 1024 px on the long edge.",
+   "thumb": "thumbs/fx-pyro-fire-4.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/de98e75238452dd695ae30883627f6a72f2e6c1f55dfba9362ef299c61d163d7.png",
+    "sha256": "de98e75238452dd695ae30883627f6a72f2e6c1f55dfba9362ef299c61d163d7",
+    "mime": "image/png",
+    "width": 969,
+    "height": 1024,
+    "bytes": 770014,
+    "anchors": {}
+   }
+  },
+  {
+   "id": "fx-pyro-fire-5",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 5",
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null,
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "sourceFiles": [
+    "oga-cute-pyromancer-laetissima/cutepyromancer.zip!cutepyromancer.ora"
+   ],
+   "modifications": "Composited the named layers from the creator's layered file.",
+   "thumb": "thumbs/fx-pyro-fire-5.webp",
+   "attributionRequired": false,
+   "art": {
+    "file": "art/4c5f5b70782ac768de45cd05f206ee1795c0a4396c740b14ce506707e3f9a939.png",
+    "sha256": "4c5f5b70782ac768de45cd05f206ee1795c0a4396c740b14ce506707e3f9a939",
+    "mime": "image/png",
+    "width": 784,
+    "height": 921,
+    "bytes": 567042,
+    "anchors": {}
+   }
+  },
+  {
    "id": "fx-kaboom",
    "pack": "fantasy-action",
    "category": "effect",
@@ -5539,6 +5767,412 @@
         "feet": {
          "x": 327,
          "y": 2039
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-madameberry-hoodie",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Student in a hoodie",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "girl",
+    "student",
+    "layered"
+   ],
+   "sourceId": "oga-vn-characters-madameberry",
+   "sourceFiles": [
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!Set1_body1_outline.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!Set1_body1_skin2.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face1.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face3.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face4.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face6.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face8.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face9.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!hair2_color1.png"
+   ],
+   "modifications": "Stacked the creator's skin, outline, face and hair layers into one figure per expression; trimmed; scaled to at most 2048 px.",
+   "thumb": "thumbs/char-madameberry-hoodie.webp",
+   "attributionRequired": false,
+   "kit": {
+    "poses": [
+     "standing"
+    ],
+    "expressions": [
+     "laughing",
+     "neutral",
+     "shocked",
+     "sly",
+     "smile",
+     "worried"
+    ],
+    "outfits": [
+     "hoodie"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Standing · neutral (hoodie)",
+      "pose": "standing",
+      "expression": "neutral",
+      "outfit": "hoodie",
+      "art": {
+       "file": "art/7089b000329d087a65160f6d5fa12c6a3ae6347fcf9c6d797d7be921105214c9.png",
+       "sha256": "7089b000329d087a65160f6d5fa12c6a3ae6347fcf9c6d797d7be921105214c9",
+       "mime": "image/png",
+       "width": 814,
+       "height": 2048,
+       "bytes": 452216,
+       "anchors": {
+        "feet": {
+         "x": 407,
+         "y": 2045
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · smile (hoodie)",
+      "pose": "standing",
+      "expression": "smile",
+      "outfit": "hoodie",
+      "art": {
+       "file": "art/00d30732f546a90c122f5328dc431742a0501876ca34aec2da3ff2588cbe1d21.png",
+       "sha256": "00d30732f546a90c122f5328dc431742a0501876ca34aec2da3ff2588cbe1d21",
+       "mime": "image/png",
+       "width": 814,
+       "height": 2048,
+       "bytes": 453450,
+       "anchors": {
+        "feet": {
+         "x": 407,
+         "y": 2045
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · laughing (hoodie)",
+      "pose": "standing",
+      "expression": "laughing",
+      "outfit": "hoodie",
+      "art": {
+       "file": "art/282bceb84f37ec76fa9a6a5991e67fd064cea03ffe28fe799648570f1102531f.png",
+       "sha256": "282bceb84f37ec76fa9a6a5991e67fd064cea03ffe28fe799648570f1102531f",
+       "mime": "image/png",
+       "width": 814,
+       "height": 2048,
+       "bytes": 449423,
+       "anchors": {
+        "feet": {
+         "x": 407,
+         "y": 2045
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · shocked (hoodie)",
+      "pose": "standing",
+      "expression": "shocked",
+      "outfit": "hoodie",
+      "art": {
+       "file": "art/ec5fbb6bd00be1137c59fc8d7c3c0e5d819fff5cae307966dad1f14eb1e5f55d.png",
+       "sha256": "ec5fbb6bd00be1137c59fc8d7c3c0e5d819fff5cae307966dad1f14eb1e5f55d",
+       "mime": "image/png",
+       "width": 814,
+       "height": 2048,
+       "bytes": 453773,
+       "anchors": {
+        "feet": {
+         "x": 407,
+         "y": 2045
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · worried (hoodie)",
+      "pose": "standing",
+      "expression": "worried",
+      "outfit": "hoodie",
+      "art": {
+       "file": "art/4fe2034d4f64c090f5f81a12cd8c403025c1df85cf74960fd0121c85db9d2bc3.png",
+       "sha256": "4fe2034d4f64c090f5f81a12cd8c403025c1df85cf74960fd0121c85db9d2bc3",
+       "mime": "image/png",
+       "width": 814,
+       "height": 2048,
+       "bytes": 455409,
+       "anchors": {
+        "feet": {
+         "x": 407,
+         "y": 2045
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · sly (hoodie)",
+      "pose": "standing",
+      "expression": "sly",
+      "outfit": "hoodie",
+      "art": {
+       "file": "art/6f36822881b41631a1e3e1e2c536fe06f9d949a2d4f0114456ef3c7009ab7f74.png",
+       "sha256": "6f36822881b41631a1e3e1e2c536fe06f9d949a2d4f0114456ef3c7009ab7f74",
+       "mime": "image/png",
+       "width": 814,
+       "height": 2048,
+       "bytes": 450820,
+       "anchors": {
+        "feet": {
+         "x": 407,
+         "y": 2045
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-madameberry-dress",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Student in a dress",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "style": "anime",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "girl",
+    "student",
+    "layered"
+   ],
+   "sourceId": "oga-vn-characters-madameberry",
+   "sourceFiles": [
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!Set1_body4_outline.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!Set1_body4_skin2.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face1.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face3.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face4.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face6.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face8.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!face9.png",
+    "oga-vn-characters-madameberry/VisualNovel_Set1_MadameBerry.zip!hair1_color3.png"
+   ],
+   "modifications": "Stacked the creator's skin, outline, face and hair layers into one figure per expression; trimmed; scaled to at most 2048 px.",
+   "thumb": "thumbs/char-madameberry-dress.webp",
+   "attributionRequired": false,
+   "kit": {
+    "poses": [
+     "standing"
+    ],
+    "expressions": [
+     "laughing",
+     "neutral",
+     "shocked",
+     "sly",
+     "smile",
+     "worried"
+    ],
+    "outfits": [
+     "dress"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Standing · neutral (dress)",
+      "pose": "standing",
+      "expression": "neutral",
+      "outfit": "dress",
+      "art": {
+       "file": "art/b3e9b0a127a07a844b5afa28b29c3471bc4ece25ca1c0678dd544386d05bba9f.png",
+       "sha256": "b3e9b0a127a07a844b5afa28b29c3471bc4ece25ca1c0678dd544386d05bba9f",
+       "mime": "image/png",
+       "width": 822,
+       "height": 2048,
+       "bytes": 337167,
+       "anchors": {
+        "feet": {
+         "x": 411,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · smile (dress)",
+      "pose": "standing",
+      "expression": "smile",
+      "outfit": "dress",
+      "art": {
+       "file": "art/3002cda020342993903e1f6fc52ccc9ee0d8e5de30bfbcda37ae89c3380f96cd.png",
+       "sha256": "3002cda020342993903e1f6fc52ccc9ee0d8e5de30bfbcda37ae89c3380f96cd",
+       "mime": "image/png",
+       "width": 822,
+       "height": 2048,
+       "bytes": 337685,
+       "anchors": {
+        "feet": {
+         "x": 411,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · laughing (dress)",
+      "pose": "standing",
+      "expression": "laughing",
+      "outfit": "dress",
+      "art": {
+       "file": "art/12084fd658aa922b44a890e1a91445f6da7322f7e7d3195ea2d82748c960177b.png",
+       "sha256": "12084fd658aa922b44a890e1a91445f6da7322f7e7d3195ea2d82748c960177b",
+       "mime": "image/png",
+       "width": 822,
+       "height": 2048,
+       "bytes": 334370,
+       "anchors": {
+        "feet": {
+         "x": 411,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · shocked (dress)",
+      "pose": "standing",
+      "expression": "shocked",
+      "outfit": "dress",
+      "art": {
+       "file": "art/411b0591353948dbb01d1d9eb0c846c1800949b289ac27ec18f2390b97f9dd5e.png",
+       "sha256": "411b0591353948dbb01d1d9eb0c846c1800949b289ac27ec18f2390b97f9dd5e",
+       "mime": "image/png",
+       "width": 822,
+       "height": 2048,
+       "bytes": 338260,
+       "anchors": {
+        "feet": {
+         "x": 411,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · worried (dress)",
+      "pose": "standing",
+      "expression": "worried",
+      "outfit": "dress",
+      "art": {
+       "file": "art/84b33956fc14e6ff16e2be338909c5935f9a769739b16d5f3d9af3c542dfa753.png",
+       "sha256": "84b33956fc14e6ff16e2be338909c5935f9a769739b16d5f3d9af3c542dfa753",
+       "mime": "image/png",
+       "width": 822,
+       "height": 2048,
+       "bytes": 339545,
+       "anchors": {
+        "feet": {
+         "x": 411,
+         "y": 2047
+        }
+       }
+      }
+     },
+     {
+      "name": "Standing · sly (dress)",
+      "pose": "standing",
+      "expression": "sly",
+      "outfit": "dress",
+      "art": {
+       "file": "art/893690dfa1227e4ea821db5ba7ae4737b787ad774fedcc8eeceb9969652e50d8.png",
+       "sha256": "893690dfa1227e4ea821db5ba7ae4737b787ad774fedcc8eeceb9969652e50d8",
+       "mime": "image/png",
+       "width": 822,
+       "height": 2048,
+       "bytes": 335550,
+       "anchors": {
+        "feet": {
+         "x": 411,
+         "y": 2047
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "char-pyromancer",
+   "pack": "fantasy-action",
+   "category": "character",
+   "name": "Cute pyromancer",
+   "genres": [
+    "fantasy",
+    "comedy"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": "front",
+   "tags": [
+    "mage",
+    "fire",
+    "girl"
+   ],
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "sourceFiles": [
+    "oga-cute-pyromancer-laetissima/cutepyromancer.zip!cutepyromancer.ora"
+   ],
+   "modifications": "Composited the visible character layers of the creator's MyPaint .ora (fire layers left out; they are separate effects); trimmed; scaled to at most 2048 px.",
+   "thumb": "thumbs/char-pyromancer.webp",
+   "attributionRequired": false,
+   "kit": {
+    "poses": [
+     "casting"
+    ],
+    "expressions": [
+     "default"
+    ],
+    "outfits": [
+     "default"
+    ],
+    "singlePose": true,
+    "recolors": [],
+    "variants": [
+     {
+      "name": "Casting · default",
+      "pose": "casting",
+      "expression": "default",
+      "outfit": "default",
+      "art": {
+       "file": "art/c267ce8a7f289d6031933a51e88136059e1bb37dba16ff40eaadf369d2c6bca1.png",
+       "sha256": "c267ce8a7f289d6031933a51e88136059e1bb37dba16ff40eaadf369d2c6bca1",
+       "mime": "image/png",
+       "width": 1922,
+       "height": 1650,
+       "bytes": 1245398,
+       "anchors": {
+        "feet": {
+         "x": 961,
+         "y": 1647
         }
        }
       }

@@ -9,9 +9,9 @@ PanelCraft ships a starter catalog of human-made artwork that creators can inser
 - Every source records its creator, original page, how the files were retrieved, the licence and its URL, the publication date, the authorship evidence and the SHA-256 of every creator file (`catalog/sources.json`). Rejections and reasons are kept in `catalog/sources.json` and `catalog/candidates.json`.
 - PanelCraft's own generated demo art (`src/assets/art/`) is not part of this catalog.
 
-## Contents (manifest 2026.12.01-2)
+## Contents (manifest 2026.12.01-3)
 
-123 entries from 31 sources: 35 background, 9 character, 15 creature, 25 effect, 12 lettering, 25 prop, 2 texture. Character and creature kits count once, however many poses and expressions they include; single-pose art is marked. Props carry grip anchors; effects and lettering insert as separate transparent layers.
+131 entries from 33 sources: 35 background, 12 character, 15 creature, 30 effect, 12 lettering, 25 prop, 2 texture. Character and creature kits count once, however many poses and expressions they include; single-pose art is marked. Props carry grip anchors; effects and lettering insert as separate transparent layers.
 
 | Source | Creator | Licence | Published | Entries |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ PanelCraft ships a starter catalog of human-made artwork that creators can inser
 | Comic explosion (Kaboom) | Lucas Beyer (OGA user Pompei2) | CC-BY-3.0 | 2013-11-30 | 1 |
 | Comic speech balloons | Rawdanitsu | CC0-1.0 | 2013-12-17 | 10 |
 | The Company Lobby | fsvieira | CC0-1.0 | 2019-04-07 | 1 |
+| Cute Pyromancer | laetissima | CC0-1.0 | 2012-12-06 | 6 |
 | Dragon Portrait | MetaShinryu | CC-BY-3.0 | 2014-07-20 | 1 |
 | Visual novel Character Sprite | FALLiNG_AiR | CC0-1.0 | 2021-06-16 | 4 |
 | Hallway (day+night) Background for visual novels | LisadiKaprio | CC-BY-4.0 | 2020-09-13 | 2 |
@@ -43,6 +44,7 @@ PanelCraft ships a starter catalog of human-made artwork that creators can inser
 | Visual Novel Background: Auditorium | frances | CC-BY-3.0 | 2020-05-21 | 1 |
 | visual novel style backgrounds | queenofzan | CC-BY-3.0 | 2016-03-25 | 4 |
 | VN Characters | Cabbit | CC0-1.0 | 2017-11-19 | 3 |
+| Visual Novel Style Characters | madameberry | CC0-1.0 | 2016-02-25 | 2 |
 | Watercolour Monster Pack by Robin Gibson | Robin Gibson (metalsnail); uploaded by S | CC-BY-4.0 | 2019-03-29 | 3 |
 | Speech balloons (Conjunto de diferentes bocadillos de texto  | culturalibre | CC0-1.0 | 2021-07-21 | 1 |
 | Speech and Thought Bubbles with Punctuation | KimAbbottDesign | CC0-1.0 | 2018-03-31 | 1 |
@@ -55,4 +57,4 @@ PanelCraft ships a starter catalog of human-made artwork that creators can inser
 
 ## Rebuilding
 
-The raw creator files live in `catalog/raw/` locally (not in git). `python3 scripts/build_starter_catalog.py` rebuilds `public/catalog/` deterministically, and `python3 scripts/check_catalog.py` checks provenance, licences, duplicates, file hashes, transparency, anchors and previews.
+The raw creator files live in `catalog/raw/` locally (not in git). `python3 scripts/build_starter_catalog.py` checks every creator file against its SHA-256 in `catalog/sources.json`, stacks layered sources (PNG layer sets and OpenRaster `.ora` stacks), and rebuilds `public/catalog/` deterministically, and `python3 scripts/check_catalog.py` checks provenance, licences, duplicates, file hashes, transparency, anchors and previews.

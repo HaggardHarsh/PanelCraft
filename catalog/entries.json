@@ -1851,6 +1851,132 @@
    "viewpoint": null
   },
   {
+   "id": "fx-pyro-fire-1",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 1",
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "file": {
+    "ora": "cutepyromancer.zip!cutepyromancer.ora",
+    "names": [
+     "Fire"
+    ]
+   },
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-pyro-fire-2",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 2",
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "file": {
+    "ora": "cutepyromancer.zip!cutepyromancer.ora",
+    "names": [
+     "Fire 2"
+    ]
+   },
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-pyro-fire-3",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 3",
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "file": {
+    "ora": "cutepyromancer.zip!cutepyromancer.ora",
+    "names": [
+     "Fire 3"
+    ]
+   },
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-pyro-fire-4",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 4",
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "file": {
+    "ora": "cutepyromancer.zip!cutepyromancer.ora",
+    "names": [
+     "Fire 4"
+    ]
+   },
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
+   "id": "fx-pyro-fire-5",
+   "pack": "fantasy-action",
+   "category": "effect",
+   "name": "Painted flame 5",
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "file": {
+    "ora": "cutepyromancer.zip!cutepyromancer.ora",
+    "names": [
+     "Fire 5",
+     "Fire 5 Color"
+    ]
+   },
+   "genres": [
+    "fantasy",
+    "action"
+   ],
+   "tags": [
+    "fire",
+    "magic",
+    "painted"
+   ],
+   "style": "painterly",
+   "color": "color",
+   "viewpoint": null
+  },
+  {
    "id": "fx-kaboom",
    "pack": "fantasy-action",
    "category": "effect",
@@ -2386,6 +2512,240 @@
      "outfit": "default",
      "expression": "expression 6",
      "file": "Codel_sprite.zip!Codel6.png"
+    }
+   ]
+  },
+  {
+   "id": "char-madameberry-hoodie",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Student in a hoodie",
+   "sourceId": "oga-vn-characters-madameberry",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "tags": [
+    "girl",
+    "student",
+    "layered"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "mods": "Stacked the creator's skin, outline, face and hair layers into one figure per expression; trimmed; scaled to at most 2048 px.",
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "hoodie",
+     "expression": "neutral",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face4.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair2_color1.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "hoodie",
+     "expression": "smile",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face3.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair2_color1.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "hoodie",
+     "expression": "laughing",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face1.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair2_color1.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "hoodie",
+     "expression": "shocked",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face8.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair2_color1.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "hoodie",
+     "expression": "worried",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face9.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair2_color1.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "hoodie",
+     "expression": "sly",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body1_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face6.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair2_color1.png"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "char-madameberry-dress",
+   "pack": "school-city",
+   "category": "character",
+   "name": "Student in a dress",
+   "sourceId": "oga-vn-characters-madameberry",
+   "genres": [
+    "school",
+    "slice-of-life"
+   ],
+   "tags": [
+    "girl",
+    "student",
+    "layered"
+   ],
+   "style": "anime",
+   "singlePose": true,
+   "mods": "Stacked the creator's skin, outline, face and hair layers into one figure per expression; trimmed; scaled to at most 2048 px.",
+   "variants": [
+    {
+     "pose": "standing",
+     "outfit": "dress",
+     "expression": "neutral",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face4.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair1_color3.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "dress",
+     "expression": "smile",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face3.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair1_color3.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "dress",
+     "expression": "laughing",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face1.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair1_color3.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "dress",
+     "expression": "shocked",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face8.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair1_color3.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "dress",
+     "expression": "worried",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face9.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair1_color3.png"
+      ]
+     }
+    },
+    {
+     "pose": "standing",
+     "outfit": "dress",
+     "expression": "sly",
+     "file": {
+      "layers": [
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_skin2.png",
+       "VisualNovel_Set1_MadameBerry.zip!Set1_body4_outline.png",
+       "VisualNovel_Set1_MadameBerry.zip!face6.png",
+       "VisualNovel_Set1_MadameBerry.zip!hair1_color3.png"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "char-pyromancer",
+   "pack": "fantasy-action",
+   "category": "character",
+   "name": "Cute pyromancer",
+   "sourceId": "oga-cute-pyromancer-laetissima",
+   "genres": [
+    "fantasy",
+    "comedy"
+   ],
+   "tags": [
+    "mage",
+    "fire",
+    "girl"
+   ],
+   "style": "painterly",
+   "singlePose": true,
+   "mods": "Composited the visible character layers of the creator's MyPaint .ora (fire layers left out; they are separate effects); trimmed; scaled to at most 2048 px.",
+   "variants": [
+    {
+     "pose": "casting",
+     "outfit": "default",
+     "expression": "default",
+     "file": {
+      "ora": "cutepyromancer.zip!cutepyromancer.ora",
+      "names": [
+       "Outline",
+       "Shades",
+       "Highlights",
+       "Details",
+       "Color"
+      ]
+     }
     }
    ]
   },
