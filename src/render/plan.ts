@@ -183,7 +183,7 @@ export interface PlanLayer {
 }
 
 export interface HitBox {
-  kind: 'character' | 'prop' | 'bubble' | 'image' | 'shape';
+  kind: 'character' | 'prop' | 'bubble' | 'image' | 'shape' | 'background';
   id: ID;
   layerId: ID;
   rect: Rect;
@@ -498,7 +498,8 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
   const bubbleLayouts = new Map<ID, LayoutBubble>();
   for (const rb of r.bubbles) bubbleLayouts.set(rb.bubble.id, layoutBubble(rb, H, metrics, headPoints));
 
-  const build = (l: Layer): PlanLayer => {
+  const build = (l: Layer, ancestorsVisible: boolean): PlanLayer => {
+    const visible = ancestorsVisible && l.visible;
     const base = {
       id: l.id,
       name: l.name,
@@ -528,23 +529,28 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
           m = mul(translate(cx + (l.x ?? 0), cy + (l.y ?? 0)), mul(scaleM(scale, scale), mul(translate(-cx, -cy), m)));
         }
         const { item, bounds } = croppedImage(a, m, 'background', l.crop);
+        // Backdrops often cover more than the panel. Keep the handles on the visible artwork.
+        const x = Math.max(0, bounds.x), y = Math.max(0, bounds.y);
+        const w = Math.min(PANEL_WIDTH, bounds.x + bounds.w) - x;
+        const h = Math.min(H, bounds.y + bounds.h) - y;
+        if (visible && w > 0 && h > 0) hits.push({ kind: 'background', id: l.id, layerId: l.id, rect: { x, y, w, h } });
         return { ...base, content: { t: 'images', items: [item], clipRect: null }, bounds };
       }
       case 'character': {
         const cc = charContent.get(l.instanceId) ?? { content: { t: 'none' } as PlanContent, bounds: null };
-        if (cc.bounds) hits.push({ kind: 'character', id: l.instanceId, layerId: l.id, rect: cc.bounds });
+        if (visible && cc.bounds) hits.push({ kind: 'character', id: l.instanceId, layerId: l.id, rect: cc.bounds });
         return { ...base, content: cc.content, bounds: cc.bounds, instanceId: l.instanceId };
       }
       case 'prop': {
         const pc = propContent.get(l.propId) ?? { content: { t: 'none' } as PlanContent, bounds: null };
-        if (pc.bounds) hits.push({ kind: 'prop', id: l.propId, layerId: l.id, rect: pc.bounds });
+        if (visible && pc.bounds) hits.push({ kind: 'prop', id: l.propId, layerId: l.id, rect: pc.bounds });
         return { ...base, content: pc.content, bounds: pc.bounds, propId: l.propId };
       }
       case 'lettering': {
         const b = bubbleLayouts.get(l.bubbleId);
         if (!b) return { ...base, content: { t: 'none' }, bounds: null };
         const rect = { x: b.x, y: b.y, w: b.w, h: b.h };
-        hits.push({ kind: 'bubble', id: l.bubbleId, layerId: l.id, rect });
+        if (visible) hits.push({ kind: 'bubble', id: l.bubbleId, layerId: l.id, rect });
         return { ...base, content: { t: 'lettering', bubble: b }, bounds: rect, bubbleId: l.bubbleId };
       }
       case 'paint': {
@@ -557,23 +563,23 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
         const local = mul(translate(l.x, l.y), mul(rotateM(l.rotation), mul(scaleM((l.flipX ? -1 : 1) * l.scale, l.scale), translate(-a.width / 2, -a.height / 2))));
         const m = l.space === 'scene' ? mul(camM, local) : local;
         const { item, bounds } = croppedImage(a, m, 'image', l.crop);
-        hits.push({ kind: 'image', id: l.id, layerId: l.id, rect: bounds });
+        if (visible) hits.push({ kind: 'image', id: l.id, layerId: l.id, rect: bounds });
         return { ...base, content: { t: 'images', items: [item], clipRect: null }, bounds };
       }
       case 'shape': {
         const bounds = shapeBounds(l.shape);
-        hits.push({ kind: 'shape', id: l.id, layerId: l.id, rect: bounds });
+        if (visible) hits.push({ kind: 'shape', id: l.id, layerId: l.id, rect: bounds });
         return { ...base, content: { t: 'shape', path: shapePath(l.shape), fill: l.shape.fill, stroke: l.shape.stroke, strokeWidth: l.shape.strokeWidth }, bounds };
       }
       case 'adjustment':
         return { ...base, content: { t: 'adjust', adjust: l.adjust }, bounds: null };
       case 'group': {
-        const children = l.children.map(build);
+        const children = l.children.map((child) => build(child, visible));
         return { ...base, content: { t: 'group', children }, bounds: children.reduce<Rect | null>((a, c) => unionRect(a, c.bounds), null) };
       }
     }
   };
-  const layers = r.panel.layers.map(build);
+  const layers = r.panel.layers.map((layer) => build(layer, true));
   return {
     panelId,
     width: PANEL_WIDTH,
