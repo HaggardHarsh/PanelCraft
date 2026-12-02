@@ -117,6 +117,10 @@ export function PageView({ store, renderer, layout, pageIndex, inking }: { inkin
     const hit = frameAt(p);
     if (!hit) return;
     if (store.getState().panelId !== hit.slot.panelId) store.selectPanel(hit.slot.panelId);
+    if (tool.tool === 'warp' || tool.tool === 'smudge') {
+      store.set({ drawView: 'panel' });
+      return;
+    }
     if (tool.tool !== 'brush' && tool.tool !== 'eraser') return;
     const layerId = paintLayerFor(hit.slot.panelId);
     if (!layerId) return;

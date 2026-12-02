@@ -12,6 +12,8 @@ import { PAINT_TOOLS, SELECTION_TOOLS, SHAPE_TOOLS } from '../draw/tools';
 import { buildRenderPlan, invert, applyMatrix, type HitBox, type RenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
 
+import { startRetouchStroke } from './retouchStroke';
+
 interface Props {
   store: EditorStore;
   renderer: RenderService;
@@ -92,6 +94,11 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
   const [lasso, setLasso] = useState<Point[] | null>(null);
   const [hover, setHover] = useState<Point | null>(null);
   const [busy, setBusy] = useState(false);
+  const retouch = useRef<ReturnType<typeof startRetouchStroke> | null>(null);
+  useEffect(() => () => {
+    retouch.current?.cancel();
+    retouch.current = null;
+  }, [panelId, tool.tool, workspace, selection, maskEdit]);
   const panel = panelId ? project.panels[panelId] : null;
   const placement = gesture?.kind === 'placement' && gesture.panel === panel && tool.tool === 'move' &&
     workspace === 'draw' && selection?.kind === 'layer' && selection.layerId === gesture.layerId && !selection.also.length ? gesture : null;
@@ -235,7 +242,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
 
   const onPointerDown = async (e: RPE<HTMLDivElement>) => {
     if (!plan || !panelId || !panel) return;
-    if (busy || gesture?.kind === 'placement') return;
+    if (busy || retouch.current || gesture?.kind === 'placement') return;
     const p = toPanel(e);
     const t = tool.tool;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -254,6 +261,15 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       const i = (Math.floor(rp.y) * w + Math.floor(rp.x)) * 4;
       const hex = '#' + [data[i], data[i + 1], data[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
       store.setTool({ color: hex });
+      return;
+    }
+    if (t === 'warp' || t === 'smudge') {
+      if (!e.isPrimary || !liveRef.current) return;
+      if (activeLayer?.kind !== 'paint' || maskEdit) return store.toast('Select a paint layer. For imported artwork, choose Rasterize in Layers, then hide the original.', 'error');
+      if (!canTransform(panel.layers, activeLayer.id)) return store.toast('Show and unlock the layer and its group before retouching.', 'error');
+      retouch.current = startRetouchStroke({ store, renderer, plan, layer: activeLayer, pointerId: e.pointerId,
+        preview: liveRef.current, scale: pxScale, start: rasterPoint(p),
+        settings: { tool: t, radius: tool.retouchSize * density / 2, strength: tool.retouchStrength, alphaLock: activeLayer.alphaLock, selection: pixelSel } });
       return;
     }
     if (t === 'brush' || t === 'eraser') {
@@ -339,6 +355,10 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
     if (!plan) return;
     const p = toPanel(e);
     setHover(p);
+    if (retouch.current) {
+      if (retouch.current.pointerId === e.pointerId) retouch.current.move(rasterPoint(p));
+      return;
+    }
     const g = gesture;
     if (!g || (g.kind === 'placement' && e.pointerId !== g.pointerId)) return;
     if (g.kind === 'pan') setOffset({ x: g.ox + e.clientX - g.sx, y: g.oy + e.clientY - g.sy });
@@ -387,6 +407,13 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
   };
 
   const onPointerUp = async (e: RPE<HTMLDivElement>) => {
+    const stroke = retouch.current;
+    if (stroke) {
+      if (stroke.pointerId !== e.pointerId || stroke.ending) return;
+      await stroke.finish(rasterPoint(toPanel(e)));
+      if (retouch.current === stroke) retouch.current = null;
+      return;
+    }
     const g = gesture;
     if (g?.kind === 'placement' && e.pointerId !== g.pointerId) return;
     setGesture(null);
@@ -525,6 +552,8 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
         finishLasso(lasso);
       }
       if (e.key === 'Escape') {
+        retouch.current?.cancel();
+        retouch.current = null;
         setLasso(null);
         if (gesture?.kind === 'stroke') liveRef.current?.getContext('2d')?.clearRect(0, 0, 9999, 9999);
         setGesture(null);
@@ -560,7 +589,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
     (activeLayer?.kind === 'character' || activeLayer?.kind === 'background' || activeLayer?.kind === 'image') && selectedIds.length === 1 && canTransform(panel.layers, activeLayer.id)
     ? plan.hits.find((hit) => hit.layerId === activeLayer.id && hit.rect.w > 0 && hit.rect.h > 0) : null;
   const cursor = tool.tool === 'hand' || g?.kind === 'pan' ? 'grab' : PAINT_TOOLS.includes(tool.tool) ? 'crosshair' : SELECTION_TOOLS.includes(tool.tool) || SHAPE_TOOLS.includes(tool.tool) ? 'crosshair' : tool.tool === 'zoom' ? 'zoom-in' : 'default';
-  const brushPx = (tool.tool === 'eraser' ? tool.eraserSize : tool.brush.size) * zoom;
+  const brushPx = (tool.tool === 'warp' || tool.tool === 'smudge' ? tool.retouchSize : tool.tool === 'eraser' ? tool.eraserSize : tool.brush.size) * zoom;
   const outline = pixelSel ? selectionOutline(pixelSel, Math.max(1, Math.round(density / Math.min(2, zoom)))) : null;
 
   return (
@@ -571,8 +600,11 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onLostPointerCapture={(e) => { if (gesture?.kind === 'placement' && e.pointerId === gesture.pointerId) setGesture(null); }}
+      onLostPointerCapture={(e) => {
+        if (retouch.current?.pointerId === e.pointerId && !retouch.current.ending) { retouch.current.cancel(); retouch.current = null; }
+        if (gesture?.kind === 'placement' && e.pointerId === gesture.pointerId) setGesture(null); }}
       onPointerCancel={(e) => {
+        if (retouch.current?.pointerId === e.pointerId) { retouch.current.cancel(); retouch.current = null; }
         if (gesture?.kind === 'placement' && e.pointerId !== gesture.pointerId) return;
         setGesture(null);
         liveRef.current?.getContext('2d')?.clearRect(0, 0, 9999, 9999);

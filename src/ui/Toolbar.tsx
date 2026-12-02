@@ -17,13 +17,15 @@ import {
   ZoomIn,
   Grid3x3,
   Blend,
+  Fingerprint,
+  Waves,
 } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { BRUSH_PRESETS, TOOL_LIST, type ToolId } from '../draw/tools';
 import { invertSelection, featherSelection, selectAll } from '../draw/selection';
 import { rasterSize } from '../domain/types';
-import { Slider } from './common';
+import { NumberField, Slider } from './common';
 
 const ICONS: Record<ToolId, ReactNode> = {
   move: <MousePointer2 size={16} />,
@@ -32,6 +34,8 @@ const ICONS: Record<ToolId, ReactNode> = {
   lasso: <Lasso size={16} />,
   wand: <Wand2 size={16} />,
   brush: <Brush size={16} />,
+  warp: <Waves size={16} />,
+  smudge: <Fingerprint size={16} />,
   eraser: <Eraser size={16} />,
   fill: <PaintBucket size={16} />,
   gradient: <Blend size={16} />,
@@ -62,7 +66,8 @@ export function Toolbar({ store }: { store: EditorStore }) {
         store.setTool({ color: tool.secondary, secondary: tool.color });
       } else if (e.key === '[' || e.key === ']') {
         const k = e.key === ']' ? 1.2 : 1 / 1.2;
-        if (tool.tool === 'eraser') store.setTool({ eraserSize: Math.max(1, Math.min(400, Math.round(tool.eraserSize * k))) });
+        if (tool.tool === 'warp' || tool.tool === 'smudge') store.setTool({ retouchSize: Math.max(2, Math.min(200, Math.round(tool.retouchSize * k))) });
+        else if (tool.tool === 'eraser') store.setTool({ eraserSize: Math.max(1, Math.min(400, Math.round(tool.eraserSize * k))) });
         else store.setTool({ brush: { ...tool.brush, size: Math.max(0.5, Math.min(400, +(tool.brush.size * k).toFixed(1))) }, presetId: null });
       }
     };
@@ -117,6 +122,13 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
   const raster = panelId ? rasterSize(project, project.panels[panelId]) : null;
   return (
     <div className="optionsbar" role="toolbar" aria-label="Tool options">
+      {(t === 'warp' || t === 'smudge') && <>
+        <label>Size <NumberField compact label="Retouch diameter" min={2} max={200} value={tool.retouchSize}
+          onCommit={retouchSize => store.setTool({ retouchSize })} /> px</label>
+        <label>Strength <NumberField compact label="Retouch strength" min={1} max={100} value={Math.round(tool.retouchStrength * 100)}
+          onCommit={percent => store.setTool({ retouchStrength: percent / 100 })} /> %</label>
+        <span className="faint">{t === 'warp' ? 'Drag to push pixels on a paint layer.' : 'Drag across a color edge to blend it on the paint layer.'}</span>
+      </>}
       {(t === 'brush' || t === 'eraser') && (
         <>
           {t === 'brush' && (

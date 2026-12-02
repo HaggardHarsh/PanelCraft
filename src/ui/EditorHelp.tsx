@@ -74,6 +74,18 @@ const guides = [
     body: 'Select the character in Draw and check its pose, expression and outfit in Properties. Available combinations depend on the artwork saved for that character. Use Flip left/right to change facing. Direct panel lets you import art or choose a character kit with more expressions.',
   },
   {
+    group: 'Artwork and layers',
+    title: 'Warp a silhouette or smudge a color edge',
+    terms: 'liquify distort push drag blend mix brush drawing paint precision strength size',
+    body: 'Select a visible, unlocked paint layer in Draw. Choose Warp push (R) to bend the pixels under the brush, or Smudge (S) to mix neighboring colors. Enter the size and strength above the canvas. A marquee or lasso limits the edit, and Lock transparency preserves the silhouette. Undo reverses one drag.',
+  },
+  {
+    group: 'Artwork and layers',
+    title: 'Blend or retouch a copy of your layers',
+    terms: 'stamp visible merge composite rasterize opacity multiply screen overlay percentage',
+    body: 'To combine the visible artwork on a new top paint layer, choose Stamp visible in Layers. For a single imported image, choose Rasterize and hide the original while you edit the copy. In Layers, choose a Blend mode or enter a layer opacity percentage. Multiply is useful for shadows and Screen for highlights.',
+  },
+  {
     group: 'Workspace and AI',
     title: 'A sidebar is hidden or too narrow',
     terms: 'sections clipped cut off layout split divider tools properties cast focus canvas',

@@ -34,7 +34,10 @@ export interface CompositeOptions {
 export const INK = '#1d1a24';
 export const PANEL_BORDER = 4;
 
+interface PaintPreview { layerId: ID; canvas: AnyCanvas }
+
 interface Env {
+  paintPreview?: PaintPreview;
   res: CompositeResources;
   s: number;
   w: number;
@@ -107,6 +110,11 @@ function drawContent(ctx: Ctx, l: PlanLayer, env: Env) {
       const t = TILE_SIZE * k;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = k < 1;
+      if (env.paintPreview?.layerId === l.id) {
+        const preview = env.paintPreview.canvas;
+        ctx.drawImage(preview, 0, 0, preview.width * k, preview.height * k);
+        break;
+      }
       for (const [key, hash] of Object.entries(c.tiles)) {
         const [tx, ty] = parseTileKey(key);
         const x = tx * t;
@@ -386,7 +394,7 @@ function renderList(target: Ctx, layers: PlanLayer[], env: Env) {
 }
 
 /** Composite a render plan into `ctx`, whose canvas is plan.width × plan.height × scale pixels. */
-export function compositePlan(ctx: Ctx, plan: RenderPlan, res: CompositeResources, opts: CompositeOptions, pool: AnyCanvas[] = []) {
+export function compositePlan(ctx: Ctx, plan: RenderPlan, res: CompositeResources, opts: CompositeOptions, pool: AnyCanvas[] = [], paintPreview?: PaintPreview) {
   const s = opts.scale;
   const w = Math.max(1, Math.round(plan.width * s));
   const h = Math.max(1, Math.round(plan.height * s));
@@ -399,7 +407,7 @@ export function compositePlan(ctx: Ctx, plan: RenderPlan, res: CompositeResource
       })()
     : { x: 0, y: 0, w, h };
   if (clip.w <= 0 || clip.h <= 0) return;
-  const env: Env = { res, s, w, h, clip, hide: new Set(opts.hide ?? []), density: plan.density, pool };
+  const env: Env = { res, s, w, h, clip, hide: new Set(opts.hide ?? []), density: plan.density, pool, paintPreview };
   let layers = plan.layers;
   const split = opts.below ?? opts.above;
   if (split) {

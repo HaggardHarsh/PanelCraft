@@ -874,3 +874,9 @@
   .editor-header .menu-pop { position: absolute; inset: 100% 6px auto; min-width: 0; max-height: 58dvh; overflow: auto; }
   .editor-guide summary { min-height: 44px; }
 }
+
+.layer-blending { display: grid; gap: 4px; margin-block: 6px; }
+.layer-blending .field { margin: 0; }
+.layer-blending input[type='range'] { width: 0; min-width: 28px; }
+.layer-blending input[type='number'] { width: 4.5em; }
+.layer-blending .row::after { content: '%'; color: var(--muted); }

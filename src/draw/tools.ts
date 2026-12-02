@@ -1,6 +1,8 @@
 export type ToolId =
   | 'move'
   | 'brush'
+  | 'warp'
+  | 'smudge'
   | 'eraser'
   | 'eyedropper'
   | 'fill'
@@ -61,6 +63,8 @@ export interface ToolState {
   brush: BrushSettings;
   presetId: string | null;
   eraserSize: number;
+  retouchSize: number;
+  retouchStrength: number;
   selectionMode: SelectionMode;
   wandTolerance: number;
   wandSampleAll: boolean;
@@ -84,6 +88,8 @@ export const DEFAULT_TOOLS: ToolState = {
   brush: { ...BRUSH_PRESETS[1] },
   presetId: 'ink',
   eraserSize: 24,
+  retouchSize: 64,
+  retouchStrength: 0.7,
   selectionMode: 'replace',
   wandTolerance: 32,
   wandSampleAll: false,
@@ -107,6 +113,8 @@ export const TOOL_LIST: { id: ToolId; label: string; key: string; group: string 
   { id: 'lasso', label: 'Polygon lasso', key: 'l', group: 'select' },
   { id: 'wand', label: 'Magic wand', key: 'w', group: 'select' },
   { id: 'brush', label: 'Brush', key: 'b', group: 'paint' },
+  { id: 'warp', label: 'Warp push', key: 'r', group: 'paint' },
+  { id: 'smudge', label: 'Smudge', key: 's', group: 'paint' },
   { id: 'eraser', label: 'Eraser', key: 'e', group: 'paint' },
   { id: 'fill', label: 'Bucket fill', key: 'g', group: 'paint' },
   { id: 'gradient', label: 'Gradient', key: 'shift+g', group: 'paint' },
@@ -120,7 +128,7 @@ export const TOOL_LIST: { id: ToolId; label: string; key: string; group: string 
   { id: 'zoom', label: 'Zoom', key: 'z', group: 'view' },
 ];
 
-export const PAINT_TOOLS: ToolId[] = ['brush', 'eraser', 'fill', 'gradient', 'tone'];
+export const PAINT_TOOLS: ToolId[] = ['brush', 'warp', 'smudge', 'eraser', 'fill', 'gradient', 'tone'];
 export const SELECTION_TOOLS: ToolId[] = ['marquee-rect', 'marquee-ellipse', 'lasso', 'wand'];
 export const SHAPE_TOOLS: ToolId[] = ['rect', 'ellipse', 'line'];
 

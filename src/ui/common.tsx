@@ -247,13 +247,16 @@ export function Slider(props: {
   onChange: (v: number) => void;
   format?: (v: number) => string;
   onCommit?: (v: number) => void;
+  numericLabel?: string;
 }) {
+  const id = useId();
   return (
-    <label className="row nowrap" style={{ gap: 6 }}>
-      <span className="muted small" style={{ minWidth: 60 }}>
+    <div className="row nowrap" style={{ gap: 6 }}>
+      <label htmlFor={id} className="muted small" style={{ minWidth: 60 }}>
         {props.label}
-      </span>
+      </label>
       <input
+        id={id}
         type="range"
         min={props.min}
         max={props.max}
@@ -265,10 +268,11 @@ export function Slider(props: {
         onKeyUp={(e) => props.onCommit?.(Number((e.target as HTMLInputElement).value))}
         style={{ flex: 1 }}
       />
-      <span className="small" style={{ minWidth: 34, textAlign: 'right' }}>
+      {props.numericLabel ? <NumberField compact label={props.numericLabel} min={props.min} max={props.max} step={props.step}
+        value={props.value} onCommit={props.onChange} /> : <span className="small" style={{ minWidth: 34, textAlign: 'right' }}>
         {props.format ? props.format(props.value) : props.value}
-      </span>
-    </label>
+      </span>}
+    </div>
   );
 }
 

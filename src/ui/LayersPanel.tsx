@@ -24,6 +24,7 @@ import { useEditor, type EditorStore } from '../app/store';
 import { newId } from '../domain/commands';
 import { artInsertIndex, findLayer, groupLayer, paintLayer } from '../domain/layers';
 import { layerBase, type ID, type Layer } from '../domain/types';
+import { LayerBlendControls } from './LayerBlendControls';
 import { rasterizeLayer } from '../draw/ops';
 
 const ICON: Record<Layer['kind'], ReactNode> = {
@@ -43,6 +44,7 @@ export function LayersPanel({ store, onAddImages }: { store: EditorStore; onAddI
   const panelId = useEditor(store, (s) => s.panelId);
   const selection = useEditor(store, (s) => s.selection);
   const maskEdit = useEditor(store, (s) => s.maskEdit);
+  const [rasterizing, setRasterizing] = useState(false);
   const [drag, setDrag] = useState<{ id: ID; over: ID | null; mode: 'before' | 'into' } | null>(null);
   if (!panelId) return <p className="muted">Select a panel to see its layers.</p>;
   const panel = project.panels[panelId];
@@ -183,6 +185,27 @@ export function LayersPanel({ store, onAddImages }: { store: EditorStore; onAddI
   };
 
   const a = active?.layer;
+  async function makePaintCopy(stamp: boolean) {
+    if (!panelId || (!stamp && !active) || rasterizing) return;
+    setRasterizing(true);
+    try {
+      const tiles = await rasterizeLayer(project, store.assets, panelId, stamp ? null : active!.layer.id);
+      const state = store.getState();
+      if (state.panelId !== panelId || state.project !== project) {
+        store.toast('The artwork changed while preparing the copy. Try again.', 'error');
+        return;
+      }
+      const layer = { ...paintLayer(newId('ly'), stamp ? 'Visible artwork' : `${active!.layer.name} (raster)`), tiles };
+      if (stamp) {
+        const result = store.dispatch({ type: 'addLayer', panelId, layer, index: panel.layers.length });
+        if (result.ok) store.selectLayer(layer.id);
+      } else addAbove(layer);
+    } catch (error) {
+      store.toast(error instanceof Error ? error.message : String(error), 'error');
+    } finally {
+      setRasterizing(false);
+    }
+  }
   const canDelete = a && !['character', 'lettering', 'prop', 'background'].includes(a.kind);
   return (
     <div>
@@ -190,6 +213,7 @@ export function LayersPanel({ store, onAddImages }: { store: EditorStore; onAddI
         <button className="btn sm" onClick={onAddImages}><ImagePlus size={14} /> Add image layer…</button>
         <button className="btn sm" aria-label="New paint layer" onClick={() => addAbove(paintLayer(newId('ly'), `Paint ${Date.now() % 1000}`))}><Brush size={14} /> New paint layer</button>
       </div>
+      {a && <LayerBlendControls key={a.id} store={store} panelId={panelId} layer={a} />}
       <ul className="layers" role="tree" aria-label="Layers (top first)" aria-multiselectable="true">
         {[...panel.layers].reverse().map((l) => row(l, 0))}
       </ul>
@@ -225,19 +249,13 @@ export function LayersPanel({ store, onAddImages }: { store: EditorStore; onAddI
         <button
           className="btn sm ghost"
           title="Rasterize a copy of this layer into a new paint layer"
-          disabled={!a}
-          onClick={async () => {
-            if (!a) return;
-            try {
-              const tiles = await rasterizeLayer(store.project, store.assets, panelId, a.id);
-              addAbove({ ...paintLayer(newId('ly'), `${a.name} (raster)`), tiles } as Layer);
-            } catch (e) {
-              store.toast(e instanceof Error ? e.message : String(e), 'error');
-            }
-          }}
+          disabled={!a || rasterizing}
+          onClick={() => void makePaintCopy(false)}
         >
           Rasterize
         </button>
+        <button className="btn sm ghost" disabled={rasterizing} title="Copy all visible layers to a new top paint layer"
+          onClick={() => void makePaintCopy(true)}>Stamp visible</button>
         <span className="spacer" />
         <button className="btn icon sm ghost" title="Move layer up (Alt+↑)" aria-label="Move layer up" disabled={!a} onClick={() => a && moveBy(a.id, 1)}>
           ↑

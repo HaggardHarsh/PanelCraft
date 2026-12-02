@@ -6,7 +6,6 @@ import type { LayerPatch } from '../domain/commands';
 import { findLayer } from '../domain/layers';
 import { evaluateContinuity, expectedPropHolder, lineages, lookOptions, resolvePanel, type LookSource, type ResolvedInstance } from '../domain/resolve';
 import {
-  BLEND_MODES,
   GAP_MAX,
   GAP_MIN,
   LOOK_FIELDS,
@@ -26,6 +25,7 @@ import {
 } from '../domain/types';
 import { buildRenderPlan, pacingFlags } from '../render/plan';
 import { metrics } from '../render/service';
+import { LayerBlendControls } from './LayerBlendControls';
 import { NumberField, Slider } from './common';
 import { CharacterCrop, ImageCrop } from './CharacterCrop';
 
@@ -836,6 +836,7 @@ function LayerCommon({ store, panelId, layer }: { store: EditorStore; panelId: I
   const up = (patch: Record<string, unknown>) => store.dispatch({ type: 'updateLayer', panelId, layerId: layer.id, patch: patch as never }, { groupKey: `ly:${layer.id}:${Object.keys(patch)[0]}` });
   const fx = layer.effects;
   const setFx = (patch: Partial<Effects>) => up({ effects: { ...fx, ...patch } });
+  const workspace = useEditor(store, (s) => s.workspace);
   const maskEdit = useEditor(store, (s) => s.maskEdit);
   return (
     <div className="section">
@@ -844,15 +845,7 @@ function LayerCommon({ store, panelId, layer }: { store: EditorStore; panelId: I
         <label htmlFor="ly-name">Name</label>
         <input id="ly-name" type="text" defaultValue={layer.name} key={layer.id + layer.name} onBlur={(e) => e.target.value !== layer.name && up({ name: e.target.value })} />
       </div>
-      <Slider label="Opacity" min={0} max={100} value={Math.round(layer.opacity * 100)} format={(v) => `${v}%`} onChange={(v) => up({ opacity: v / 100 })} />
-      <div className="field" style={{ marginTop: 6 }}>
-        <label htmlFor="ly-blend">Blend</label>
-        <select id="ly-blend" value={layer.blend} onChange={(e) => up({ blend: e.target.value })}>
-          {BLEND_MODES.map((b) => (
-            <option key={b}>{b}</option>
-          ))}
-        </select>
-      </div>
+      {workspace !== 'draw' && <LayerBlendControls store={store} panelId={panelId} layer={layer} />}
       <div className="row" style={{ marginBottom: 6 }}>
         <label className="row small">
           <input type="checkbox" checked={layer.clip} onChange={(e) => up({ clip: e.target.checked })} /> Clip to layer below

@@ -321,7 +321,8 @@ export class EditorStore {
     this.set({ selection: { kind: 'layer', layerId, also: [] }, maskEdit: cur?.kind === 'layer' && cur.layerId === layerId ? this.state.maskEdit : false });
   }
   setTool(patch: Partial<ToolState>) {
-    this.set({ tool: { ...this.state.tool, ...patch } });
+    const retouch = patch.tool === 'warp' || patch.tool === 'smudge';
+    this.set({ tool: { ...this.state.tool, ...patch }, ...(retouch && this.state.project.output.format === 'paged' && this.state.panelId ? { drawView: 'panel' as const } : {}) });
   }
 
   // ---------- Autosave ----------
