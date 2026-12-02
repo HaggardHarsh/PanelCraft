@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpenText, Brush, Download, FileUp, Info, Moon, PanelsTopLeft, Plus, Redo2, Send, Sun, SunMoon, Undo2, Users } from 'lucide-react';
+import { ArrowLeft, BookOpenText, ChevronDown, CircleHelp, Download, FileUp, Info, Moon, PanelsTopLeft, Plus, Redo2, Sun, SunMoon, Undo2, Users } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resumePending } from '../ai/runner';
 import { useEditor, type EditorStore, type Workspace } from '../app/store';
@@ -47,8 +47,14 @@ import { OptionsBar, Toolbar } from './Toolbar';
 import { DraftReview, VariationStudio, type VariationSeed } from './variation';
 import { Viewport } from './Viewport';
 import { Navigator, ScriptEditor } from './WritePane';
+import { ChoiceTabs } from './ChoiceTabs';
+import { EditorHelp } from './EditorHelp';
 import { AboutDialog } from './About';
 import type { LookField } from '../domain/types';
+
+const workspaceChoices: { value: Workspace; label: string }[] = [
+  { value: 'write', label: 'Write' }, { value: 'draw', label: 'Draw' }, { value: 'publish', label: 'Publish' },
+];
 
 const PsdDialog = lazy(() => import('./psdDialog').then((m) => ({ default: m.PsdDialog })));
 
@@ -63,6 +69,7 @@ type DialogState =
   | { kind: 'deleteScene'; sceneId: ID }
   | { kind: 'removeLine'; lineId: ID }
   | { kind: 'resolve'; issueId: string }
+  | { kind: 'help' }
   | { kind: 'continuity' }
   | { kind: 'split'; lineId: ID }
   | { kind: 'asset'; imagesOnly?: boolean; background?: boolean }
@@ -116,14 +123,12 @@ export function Studio({
   const drawView = useEditor(store, (s) => s.drawView);
   const toast = useEditor(store, (s) => s.toast);
   const zoom = useEditor(store, (s) => s.zoom);
-  const [more, setMore] = useState(false);
   const [focusCanvas, setFocusCanvas] = useState(false);
   const [inkAcross, setInkAcross] = useState(false);
   const [pageMode, setPageMode] = useState(false);
   const [sheet, setSheet] = useState<'tools' | 'layers' | 'cast' | 'story' | null>(null);
   useEffect(() => {
     setSheet(null);
-    setMore(false);
   }, [workspace]);
   useEffect(() => {
     if (!sheet) return;
@@ -540,131 +545,56 @@ export function Studio({
     </div>
   );
 
-  const ws = (w: Workspace, icon: ReactNode, label: string) => (
-    <button role="tab" aria-selected={workspace === w} onClick={() => store.set({ workspace: w })}>
-      {icon} {label}
-    </button>
-  );
-
   return (
     <>
-      <div className={'studio ' + (workspace === 'draw' && focusCanvas ? ' canvas-focus' : '')} data-sheet={sheet} data-workspace={workspace}>
-        <header className="menubar">
-          <button className="btn ghost sm" onClick={onExit} aria-label="Back to projects">
-            <ArrowLeft size={14} />
-          </button>
-          <span className="brand">
-            <span className="brand-mark">P</span>
-          </span>
-          <h1 className="sr-only" tabIndex={-1}>
-            {project.title}
-          </h1>
-          <input
-            className="title-input truncate"
-            type="text"
-            aria-label="Project title"
-            title={project.title}
-            defaultValue={project.title}
-            key={project.id + project.title}
-            onBlur={(e) => e.target.value !== project.title && store.dispatch({ type: 'setTitle', title: e.target.value })}
-            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-          />
-          <span className={`save-pill ${saveStatus}`} role="status" aria-live="polite">
-            {statusText}
-          </span>
-          <div className="ws-tabs" role="tablist" aria-label="Workspace">
-            {ws('write', <BookOpenText size={14} />, 'Write')}
-            {ws('draw', <Brush size={14} />, 'Draw')}
-            {ws('publish', <Send size={14} />, 'Publish')}
-          </div>
-          <button
-            className="btn ghost icon"
-            onClick={() => store.undo()}
-            disabled={!history.past.length}
-            title={`Undo ${history.past.at(-1)?.label ?? ''} (Ctrl/Cmd+Z)`}
-            aria-label="Undo"
-          >
-            <Undo2 size={15} />
-          </button>
-          <button
-            className="btn ghost icon"
-            onClick={() => store.redo()}
-            disabled={!history.future.length}
-            title={`Redo ${history.future.at(-1)?.label ?? ''} (Ctrl/Cmd+Shift+Z)`}
-            aria-label="Redo"
-          >
-            <Redo2 size={15} />
-          </button>
-          <button className="btn sm phone-more" aria-expanded={more} aria-controls="studio-commands" onClick={() => setMore(!more)}>
-            More
-          </button>
-          <div className="studio-commands" id="studio-commands" data-open={more}>
-            <button className="btn sm" onClick={() => setDialog({ kind: 'continuity' })}>
-              Continuity {issues.length > 0 && <span className="chip warn">{issues.length}</span>}
+      <div
+        className={'studio ' + (workspace === 'draw' && focusCanvas ? ' canvas-focus' : '')}
+        data-sheet={sheet}
+        data-workspace={workspace}
+      >
+        <header className="editor-header">
+          <div className="editor-document">
+            <button className="btn ghost sm" onClick={onExit} aria-label="Back to projects">
+              <ArrowLeft size={14} />
             </button>
-            {workspace === 'draw' && (
-              <button className="btn sm library-launch" onClick={() => setDialog({ kind: 'catalog', keepOpen: true })}>
-                Library
-              </button>
-            )}
-            <Menu label="Insert" icon={<Plus size={14} />}>
-              {(close) => (
-                <>
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'novel' }))}>Adapt a novel excerpt…</button>
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'import' }))}>
-                    Paste script…
-                  </button>
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'catalog' }))}>
-                    Open artwork catalog (backgrounds, cast, props, effects)…
-                  </button>
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'art' }))}>
-                    Backdrop, effect or prop from the library…
-                  </button>
-                  <button role="menuitem" disabled={!canGenerate} onClick={() => { close(); openGenerator(); }}>
-                    Generate image…
-                  </button>
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'asset' }))}>
-                    Upload artwork (image, backdrop, prop)…
-                  </button>
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'create', source: 'import', target: { kind: 'new' } }))}>
-                    New character from image…
-                  </button>
-                  <hr />
-                  <button
-                    role="menuitem"
-                    disabled={!panelId}
-                    onClick={() => (
-                      close(),
-                      panelId &&
-                        store.dispatch({
-                          type: 'addLayer',
-                          panelId,
-                          layer: {
-                            ...layerBase(newId('ly'), 'Panel caption box'),
-                            kind: 'shape',
-                            shape: {
-                              type: 'rect',
-                              points: [
-                                { x: 16, y: 16 },
-                                { x: 300, y: 70 },
-                              ],
-                              fill: '#fff3c4',
-                              stroke: '#1d1a24',
-                              strokeWidth: 3,
-                              radius: 2,
-                            },
-                          },
-                        })
-                    )}
-                  >
-                    Caption box shape
-                  </button>
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'suggest' }))}>
-                    Script suggestions (AI)…
-                  </button>
-                </>
-              )}
-            </Menu>
+            <span className="brand">
+              <span className="brand-mark">P</span>
+            </span>
+            <h1 className="sr-only" tabIndex={-1}>
+              {project.title}
+            </h1>
+            <input
+              className="title-input truncate"
+              type="text"
+              aria-label="Project title"
+              title={project.title}
+              defaultValue={project.title}
+              key={project.id + project.title}
+              onBlur={(e) => e.target.value !== project.title && store.dispatch({ type: 'setTitle', title: e.target.value })}
+              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            />
+            <span className={`save-pill ${saveStatus}`} role="status" aria-live="polite">
+              {statusText}
+            </span>
+            <span className="spacer" />
+            <button
+              className="btn ghost icon"
+              onClick={() => store.undo()}
+              disabled={!history.past.length}
+              title={`Undo ${history.past.at(-1)?.label ?? ''} (Ctrl/Cmd+Z)`}
+              aria-label="Undo"
+            >
+              <Undo2 size={15} />
+            </button>
+            <button
+              className="btn ghost icon"
+              onClick={() => store.redo()}
+              disabled={!history.future.length}
+              title={`Redo ${history.future.at(-1)?.label ?? ''} (Ctrl/Cmd+Shift+Z)`}
+              aria-label="Redo"
+            >
+              <Redo2 size={15} />
+            </button>
             <Menu label="File" icon={<FileUp size={14} />}>
               {(close) => (
                 <>
@@ -673,7 +603,10 @@ export function Studio({
                   </button>
                   <button
                     role="menuitem"
-                    onClick={() => (close(), downloadBlob(new Blob([printScript(project) + '\n'], { type: 'text/plain' }), `${base}-script.txt`))}
+                    onClick={() => (
+                      close(),
+                      downloadBlob(new Blob([printScript(project) + '\n'], { type: 'text/plain' }), `${base}-script.txt`)
+                    )}
                   >
                     Download script (.txt)
                   </button>
@@ -688,45 +621,154 @@ export function Studio({
                       role="menuitem"
                       onClick={() => {
                         close();
-                        downloadBlob(new Blob([creditsText(project.title, projectCredits(project))], { type: 'text/plain' }), base + '-credits.txt');
+                        downloadBlob(
+                          new Blob([creditsText(project.title, projectCredits(project))], { type: 'text/plain' }),
+                          base + '-credits.txt',
+                        );
                       }}
                     >
                       Download artwork credits
                     </button>
                   )}
-                  <button
-                    role="menuitem"
-                    onClick={() => {
-                      close();
-                      setDialog({
-                        kind: 'message',
-                        title: 'Diagnostics',
-                        message: (
-                          <p>
-                            Revision {project.revision} · {history.past.length} undo steps · Render {renderMs || 'pending'}
-                          </p>
-                        ),
-                      });
-                    }}
-                  >
-                    Diagnostics
-                  </button>
-                  <hr />
-                  <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'about' }))}>
-                    <Info size={14} /> About PanelCraft
-                  </button>
                 </>
               )}
             </Menu>
-            <button
-              className="btn ghost icon"
-              title={`Theme: ${theme}`}
-              aria-label={`Theme: ${theme}. Click to change.`}
-              onClick={() => setTheme(theme === 'system' ? 'dark' : theme === 'dark' ? 'light' : 'system')}
-            >
-              {theme === 'dark' ? <Moon size={15} /> : theme === 'light' ? <Sun size={15} /> : <SunMoon size={15} />}
+            <button className="editor-help" onClick={() => setDialog({ kind: 'help' })}>
+              <CircleHelp size={16} /> Help
             </button>
           </div>
+          <nav className="editor-navigation" aria-label="Editor navigation">
+            <ChoiceTabs
+              appearance="underline"
+              label="Workspace"
+              panelId="editor-workspace"
+              choices={workspaceChoices}
+              selected={workspace}
+              onSelect={(w) => store.set({ workspace: w })}
+            />
+            <div className="editor-actions">
+              {workspace === 'draw' && (
+                <button className="library-launch" onClick={() => setDialog({ kind: 'catalog', keepOpen: true })}>
+                  Library
+                </button>
+              )}
+              <Menu label="Insert" icon={<Plus size={14} />}>
+                {(close) => (
+                  <>
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'novel' }))}>
+                      Adapt a novel excerpt…
+                    </button>
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'import' }))}>
+                      Paste script…
+                    </button>
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'catalog' }))}>
+                      Open artwork catalog (backgrounds, cast, props, effects)…
+                    </button>
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'art' }))}>
+                      Backdrop, effect or prop from the library…
+                    </button>
+                    <button
+                      role="menuitem"
+                      disabled={!canGenerate}
+                      onClick={() => {
+                        close();
+                        openGenerator();
+                      }}
+                    >
+                      Generate image…
+                    </button>
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'asset' }))}>
+                      Upload artwork (image, backdrop, prop)…
+                    </button>
+                    <button
+                      role="menuitem"
+                      onClick={() => (close(), setDialog({ kind: 'create', source: 'import', target: { kind: 'new' } }))}
+                    >
+                      New character from image…
+                    </button>
+                    <hr />
+                    <button
+                      role="menuitem"
+                      disabled={!panelId}
+                      onClick={() => (
+                        close(),
+                        panelId &&
+                          store.dispatch({
+                            type: 'addLayer',
+                            panelId,
+                            layer: {
+                              ...layerBase(newId('ly'), 'Panel caption box'),
+                              kind: 'shape',
+                              shape: {
+                                type: 'rect',
+                                points: [
+                                  { x: 16, y: 16 },
+                                  { x: 300, y: 70 },
+                                ],
+                                fill: '#fff3c4',
+                                stroke: '#1d1a24',
+                                strokeWidth: 3,
+                                radius: 2,
+                              },
+                            },
+                          })
+                      )}
+                    >
+                      Caption box shape
+                    </button>
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'suggest' }))}>
+                      Script suggestions (AI)…
+                    </button>
+                  </>
+                )}
+              </Menu>
+              <Menu label="More" icon={<ChevronDown size={13} />}>
+                {(close) => (
+                  <>
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'continuity' }))}>
+                      Continuity{issues.length ? ` (${issues.length})` : ''}
+                    </button>
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        close();
+                        setTheme(theme === 'system' ? 'dark' : theme === 'dark' ? 'light' : 'system');
+                      }}
+                    >
+                      {theme === 'dark' ? <Moon size={15} /> : theme === 'light' ? <Sun size={15} /> : <SunMoon size={15} />}
+                      Theme · {theme}
+                    </button>
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        close();
+                        setDialog({
+                          kind: 'message',
+                          title: 'Diagnostics',
+                          message: (
+                            <p>
+                              Revision {project.revision} · {history.past.length} undo steps · Render {renderMs || 'pending'}
+                            </p>
+                          ),
+                        });
+                      }}
+                    >
+                      Diagnostics
+                    </button>
+                    <hr />
+                    <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'about' }))}>
+                      <Info size={14} /> About PanelCraft
+                    </button>
+                  </>
+                )}
+              </Menu>
+            </div>
+            {issues.length > 0 && (
+              <button className="continuity-link" onClick={() => setDialog({ kind: 'continuity' })}>
+                Continuity <span className="chip warn">{issues.length}</span>
+              </button>
+            )}
+          </nav>
         </header>
 
         {workspace !== 'publish' && (
@@ -883,6 +925,22 @@ export function Studio({
       {dialog?.kind === 'deleteScene' && <DeleteSceneDialog store={store} sceneId={dialog.sceneId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'removeLine' && <RemoveLineDialog store={store} lineId={dialog.lineId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'resolve' && <ResolveIssueDialog store={store} renderer={renderer} issueId={dialog.issueId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'help' && (
+        <EditorHelp
+          issueCount={issues.length}
+          saveProblem={
+            deleted
+              ? 'This project was deleted. Save it as a new comic to keep your edits.'
+              : conflict
+                ? 'Another tab saved a newer version. Save your edits as a copy or reopen the saved version.'
+                : saveStatus === 'failed'
+                  ? saveError || 'Autosave failed. Download a project backup and retry.'
+                  : null
+          }
+          onContinuity={() => setDialog({ kind: 'continuity' })}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog?.kind === 'continuity' && (
         <ContinuityDialog store={store} onClose={() => setDialog(null)} onResolve={(issueId) => setDialog({ kind: 'resolve', issueId })} />
       )}
@@ -944,7 +1002,12 @@ function Menu({ label, icon, children }: { label: string; icon: ReactNode; child
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        ref.current?.querySelector('button')?.focus();
+      }
+    };
     document.addEventListener('mousedown', onDoc);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -953,13 +1016,47 @@ function Menu({ label, icon, children }: { label: string; icon: ReactNode; child
     };
   }, [open]);
   return (
-    <span className="menu" ref={ref}>
+    <span
+      className="menu"
+      ref={ref}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        if (!open && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        e.stopPropagation();
+        const key = e.key;
+        const active = document.activeElement;
+        setOpen(true);
+        requestAnimationFrame(() => {
+          const items = [...(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])];
+          if (!items.length) return;
+          const i = items.findIndex((item) => item === active);
+          const next =
+            key === 'Home'
+              ? 0
+              : key === 'End'
+                ? items.length - 1
+                : key === 'ArrowDown'
+                  ? (i + 1) % items.length
+                  : i <= 0
+                    ? items.length - 1
+                    : i - 1;
+          items[next]?.focus();
+        });
+      }}
+    >
       <button className="btn sm" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         {icon} {label}
       </button>
       {open && (
         <div className="menu-pop" role="menu">
-          {children(() => setOpen(false))}
+          {children(() => {
+            ref.current?.querySelector('button')?.focus();
+            setOpen(false);
+          })}
         </div>
       )}
     </span>

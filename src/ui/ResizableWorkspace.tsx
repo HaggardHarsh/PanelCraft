@@ -94,7 +94,7 @@ export function ResizableWorkspace({ workspace, focused, children }: { workspace
       : undefined;
 
   return (
-    <div ref={grid} className={'work ' + workspace} style={{ gridTemplateColumns: template }}>
+    <div id="editor-workspace" role="tabpanel" aria-label={workspace} ref={grid} className={'work ' + workspace} style={{ gridTemplateColumns: template }}>
       {children}
       {enabled &&
         layout.labels.slice(0, -1).map((name, i) => {

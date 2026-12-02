@@ -2,12 +2,14 @@ import type { KeyboardEvent } from 'react';
 
 export function ChoiceTabs<T extends string>({
   label,
+  appearance = 'buttons',
   panelId,
   choices,
   selected,
   onSelect,
 }: {
   label: string;
+  appearance?: 'buttons' | 'underline';
   panelId: string;
   choices: ReadonlyArray<{ value: T; label: string }>;
   selected: T;
@@ -46,7 +48,7 @@ export function ChoiceTabs<T extends string>({
           aria-selected={selected === choice.value}
           aria-controls={panelId}
           tabIndex={selected === choice.value ? 0 : -1}
-          className={`btn sm ${selected === choice.value ? 'primary' : ''}`}
+          className={appearance === 'underline' ? 'workspace-tab' : `btn sm ${selected === choice.value ? 'primary' : ''}`}
           onKeyDown={(event) => move(event, index)}
           onClick={() => onSelect(choice.value)}
         >
