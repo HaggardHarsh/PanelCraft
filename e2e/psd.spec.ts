@@ -99,9 +99,8 @@ test('print-page PSD matches the print page size and carries crop marks', async 
   await page.getByRole('button', { name: 'Pages as PNG' }).click();
   const pngPath = join(OUT, 'page-png.zip');
   await (await png).saveAs(pngPath);
-  await page.getByRole('button', { name: 'File' }).click();
-  await page.getByRole('menuitem', { name: /Photoshop/ }).click();
-  await expect(page.getByRole('dialog').getByText(/Episode 1: The Note/)).toBeVisible();
+  await page.getByRole('button', { name: 'Export PSD…' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Episode 1: The Note' })).toBeVisible();
   const dl = page.waitForEvent('download');
   await page.getByRole('dialog').getByRole('button', { name: /^Export \d+ pages?/ }).click();
   const zipPath = join(OUT, 'pages-psd.zip');

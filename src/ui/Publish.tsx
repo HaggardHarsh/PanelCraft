@@ -1,4 +1,4 @@
-import { BookOpen, FileDown, LayoutGrid, Printer, Rows3 } from 'lucide-react';
+import { BookOpen, FileDown, Layers, LayoutGrid, Printer, Rows3 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { newId } from '../domain/commands';
@@ -18,7 +18,11 @@ import { ResizableWorkspace } from './ResizableWorkspace';
 
 type Tab = 'reader' | 'webtoon' | 'print';
 
-export function Publish({ store, renderer }: { store: EditorStore; renderer: RenderService }) {
+export function Publish({ store, renderer, onExportPsd }: {
+  store: EditorStore;
+  renderer: RenderService;
+  onExportPsd: (chapterId: ID) => void;
+}) {
   const project = useEditor(store, (s) => s.project);
   const sceneId = useEditor(store, (s) => s.sceneId);
   const [reading, setReading] = useState(false);
@@ -74,6 +78,9 @@ export function Publish({ store, renderer }: { store: EditorStore; renderer: Ren
               <Printer size={14} /> Print pages & PDF
             </button>
           </div>
+          <button className="btn" onClick={() => onExportPsd(chapter.id)}>
+            <Layers size={14} aria-hidden="true" /> Export PSD…
+          </button>
           <p className="faint small">Every output renders from the same panels, layers and lettering you see in the editor.</p>
           <CreditsBox project={project} panelIds={panels.map((p) => p.id)} base={base} />
           {progress && (

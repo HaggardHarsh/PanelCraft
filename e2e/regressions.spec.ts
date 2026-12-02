@@ -66,6 +66,18 @@ test('print layouts and exports follow the selected chapter', async ({ page }) =
   await chapter.selectOption({ label: 'Chapter 2 (2 panels)' });
   await expect(page.getByRole('button', { name: /Create print layout/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Slot on page/ })).toHaveCount(0);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole('button', { name: 'Export PSD…' }).click();
+  const psd = page.getByRole('dialog', { name: 'Export PSD' });
+  await expect(psd.getByRole('heading', { name: 'Chapter 2' })).toBeVisible();
+  await expect(psd.getByRole('option')).toHaveCount(2);
+  await expect(psd.getByRole('button', { name: /^Export \d+ pages?/ })).toHaveCount(0);
+  await psd.getByRole('combobox', { name: 'Panel', exact: true }).selectOption({ index: 1 });
+  const psdFile = page.waitForEvent('download');
+  await psd.getByRole('button', { name: 'Export panel as PSD' }).click();
+  expect((await psdFile).suggestedFilename()).toMatch(/chapter-2-panel-2\.psd$/i);
+  await psd.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole('button', { name: /Create print layout/ }).click();
   await expect(page.getByRole('button', { name: /^Slot on page/ })).toHaveCount(2);
   const pdf = page.waitForEvent('download');

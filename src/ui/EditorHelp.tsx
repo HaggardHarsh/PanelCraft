@@ -107,7 +107,7 @@ const guides = [
     group: 'Saving and publishing',
     title: 'Export a scrolling episode or print pages',
     terms: 'publish webtoon manhwa manga png jpeg strips pdf resolution preflight psd',
-    body: 'Open Publish. Choose Webtoon strips to preview the cuts and export a scrolling episode. For a printed comic, choose Print pages & PDF, check the page layout and review any preflight warnings. For layered Photoshop files, use File → Photoshop (PSD) import / export.',
+    body: 'Open Publish. Choose Webtoon strips to preview the cuts and export a scrolling episode. For a printed comic, choose Print pages & PDF, check the page layout and review any preflight warnings. For layered Photoshop files, choose Export PSD in Publish. Select a panel to download, or export pages from a print layout.',
   },
 ];
 

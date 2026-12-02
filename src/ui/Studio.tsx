@@ -82,7 +82,7 @@ type DialogState =
   | { kind: 'draft'; draftId: ID }
   | { kind: 'transform' }
   | { kind: 'suggest' }
-  | { kind: 'psd' }
+  | { kind: 'psd'; chapterId?: ID }
   | { kind: 'message'; title: string; message: ReactNode }
   | null;
 
@@ -862,7 +862,9 @@ export function Studio({
             <LayersDock layers={<LayersPanel store={store} onAddImages={() => setDialog({ kind: 'asset', imagesOnly: true })} />} properties={<Inspector store={store} actions={actions} />} />
           </ResizableWorkspace>
         )}
-        {workspace === 'publish' && <Publish store={store} renderer={renderer} />}
+        {workspace === 'publish' && (
+          <Publish store={store} renderer={renderer} onExportPsd={(chapterId) => setDialog({ kind: 'psd', chapterId })} />
+        )}
 
         <footer className="statusbar">
           {loc ? (
@@ -988,7 +990,7 @@ export function Studio({
             </div>
           }
         >
-          <PsdDialog store={store} renderer={renderer} onClose={() => setDialog(null)} />
+          <PsdDialog store={store} renderer={renderer} chapterId={dialog.chapterId} onClose={() => setDialog(null)} />
         </Suspense>
       )}
       {dialog?.kind === 'message' && <MessageDialog title={dialog.title} message={dialog.message} onClose={() => setDialog(null)} />}

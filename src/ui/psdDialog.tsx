@@ -3,24 +3,35 @@ import { zipSync } from 'fflate';
 import { useEditor, type EditorStore } from '../app/store';
 import { newId } from '../domain/commands';
 import { groupLayer } from '../domain/layers';
-import { locatePanel } from '../domain/resolve';
+import type { ID } from '../domain/types';
+import { chapterPanels, locatePanel } from '../domain/resolve';
 import { exportPagePsd, exportPanelPsd, inspectPsd, preflightPsdExport, psdToLayers, type PsdImportPlan } from '../interchange/psd';
 import { downloadBlob, safeFileName } from '../render/canvasExport';
 import { buildRenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
 import { Modal } from './common';
 
-export function PsdDialog({ store, renderer, onClose }: { store: EditorStore; renderer: RenderService; onClose: () => void }) {
+export function PsdDialog({ store, renderer, chapterId, onClose }: {
+  store: EditorStore;
+  renderer: RenderService;
+  chapterId?: ID;
+  onClose: () => void;
+}) {
   const project = useEditor(store, (s) => s.project);
-  const panelId = useEditor(store, (s) => s.panelId);
+  const activePanelId = useEditor(store, (s) => s.panelId);
+  const panels = useMemo(() => chapterId ? chapterPanels(project, chapterId) : null, [project, chapterId]);
+  const [chosenPanelId, setChosenPanelId] = useState(activePanelId);
+  const panelIndex = panels ? Math.max(0, panels.findIndex((panel) => panel.id === chosenPanelId)) : -1;
+  const panelId = panels ? panels[panelIndex]?.id : activePanelId;
   const sceneId = useEditor(store, (s) => s.sceneId);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [inspect, setInspect] = useState<PsdImportPlan | null>(null);
   const [fileName, setFileName] = useState('');
   const pre = useMemo(() => (panelId ? preflightPsdExport(buildRenderPlan(project, panelId, metrics())) : null), [project, panelId]);
-  const layouts = Object.values(project.printLayouts);
-  const base = safeFileName(project.title);
+  const layouts = Object.values(project.printLayouts).filter((layout) => !chapterId || layout.chapterId === chapterId);
+  const chapterTitle = chapterId && project.chapters[chapterId]?.title;
+  const base = safeFileName(chapterTitle ? `${project.title}-${chapterTitle}` : project.title);
   const doRun = async (f: () => Promise<void>) => {
     setBusy(true);
     setErr(null);
@@ -54,11 +65,21 @@ export function PsdDialog({ store, renderer, onClose }: { store: EditorStore; re
       onClose();
     });
   return (
-    <Modal title="Photoshop (PSD)" onClose={onClose} size="wide" footer={<button className="btn" onClick={onClose}>Close</button>}>
-      {err && <div className="notice error">{err}</div>}
-      <div className="grid2">
+    <Modal title={chapterId ? 'Export PSD' : 'Photoshop (PSD)'} onClose={onClose} size={chapterId ? undefined : 'wide'} footer={<button className="btn" onClick={onClose}>Close</button>}>
+      {err && <div role="alert" className="notice error">{err}</div>}
+      <div className={chapterId ? 'stack' : 'grid2'}>
         <div className="card stack">
-          <h3>Export</h3>
+          <h3>{chapterTitle || 'Export'}</h3>
+          {panels && (panels.length ? (
+            <label className="stack small">
+              Panel
+              <select value={panelId ?? ''} onChange={(e) => setChosenPanelId(e.target.value)}>
+                {panels.map((panel, i) => (
+                  <option key={panel.id} value={panel.id}>Panel {i + 1} · {project.scenes[project.beats[panel.beatId].sceneId].title}</option>
+                ))}
+              </select>
+            </label>
+          ) : <p className="small muted">Add a panel to this chapter to export its artwork.</p>)}
           <p className="small muted">Layered 8-bit RGB PSD. Paint layers, groups, order, visibility, opacity, blend modes, clipping and raster masks are kept. Characters, props, shapes and lettering become named raster layers (they stay editable in the .panelcraft file).</p>
           {pre && (
             <div className="small">
@@ -72,16 +93,18 @@ export function PsdDialog({ store, renderer, onClose }: { store: EditorStore; re
             disabled={!panelId || busy}
             onClick={() =>
               doRun(async () => {
-                downloadBlob(await exportPanelPsd(project, panelId!, renderer.resources), `${base}-panel-${(locatePanel(project, panelId!)?.index ?? 0) + 1}.psd`);
+                if (!panelId) return;
+                const number = (panels ? panelIndex : locatePanel(project, panelId)?.index ?? 0) + 1;
+                downloadBlob(await exportPanelPsd(project, panelId, renderer.resources), `${base}-panel-${number}.psd`);
               })
             }
           >
-            Export current panel
+            {chapterId ? 'Export panel as PSD' : 'Export current panel'}
           </button>
           {layouts.map((l) => (
             <div className="row" key={l.id}>
               <span className="small">
-                {l.name} · {project.chapters[l.chapterId]?.title ?? 'deleted chapter'}
+                {l.name}{!chapterId && ` · ${project.chapters[l.chapterId]?.title ?? 'deleted chapter'}`}
               </span>
               <button
                 className="btn sm"
@@ -99,9 +122,10 @@ export function PsdDialog({ store, renderer, onClose }: { store: EditorStore; re
               </button>
             </div>
           ))}
-          <p className="faint small">See docs/psd-compatibility.md for what was verified in an independent reader.</p>
+          {chapterId && !layouts.length && <p className="faint small">For page-sized PSDs, create a layout in Print pages &amp; PDF.</p>}
+          {!chapterId && <p className="faint small">See docs/psd-compatibility.md for what was verified in an independent reader.</p>}
         </div>
-        <div className="card stack">
+        {!chapterId && <div className="card stack">
           <h3>Import</h3>
           <p className="small muted">8-bit RGB PSD up to 200 MiB (256 MiB decoded). Imported into a new panel in this scene as a group of paint layers.</p>
           <input
@@ -132,7 +156,7 @@ export function PsdDialog({ store, renderer, onClose }: { store: EditorStore; re
               </button>
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </Modal>
   );
