@@ -1,12 +1,12 @@
 // Provider qualification: real smoke tests plus the character evaluation set.
-// Usage:  AI_IMAGE_PROVIDER=openai AI_TEXT_PROVIDER=openai OPENAI_API_KEY=… npm run ai:smoke
+// Usage:  AI_API_KEY=… npm run ai:smoke   (set AI_BASE_URL and model names for non-OpenAI providers)
 //         npm run ai:approve      (after an artist has inspected server/data/evaluation/index.html)
 // Writes server/data/capabilities.json. The service only enables capabilities listed there as passing.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadConfig } from './config.ts';
 import { decodePng, encodePng } from './png.ts';
-import { openAiProvider, testProvider, validateImage, type ImageResult, type Provider } from './providers.ts';
+import { NotBilledError, openAiProvider, testProvider, validateImage, type ImageResult, type Provider } from './providers.ts';
 import type { VerifiedCapabilities } from './app.ts';
 import type { LabelledImage } from '../src/ai/protocol.ts';
 
@@ -168,6 +168,9 @@ async function main() {
       results['script.suggest'] = { ok: false, note: (e as Error).message.slice(0, 300) };
     }
   }
+  let imageRefused = '';
+  const noImages = (why: string) =>
+    `Image generation is not available from your AI provider (model ${cfg.image.model}; the provider said: ${why.replace(/\.$/, '')}). Text features still work.`;
   if (provider.image) {
     // 1. Plain generation with transparency.
     try {
@@ -177,8 +180,17 @@ async function main() {
       checks.push({ name: 'generate: transparent background', ok: info.hasAlpha, detail: info.hasAlpha ? 'alpha channel present' : 'opaque' });
       results['image.generate'] = { ok: true, note: `Verified with ${r.model}${info.hasAlpha ? '' : ' (returns opaque backgrounds)'}.`, transparent: info.hasAlpha };
     } catch (e) {
-      results['image.generate'] = { ok: false, note: (e as Error).message.slice(0, 300) };
+      const msg = (e as Error).message.slice(0, 200);
+      // A 4xx refusal (unknown model, no image endpoint, key not allowed) means this provider has no
+      // image generation for this key: say so plainly and skip the other image checks.
+      if (e instanceof NotBilledError) imageRefused = msg;
+      results['image.generate'] = { ok: false, note: imageRefused ? noImages(msg) : msg };
     }
+    if (imageRefused) {
+      results['image.edit'] = { ok: false, note: noImages(imageRefused) };
+      results['character.variation'] = { ok: false, note: noImages(imageRefused), poseGuidance: 'unavailable', mask: false, artistApproved: false };
+      checks.push({ name: 'image features', ok: false, detail: noImages(imageRefused) });
+    } else {
     // 2. Masked localized edit: change the scarf colour only.
     let maskOk = false;
     try {
@@ -254,6 +266,7 @@ async function main() {
       mask: maskOk,
       artistApproved: provider.name === 'test-provider' ? true : false,
     };
+    }
   }
   const v: VerifiedCapabilities = { verifiedAt: new Date().toISOString(), textModel: cfg.text.model, imageModel: cfg.image.model, imageBaseUrl: cfg.image.baseUrl, results };
   writeFileSync(capsFile, JSON.stringify(v, null, 2));
@@ -264,6 +277,14 @@ async function main() {
 <pre>${JSON.stringify(results, null, 2)}</pre>`;
   writeFileSync(join(evalDir, 'index.html'), html);
   for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name} — ${c.detail}`);
+  const label: Record<string, string> = { 'novel.adapt': 'Adapt a novel excerpt', 'script.suggest': 'Script suggestions', 'image.generate': 'Generate image', 'image.edit': 'Revise artwork (masked edit)', 'character.variation': 'Character variations' };
+  console.log('\nFeatures for this key:');
+  for (const [id, r] of Object.entries(results)) {
+    const on = r.ok && (id !== 'character.variation' || r.artistApproved);
+    console.log(`  ${on ? 'ON ' : r.ok ? 'WAIT' : 'OFF'}  ${label[id] ?? id}${on ? '' : r.ok ? ': passed, needs npm run ai:approve after you look at the report' : `: ${r.note}`}`);
+  }
+  if (imageRefused)
+    console.log(`\nImages: ${cfg.image.baseUrl} refused image generation with model "${cfg.image.model}". If your provider has an image model, set AI_IMAGE_MODEL to it (and AI_IMAGE_BASE_URL / AI_IMAGE_API_KEY if images come from a different provider), then run npm run ai:smoke again.`);
   console.log(`\nWrote ${capsFile} and ${join(evalDir, 'index.html')}.`);
   if (results['character.variation']?.ok && !results['character.variation'].artistApproved) console.log('Character variation passed the automated checks. Have an artist inspect the report, then run: npm run ai:approve');
 }

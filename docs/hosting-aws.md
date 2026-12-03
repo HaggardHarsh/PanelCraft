@@ -54,15 +54,13 @@ In the Lightsail console, open **panelcraft-ai** → **Deployments** → **Creat
 | Variable | Value |
 |---|---|
 | `AI_SECRET` | a new random value: `openssl rand -hex 32` |
-| `AI_TEXT_PROVIDER` | `openai` |
-| `AI_TEXT_BASE_URL` | `https://api.tokenfactory.nebius.com/v1` |
-| `AI_TEXT_MODEL` | `openai/gpt-oss-120b` |
-| `AI_TEXT_API_KEY` | your Nebius key (use a **new, rotated** key) |
-| `AI_IMAGE_PROVIDER` | `none` |
+| `AI_API_KEY` | your provider key, used for text and images (use a **new, rotated** key) |
+| `AI_BASE_URL` | your provider's endpoint, e.g. `https://api.tokenfactory.nebius.com/v1` (leave unset for OpenAI) |
+| `AI_TEXT_MODEL` / `AI_IMAGE_MODEL` | your provider's model names, e.g. `openai/gpt-oss-120b` for Nebius text |
 | `AI_DAILY_CAP_CENTS` / `AI_LIFETIME_CAP_CENTS` | `500` / `2000` (hard spending caps) |
 | `AI_TRUST_PROXY` | `1` (requests arrive through a load balancer) |
 
-After the deployment is **Active**, open `https://<service>.<region>.cs.amazonlightsail.com/api/ai/capabilities`. It should list `novel.adapt` and `script.suggest`. Capability qualification (`npm run ai:smoke`) was run locally; the results file is not baked into the image, so run the smoke test against the same provider settings if a capability shows as unverified (see [ai-service.md](ai-service.md)).
+After the deployment is **Active**, open `https://<service>.<region>.cs.amazonlightsail.com/api/ai/capabilities`. It should list `novel.adapt` and `script.suggest`, plus the image features if your provider offers an image model (otherwise they say image generation is not available from your provider). Capability qualification (`npm run ai:smoke`) was run locally; the results file is not baked into the image, so run the smoke test against the same provider settings if a capability shows as unverified (see [ai-service.md](ai-service.md)).
 
 That URL is already a complete deployment (it serves the app too). If you only need one URL for judges, you can stop here.
 

@@ -24,7 +24,7 @@ PanelCraft Studio is an entry for **Kiroween 2026**, the Kiro hackathon. It was 
 npm install
 npm run dev                      # http://localhost:5173 (everything except AI)
 # or, with the AI service:
-cp .env.example .env             # add AI_SECRET and your provider key
+cp .env.example .env             # add AI_SECRET and AI_API_KEY, then: npm run ai:smoke
 npm run start:ai                 # builds, then serves app + AI on http://localhost:8787
 ```
 
@@ -32,7 +32,15 @@ AI is optional. Without the service, writing, drawing, lettering, the catalog an
 
 ### Trying the AI features with your own key
 
-The hosted demo runs without AI. To try **Adapt a novel excerpt** and **Script suggestions**, run PanelCraft locally with any OpenAI-compatible text API (OpenAI, Nebius Token Factory, OpenRouter, Together and others):
+The hosted demo runs without AI. To try the AI features, run PanelCraft locally with your own key for any OpenAI-compatible API (OpenAI, OpenRouter, Together, Nebius Token Factory and others). One key is used for both text and images:
+
+| Feature | Needs |
+|---|---|
+| **Adapt a novel excerpt** (prose → storyboard with cast and dialogue) | a text model |
+| **Script suggestions** | a text model |
+| **Generate image** (backdrops, props, panel art) | an image model |
+| **Revise artwork** (masked edit of a region) | an image model with edits |
+| **Character variations** (new pose or view from your references) | an image model with edits and reference images |
 
 1. Install Node 22.18 or later, then:
    ```bash
@@ -41,18 +49,21 @@ The hosted demo runs without AI. To try **Adapt a novel excerpt** and **Script s
    npm install
    cp .env.example .env
    ```
-2. Edit `.env`:
+2. Edit `.env`. With an OpenAI key, two lines are enough:
    ```bash
    AI_SECRET=any-long-random-text        # e.g. output of: openssl rand -hex 32
-   AI_TEXT_PROVIDER=openai               # means "OpenAI-compatible", not only OpenAI
-   AI_TEXT_API_KEY=your-key
-   AI_TEXT_MODEL=gpt-5-mini              # or your provider's model name
-   # AI_TEXT_BASE_URL=https://api.openai.com/v1   # change for other providers
-   AI_IMAGE_PROVIDER=none                # text features only
+   AI_API_KEY=your-key
    ```
-   For example, Nebius uses `AI_TEXT_BASE_URL=https://api.tokenfactory.nebius.com/v1` and `AI_TEXT_MODEL=openai/gpt-oss-120b` (the setup this project was tested with).
-3. Check the provider once: `npm run ai:smoke`. It sends a few short test requests and turns on each feature that passes. Features stay off until this has passed, so a misconfigured key never produces broken results.
-4. Start it: `npm run start:ai`, then open http://localhost:8787. In the editor, use **Insert → Adapt a novel excerpt** or **Insert → Script suggestions (AI)**.
+   For another provider, also set its endpoint and model names, for example:
+   ```bash
+   AI_BASE_URL=https://openrouter.ai/api/v1
+   AI_TEXT_MODEL=provider/text-model-name
+   AI_IMAGE_MODEL=provider/image-model-name
+   ```
+   If images come from a different provider than text, set `AI_IMAGE_BASE_URL` and `AI_IMAGE_API_KEY` as well.
+3. Check the provider once: `npm run ai:smoke`. It sends a few short test requests (text, one generated image, one masked edit, three character poses) and ends with a list of which features are **ON** for your key. A feature stays off until it has passed, so a misconfigured key never produces broken results. If your key or provider has no image model, the image features show **OFF** with the message *"Image generation is not available from your AI provider"*, and the app shows the same message in its image dialogs; the text features still work.
+4. Character variations need one more step, because automated checks can't judge whether a drawing still looks like the character: open `server/data/evaluation/index.html`, look at the three generated poses, and if they are acceptable run `npm run ai:approve`.
+5. Start it: `npm run start:ai`, then open http://localhost:8787. In the editor: **Insert → Adapt a novel excerpt**, **Insert → Script suggestions (AI)**, **Generate image** above the canvas, **Revise artwork…** on a selected image, and **New variation…** on a character in the Cast panel.
 
 The key stays in `.env` on your machine and only the local server uses it; the browser never sees it. Spending stops at `AI_DAILY_CAP_CENTS` and `AI_LIFETIME_CAP_CENTS` in `.env` ($5 and $20 by default). Details: [docs/ai-service.md](docs/ai-service.md).
 

@@ -6,13 +6,17 @@ services:
     environment:
       AI_SECRET: ${AI_SECRET:?set a long random AI_SECRET}
       AI_ADMIN_TOKEN: ${AI_ADMIN_TOKEN:-}
-      AI_TEXT_PROVIDER: ${AI_TEXT_PROVIDER:-none}
-      AI_TEXT_BASE_URL: ${AI_TEXT_BASE_URL:-https://api.openai.com/v1}
-      AI_TEXT_MODEL: ${AI_TEXT_MODEL:-gpt-5-mini}
+      # One key and endpoint for text and images; empty values fall back as in server/config.ts.
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_TEXT_PROVIDER: ${AI_TEXT_PROVIDER:-}
+      AI_TEXT_BASE_URL: ${AI_TEXT_BASE_URL:-}
+      AI_TEXT_MODEL: ${AI_TEXT_MODEL:-}
       AI_TEXT_API_KEY: ${AI_TEXT_API_KEY:-}
-      AI_IMAGE_PROVIDER: ${AI_IMAGE_PROVIDER:-none}
-      AI_IMAGE_BASE_URL: ${AI_IMAGE_BASE_URL:-https://api.openai.com/v1}
-      AI_IMAGE_MODEL: ${AI_IMAGE_MODEL:-gpt-image-2.5-sunburst}
+      AI_IMAGE_PROVIDER: ${AI_IMAGE_PROVIDER:-}
+      AI_IMAGE_BASE_URL: ${AI_IMAGE_BASE_URL:-}
+      AI_IMAGE_MODEL: ${AI_IMAGE_MODEL:-}
       AI_IMAGE_API_KEY: ${AI_IMAGE_API_KEY:-}
       AI_DAILY_CAP_CENTS: ${AI_DAILY_CAP_CENTS:-2000}
       AI_LIFETIME_CAP_CENTS: ${AI_LIFETIME_CAP_CENTS:-20000}

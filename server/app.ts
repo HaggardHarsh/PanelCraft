@@ -110,7 +110,7 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
       if (isTest) return { available: true, note: 'Test provider (deterministic placeholder output, not AI).', poseGuidance: 'reference-image', mask: true, transparent: true, multiInput: true };
       const r = v?.results[id];
       if (!r) return { available: false, note: 'Not verified: run the smoke test (npm run ai:smoke) against this provider.' };
-      if (!r.ok) return { available: false, note: `Unavailable: ${r.note}` };
+      if (!r.ok) return { available: false, note: r.note.startsWith('Image generation is not available') ? r.note : `Unavailable: ${r.note}` };
       if (id === 'character.variation' && !r.artistApproved) return { available: false, note: 'Passed automated checks; waiting for artist approval of the evaluation set (npm run ai:approve).' };
       return { available: true, note: r.note, poseGuidance: r.poseGuidance, mask: r.mask, transparent: r.transparent, multiInput: true };
     };

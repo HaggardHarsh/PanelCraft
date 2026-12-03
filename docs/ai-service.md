@@ -14,28 +14,30 @@ During development, `npm run dev` (port 5173) and `vite preview` (port 4173) pro
 ### Docker (single image, persistent SQLite volume)
 
 ```bash
-AI_SECRET=… AI_IMAGE_PROVIDER=openai AI_TEXT_PROVIDER=openai AI_IMAGE_API_KEY=… AI_TEXT_API_KEY=… docker compose up --build
+AI_SECRET=… AI_API_KEY=… docker compose up --build
 ```
 
 ## Using your own API key (local testing)
 
-1. `cp .env.example .env` and fill in `AI_SECRET` (e.g. `openssl rand -hex 32`) and `OPENAI_API_KEY`. `.env` is git-ignored.
+1. `cp .env.example .env` and fill in `AI_SECRET` (e.g. `openssl rand -hex 32`) and `AI_API_KEY`; for providers other than OpenAI also `AI_BASE_URL`, `AI_TEXT_MODEL` and `AI_IMAGE_MODEL`. `.env` is git-ignored.
 2. `npm run start:ai` builds the app and starts the service with your key at http://localhost:8787. For live reload instead, run `npm run server` in one terminal and `npm run dev` in another (Vite proxies `/api` to port 8787).
-3. `npm run ai:smoke` qualifies your models and writes `server/data/evaluation/index.html`. Inspect the report, then `npm run ai:approve` to enable character variation.
+3. `npm run ai:smoke` qualifies your models, prints which features are ON for your key, and writes `server/data/evaluation/index.html`. If the provider refuses image generation (no image model for this key), the image features are recorded as *"Image generation is not available from your AI provider"* and the app shows that message. Inspect the report, then `npm run ai:approve` to enable character variation.
 4. Spending stops at `AI_DAILY_CAP_CENTS` / `AI_LIFETIME_CAP_CENTS`; set `AI_DISABLED=1` to switch AI off without removing the key.
 
 The key stays on the server. The browser only talks to `/api/ai` and never receives it.
 
 ## Configuration
 
-Text and image endpoints and models are configured independently.
+One key and one OpenAI-compatible endpoint serve text and images. A key alone switches both kinds on; each feature is then offered only after `npm run ai:smoke` has verified it. Every setting can be overridden per kind.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AI_TEXT_PROVIDER` / `AI_IMAGE_PROVIDER` | `none` | `openai` (OpenAI-compatible wire contract), `test` (deterministic placeholder, CI only), or `none` |
-| `AI_TEXT_BASE_URL` / `AI_IMAGE_BASE_URL` | `https://api.openai.com/v1` | Any compatible gateway |
+| `AI_API_KEY` | `OPENAI_API_KEY` | Key for text and images, server side only |
+| `AI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint for text and images |
 | `AI_TEXT_MODEL` / `AI_IMAGE_MODEL` | `gpt-5-mini` / `gpt-image-2.5-sunburst` | Model names |
-| `AI_TEXT_API_KEY` / `AI_IMAGE_API_KEY` | `OPENAI_API_KEY` | Credentials, server side only |
+| `AI_TEXT_API_KEY` / `AI_IMAGE_API_KEY` | `AI_API_KEY` (images fall back to the text key) | Per-kind keys |
+| `AI_TEXT_BASE_URL` / `AI_IMAGE_BASE_URL` | `AI_BASE_URL` (images fall back to the text endpoint) | Per-kind endpoints |
+| `AI_PROVIDER`, `AI_TEXT_PROVIDER` / `AI_IMAGE_PROVIDER` | `openai` when a key is set, otherwise `none` | `openai` (OpenAI-compatible wire contract), `test` (deterministic placeholder, CI only), or `none` to switch a kind off |
 | `AI_SECRET` | random per start | Signs session tokens. Set it, or sessions reset on restart |
 | `AI_TEXT_PER_SESSION_DAY` / `AI_IMAGE_PER_SESSION_DAY` | 5 / 2 | Per anonymous session per UTC day |
 | `AI_SESSIONS_PER_IP_DAY` / `AI_REQUESTS_PER_IP_MINUTE` | 6 / 60 | Secondary IP throttling (IPs are stored only as keyed hashes) |
@@ -70,7 +72,7 @@ Text and image endpoints and models are configured independently.
 A capability is offered to users only after it is verified against the configured provider and models:
 
 ```bash
-AI_IMAGE_PROVIDER=openai AI_TEXT_PROVIDER=openai OPENAI_API_KEY=… npm run ai:smoke
+AI_API_KEY=… npm run ai:smoke
 ```
 
 The smoke test uses original test art (a procedurally drawn character, "Tessa", with round red glasses, a green scarf and a blue coat) and runs:
