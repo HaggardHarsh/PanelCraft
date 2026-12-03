@@ -19,7 +19,8 @@ import type { ArtKind } from '../assets/art/backdrops';
 import type { CatalogCategory } from '../catalog/types';
 import { ArtLibraryDialog } from './ArtLibraryDialog';
 import { CatalogDialog } from './CatalogDialog';
-import { AddPageMenu, PageView, pageFor } from './PageView';
+import { AddPageButton, PageView, pageFor } from './PageView';
+import { placePanelOnPageCommand } from '../publish/presets';
 import {
   AssetDialog,
   ContinuityDialog,
@@ -406,28 +407,61 @@ export function Studio({
 
   const canGenerate = !!panelId || project.output.format === 'vertical';
   const openGenerator = () => setDialog({ kind: 'generateImage', sceneId, panelId });
+  // Paged comics show and print a panel only through a page slot; a panel on no page needs placing.
+  const paged = project.output.format === 'paged';
+  const onSomePage = (pid: ID) => Object.values(project.printLayouts).some((l) => l.pages.some((pg) => pg.slots.some((s) => s.panelId === pid)));
+  const offPage = paged && !!panelId && !onSomePage(panelId);
+  const placeOnPage = (pid: ID) => {
+    try {
+      if (store.dispatch({ type: 'batch', label: 'Put panel on a new page', commands: [placePanelOnPageCommand(store.project, sceneId, pid)] }).ok) {
+        store.selectPanel(pid);
+        store.set({ drawView: 'page' });
+      }
+    } catch (e) {
+      store.toast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
 
   const filmstrip = (
     <nav className="filmstrip" aria-label="Panels in this scene">
-      {scenePanelIds.map((pid, i) => (
-        <button key={pid} className="film-item" aria-current={pid === panelId} aria-label={`Panel ${i + 1}`} onClick={() => store.selectPanel(pid)}>
-          <PanelThumb project={project} panelId={pid} renderer={renderer} width={120} alt="" />
-          <span className="num">{i + 1}</span>
-          {issues.some((x) => x.panelId === pid) && <span className="warn-dot" title="Continuity warning" />}
+      {scenePanelIds.map((pid, i) => {
+        const loose = paged && !onSomePage(pid);
+        return (
+          <button
+            key={pid}
+            className={'film-item' + (loose ? ' off-page' : '')}
+            aria-current={pid === panelId}
+            aria-label={`Panel ${i + 1}`}
+            title={loose ? `Panel ${i + 1} is not on a page yet` : undefined}
+            onClick={() => store.selectPanel(pid)}
+          >
+            <PanelThumb project={project} panelId={pid} renderer={renderer} width={120} alt="" />
+            <span className="num">{i + 1}</span>
+            {loose && <span className="off-page-tag">No page</span>}
+            {issues.some((x) => x.panelId === pid) && <span className="warn-dot" title="Continuity warning" />}
+          </button>
+        );
+      })}
+      {paged ? (
+        // In page-based comics new panels come from page frames, so "+" adds a page and asks for its layout.
+        <AddPageButton store={store} sceneId={sceneId} label="Add page" className="film-add">
+          <Plus size={16} aria-hidden="true" />
+          <span className="film-add-label">Page</span>
+        </AddPageButton>
+      ) : (
+        <button
+          className="film-add"
+          aria-label="Add panel"
+          title="Add panel"
+          onClick={() => {
+            const at = (loc?.sceneId === sceneId ? loc.index + 1 : scenePanelIds.length) || 0;
+            const r = store.dispatch({ type: 'insertBeat', sceneId, index: at });
+            if (r.ok) store.selectPanel(r.project.beats[r.project.scenes[sceneId].beatIds[at]].panelId);
+          }}
+        >
+          <Plus size={16} />
         </button>
-      ))}
-      <button
-        className="film-add"
-        aria-label="Add panel"
-        title="Add panel"
-        onClick={() => {
-          const at = (loc?.sceneId === sceneId ? loc.index + 1 : scenePanelIds.length) || 0;
-          const r = store.dispatch({ type: 'insertBeat', sceneId, index: at });
-          if (r.ok) store.selectPanel(r.project.beats[r.project.scenes[sceneId].beatIds[at]].panelId);
-        }}
-      >
-        <Plus size={16} />
-      </button>
+      )}
     </nav>
   );
 
@@ -439,11 +473,11 @@ export function Studio({
             {/* View: which surface you draw on. */}
             {pageInfo && (
               <div className="view-switch seg" role="group" aria-label="Drawing view">
-                <button aria-label="Draw on Page" aria-pressed={drawView === 'page'} onClick={() => store.set({ drawView: 'page' })}>
+                <button aria-label="Draw on Page" aria-pressed={drawView === 'page' && !offPage} onClick={() => store.set({ drawView: 'page' })}>
                   <PanelsTopLeft size={13} aria-hidden="true" />
                   Page
                 </button>
-                <button aria-label="Draw Panel by Panel" aria-pressed={drawView === 'panel'} onClick={() => store.set({ drawView: 'panel' })} disabled={!panelId}>
+                <button aria-label="Draw Panel by Panel" aria-pressed={drawView === 'panel' || offPage} onClick={() => store.set({ drawView: 'panel' })} disabled={!panelId}>
                   <Square size={13} aria-hidden="true" />
                   Panel
                 </button>
@@ -472,7 +506,7 @@ export function Studio({
                   <ChevronLeft size={15} />
                 </button>
                 <span className="page-count" title={pageInfo.layout.reading === 'rtl' ? 'Pages read right to left' : 'Pages read left to right'}>
-                  Page {pageInfo.page + 1}/{pageInfo.layout.pages.length}
+                  {offPage ? 'No page' : `Page ${pageInfo.page + 1}/${pageInfo.layout.pages.length}`}
                 </span>
                 <button
                   className="btn icon sm ghost"
@@ -483,8 +517,8 @@ export function Studio({
                 >
                   <ChevronRight size={15} />
                 </button>
-                <AddPageMenu store={store} sceneId={sceneId} />
-                {drawView === 'page' && (
+                <AddPageButton store={store} sceneId={sceneId} />
+                {drawView === 'page' && !offPage && (
                   <button
                     className="btn sm"
                     aria-pressed={inkAcross}
@@ -534,17 +568,30 @@ export function Studio({
           </button>
         </div>
       )}
-      {workspace === 'draw' && pageInfo && drawView === 'page' ? (
+      {workspace === 'draw' && pageInfo && drawView === 'page' && !offPage ? (
         <PageView inking={inkAcross} store={store} renderer={renderer} layout={pageInfo.layout} pageIndex={pageInfo.page} />
       ) : panelId && workspace === 'draw' && pageMode && project.output.format === 'vertical' ? (
         <EpisodeDrawing store={store} renderer={renderer} />
+      ) : panelId && offPage ? (
+        // The panel is on no page, so the page view can't show it: draw it on its own and offer to place it.
+        <div className="stage-with-notice">
+          <div className="notice warn off-page-notice" role="status">
+            <span>
+              <strong>{loc ? `Panel ${loc.index + 1}` : 'This panel'} is not on a page yet.</strong> You can draw it here, but it won't appear in the page view, print or PDF until it has a page.
+            </span>
+            <button className="btn sm primary" onClick={() => placeOnPage(panelId)}>
+              Put it on a new page
+            </button>
+          </div>
+          <Viewport store={store} renderer={renderer} onStatus={setRenderMs} />
+        </div>
       ) : panelId ? (
         <Viewport store={store} renderer={renderer} onStatus={setRenderMs} />
       ) : project.output.format === 'paged' ? (
         <div className="viewport">
           <div className="empty-state" style={{ maxWidth: 440 }}>
-            <p>This chapter has no pages yet. Add a page in one of the layouts; every frame becomes a panel you can draw and letter.</p>
-            <AddPageMenu store={store} sceneId={sceneId} />
+            <p>This chapter has no pages yet. Add a page and choose its layout; every frame becomes a panel you can draw and letter.</p>
+            <AddPageButton store={store} sceneId={sceneId} className="btn primary" />
           </div>
         </div>
       ) : (
@@ -898,7 +945,7 @@ export function Studio({
           ) : (
             <span>{project.scenes[sceneId]?.title}</span>
           )}
-          {pageInfo && (
+          {pageInfo && !offPage && (
             <span>
               Page {pageInfo.page + 1} of {pageInfo.layout.pages.length} · reads {pageInfo.layout.reading === 'rtl' ? 'right to left' : 'left to right'}
             </span>

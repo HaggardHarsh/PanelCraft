@@ -258,6 +258,34 @@ export function addPageCommands(p: Project, sceneId: ID, layoutId: string, templ
   return cmds;
 }
 
+/** Page layout holding a panel, if any (paged comics place panels by putting them in a page slot). */
+export function pageOfPanel(p: Project, panelId: ID): { layout: PrintLayout; page: number } | null {
+  for (const layout of Object.values(p.printLayouts)) {
+    const page = layout.pages.findIndex((pg) => pg.slots.some((s) => s.panelId === panelId));
+    if (page >= 0) return { layout, page };
+  }
+  return null;
+}
+
+/**
+ * Put an existing panel that is on no page onto a new splash page at the end of its chapter's layout
+ * (the layout is created if the chapter has none). One command, so one undo step.
+ */
+export function placePanelOnPageCommand(p: Project, sceneId: ID, panelId: ID): Command {
+  const scene = p.scenes[sceneId];
+  const existing = Object.values(p.printLayouts).find((l) => l.chapterId === scene.chapterId);
+  const t = existing?.template ?? p.output.page;
+  if (!t) throw new Error('This comic has no page format.');
+  const dir = existing?.reading ?? p.output.reading;
+  const def = PAGE_LAYOUTS.find((l) => l.id === 'splash')!;
+  const [frame] = layoutFrames(def, t, dir);
+  const page = { id: newId('pg'), slots: [{ ...frame, id: newId('slot'), panelId }] };
+  const layout: PrintLayout = existing
+    ? { ...existing, pages: [...existing.pages, page] }
+    : { id: newId('pl'), name: 'Pages', chapterId: scene.chapterId, template: { ...t }, reading: dir, pages: [page] };
+  return { type: 'upsertPrintLayout', layout };
+}
+
 /** A new comic in the preset's format, blank or with a sample layout (`layoutId`). */
 export function createFromPreset(presetId: string, layoutId: string | null, opts: { title?: string; custom?: CustomSize } = {}): Project {
   const preset = PRESETS.find((p) => p.id === presetId);

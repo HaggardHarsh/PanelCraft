@@ -100,7 +100,8 @@ test('vertical episode: WEBTOON CANVAS strips are 800 px wide and at most 1,280 
 test('add a splash page, then browse pages; Tapas profile shows its limits', async ({ page }) => {
   await newComic(page, 'Manga print (A5)', true);
   await page.getByRole('tab', { name: 'Draw' }).click();
-  await page.getByLabel('Add page with layout').selectOption({ label: 'Splash page' });
+  await page.getByRole('button', { name: 'Add page with layout' }).click();
+  await page.getByRole('dialog', { name: 'Add a page' }).getByRole('button', { name: /^Splash page/ }).click();
   await expect(page.getByRole('application', { name: /Page 2 of 2/ })).toBeVisible();
   await expect(page.locator('.frame-mark')).toHaveCount(1);
   await page.getByRole('button', { name: 'Previous page' }).click();
@@ -114,4 +115,47 @@ test('add a splash page, then browse pages; Tapas profile shows its limits', asy
   await page.getByRole('tab', { name: /Webtoon strips/ }).click();
   await expect(page.getByLabel('Export destination')).toContainText('Tapas: 940 px wide');
   await expect(page.getByLabel('Export destination')).toContainText('10 MB per file');
+});
+
+test('blank US comic: added pages and panels can always be seen and drawn on', async ({ page }) => {
+  const w = watch(page);
+  await newComic(page, 'US Letter comic');
+  await page.getByRole('tab', { name: 'Draw' }).click();
+
+  // The filmstrip "+" asks for a layout and shows the new page.
+  await page.getByRole('button', { name: 'Add page', exact: true }).click();
+  const chooser = page.getByRole('dialog', { name: 'Add a page' });
+  await expect(chooser.getByRole('button', { name: /panels?$/ })).toHaveCount(6);
+  await chooser.getByRole('button', { name: /^Four-panel grid, 4 panels/ }).click();
+  await expect(chooser).toHaveCount(0);
+  await expect(page.getByRole('application', { name: /Page 1 of 1/ })).toBeVisible();
+  await expect(page.locator('.frame-mark')).toHaveCount(4);
+  await expect(page.locator('.film-item')).toHaveCount(4);
+
+  // Clicking a frame selects its panel; a brush stroke paints into it (one undo step).
+  await expect(page.locator('.page-base[data-ready]')).toHaveCount(1);
+  await page.waitForTimeout(300);
+  await page.keyboard.press('b');
+  const box = (await page.locator('.frame-mark rect').nth(3).boundingBox())!;
+  const tiles = () => page.evaluate(() => (window as unknown as { __pc: { tiles: () => string } }).__pc.tiles());
+  const before = await tiles();
+  await strokeAt(page, box.x + box.width / 3, box.y + box.height / 2);
+  await expect.poll(tiles).not.toBe(before);
+  await expect(page.locator('.film-item[aria-current="true"]')).toHaveAccessibleName('Panel 4');
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveAttribute('title', /Paint/);
+
+  // A panel added outside any page (script, older projects) is shown on its own with a fix.
+  await page.getByRole('tab', { name: 'Write' }).click();
+  await page.evaluate(() => (window as unknown as { __pc: { dispatch: (c: unknown) => unknown } }).__pc.dispatch({ type: 'insertBeat', sceneId: 'sc_1', index: 4 }));
+  await page.getByRole('tab', { name: 'Draw' }).click();
+  await page.getByRole('button', { name: 'Panel 5', exact: true }).click();
+  await expect(page.getByText('Panel 5 is not on a page yet.')).toBeVisible();
+  await expect(page.locator('.page-viewport')).toHaveCount(0);
+  await expect(page.locator('.canvas-base')).toBeVisible();
+  await expect(page.locator('.film-item.off-page')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Put it on a new page' }).click();
+  await expect(page.getByRole('application', { name: /Page 2 of 2/ })).toBeVisible();
+  await expect(page.locator('.frame-mark')).toHaveCount(1);
+  await expect(page.locator('.film-item.off-page')).toHaveCount(0);
+  expect(w.errors).toEqual([]);
 });

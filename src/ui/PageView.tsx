@@ -1,23 +1,26 @@
 import {PagePen} from './PageInk';
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
+import { Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE, type ReactNode } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
 import { newId } from '../domain/commands';
 import { artInsertIndex, findLayer, paintLayer } from '../domain/layers';
-import { rasterSize, type ID, type PrintLayout, type PrintSlot, type Project } from '../domain/types';
+import { rasterSize, type ID, type PrintLayout, type PrintSlot, type PrintTemplate, type Project, type ReadingDirection } from '../domain/types';
 import { BrushStroke } from '../draw/brush';
 import { surfaceFor } from '../draw/ops';
 import { pageSizePx, slotGeometry, type SlotGeometry } from '../publish/print';
-import { addPageCommands, PAGE_LAYOUTS } from '../publish/presets';
+import { addPageCommands, layoutFrames, PAGE_LAYOUTS, type PageLayoutDef } from '../publish/presets';
+import { Modal } from './common';
 import { buildRenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
 
 /** The chapter's page layout (paged comics), and the page that holds a panel. */
-export function pageFor(project: Project, chapterId: ID | undefined, panelId: ID | null): { layout: PrintLayout; page: number } | null {
+export function pageFor(project: Project, chapterId: ID | undefined, panelId: ID | null): { layout: PrintLayout; page: number; onPage: boolean } | null {
   if (project.output.format !== 'paged' || !chapterId) return null;
   const layout = Object.values(project.printLayouts).find((l) => l.chapterId === chapterId);
   if (!layout || !layout.pages.length) return null;
-  const page = Math.max(0, panelId ? layout.pages.findIndex((pg) => pg.slots.some((s) => s.panelId === panelId)) : 0);
-  return { layout, page };
+  const found = panelId ? layout.pages.findIndex((pg) => pg.slots.some((s) => s.panelId === panelId)) : 0;
+  // A panel on no page (added from the filmstrip or the script) falls back to page 1 with onPage false.
+  return { layout, page: Math.max(0, found), onPage: found >= 0 };
 }
 
 interface Stroke {
@@ -227,34 +230,97 @@ function FrameMark({ slot, g, n, active, dpr }: { slot: PrintSlot; g: SlotGeomet
   );
 }
 
-/** Insert another page in a chosen layout (frames become new panels at the end of the scene). */
-export function AddPageMenu({ store, sceneId }: { store: EditorStore; sceneId: ID }) {
+/** Append a page in a layout (frames become new panels at the end of the scene), then show it. */
+export function addPage(store: EditorStore, sceneId: ID, layoutId: string): boolean {
+  try {
+    const r = store.dispatch({ type: 'batch', label: `Add page: ${PAGE_LAYOUTS.find((l) => l.id === layoutId)?.name}`, commands: addPageCommands(store.project, sceneId, layoutId) });
+    if (!r.ok) return false;
+    const layout = Object.values(r.project.printLayouts).find((l) => l.chapterId === r.project.scenes[sceneId].chapterId);
+    const first = layout?.pages.at(-1)?.slots[0]?.panelId;
+    if (first) store.selectPanel(first);
+    store.set({ drawView: 'page' });
+    return true;
+  } catch (err) {
+    store.toast(err instanceof Error ? err.message : String(err), 'error');
+    return false;
+  }
+}
+
+/** Miniature of a layout's frames on the comic's page shape. */
+function LayoutPreview({ def, t, reading }: { def: PageLayoutDef; t: PrintTemplate; reading: ReadingDirection }) {
+  const frames = layoutFrames(def, t, reading);
+  const pad = t.bleed;
+  const w = t.pageW + 2 * pad;
+  const h = t.pageH + 2 * pad;
   return (
-    <select
-      aria-label="Add page with layout"
-      value=""
-      onChange={(e) => {
-        const id = e.target.value;
-        if (!id) return;
-        try {
-          const r = store.dispatch({ type: 'batch', label: `Add page: ${PAGE_LAYOUTS.find((l) => l.id === id)?.name}`, commands: addPageCommands(store.project, sceneId, id) });
-          if (r.ok) {
-            const layout = Object.values(r.project.printLayouts).find((l) => l.chapterId === r.project.scenes[sceneId].chapterId);
-            const first = layout?.pages.at(-1)?.slots[0]?.panelId;
-            if (first) store.selectPanel(first);
-            store.set({ drawView: 'page' });
-          }
-        } catch (err) {
-          store.toast(err instanceof Error ? err.message : String(err), 'error');
-        }
-      }}
-    >
-      <option value="">+ Add page…</option>
-      {PAGE_LAYOUTS.map((l) => (
-        <option key={l.id} value={l.id}>
-          {l.name}
-        </option>
+    <svg className="layout-preview" viewBox={`${-pad} ${-pad} ${w} ${h}`} aria-hidden="true">
+      <rect x={-pad} y={-pad} width={w} height={h} className="paper" />
+      {frames.map((f, i) => (
+        <g key={i}>
+          <rect x={f.x} y={f.y} width={f.w} height={f.h} className="frame" strokeWidth={w / 120} />
+          <text x={f.x + f.w / 2} y={f.y + f.h / 2} fontSize={w / 9} textAnchor="middle" dominantBaseline="central">
+            {i + 1}
+          </text>
+        </g>
       ))}
-    </select>
+    </svg>
+  );
+}
+
+/** Choose a page layout with visual previews; picking one adds the page in one undo step. */
+export function AddPageDialog({ store, sceneId, onClose }: { store: EditorStore; sceneId: ID; onClose: () => void }) {
+  const project = useEditor(store, (s) => s.project);
+  const chapterId = project.scenes[sceneId]?.chapterId;
+  const existing = Object.values(project.printLayouts).find((l) => l.chapterId === chapterId);
+  const t = existing?.template ?? project.output.page;
+  const reading = existing?.reading ?? project.output.reading;
+  const pages = existing?.pages.length ?? 0;
+  return (
+    <Modal title="Add a page" onClose={onClose} size="wide" footer={<button className="btn" onClick={onClose}>Cancel</button>}>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Choose how page {pages + 1} is divided. Every frame becomes a panel you can draw and letter; you can resize frames later with Panel size.
+      </p>
+      {t ? (
+        <div className="layout-choices" role="list" aria-label="Page layouts">
+          {PAGE_LAYOUTS.map((def) => {
+            const n = layoutFrames(def, t, reading).length;
+            return (
+              <div role="listitem" key={def.id}>
+                <button
+                  className="layout-choice"
+                  aria-label={`${def.name}, ${n} ${n === 1 ? 'panel' : 'panels'}`}
+                  onClick={() => addPage(store, sceneId, def.id) && onClose()}
+                >
+                  <LayoutPreview def={def} t={t} reading={reading} />
+                  <span className="layout-name">{def.name}</span>
+                  <span className="faint small">
+                    {n} {n === 1 ? 'panel' : 'panels'} · {def.description}
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="notice error">This comic has no page format.</p>
+      )}
+    </Modal>
+  );
+}
+
+/** "Add page" button that opens the layout chooser. */
+export function AddPageButton({ store, sceneId, label = 'Add page with layout', children, className = 'btn sm' }: { store: EditorStore; sceneId: ID; label?: string; children?: ReactNode; className?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className={className} aria-label={label} title="Add a page and choose its layout" onClick={() => setOpen(true)}>
+        {children ?? (
+          <>
+            <Plus size={13} aria-hidden="true" /> Add page
+          </>
+        )}
+      </button>
+      {open && <AddPageDialog store={store} sceneId={sceneId} onClose={() => setOpen(false)} />}
+    </>
   );
 }
