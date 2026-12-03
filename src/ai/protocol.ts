@@ -15,7 +15,7 @@ export interface StoryPanel {
 export type CapabilityId = 'novel.adapt' | 'script.suggest' | 'image.generate' | 'image.edit' | 'character.variation';
 
 export interface CapabilityStatus {
-  /** True only when the deployment's smoke test (and, for characters, evaluation + artist approval) passed. */
+  /** True only when the deployment's smoke test (for characters, the evaluation set, plus approval if required) passed. */
   available: boolean;
   note: string;
   /** How a separate pose guide reaches the model. */

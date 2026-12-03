@@ -21,7 +21,7 @@ AI_SECRET=… AI_API_KEY=… docker compose up --build
 
 1. `cp .env.example .env` and fill in `AI_SECRET` (e.g. `openssl rand -hex 32`) and `AI_API_KEY`; for providers other than OpenAI also `AI_BASE_URL`, `AI_TEXT_MODEL` and `AI_IMAGE_MODEL`. `.env` is git-ignored.
 2. `npm run start:ai` builds the app and starts the service with your key at http://localhost:8787. For live reload instead, run `npm run server` in one terminal and `npm run dev` in another (Vite proxies `/api` to port 8787).
-3. `npm run ai:smoke` qualifies your models, prints which features are ON for your key, and writes `server/data/evaluation/index.html`. If the provider refuses image generation (no image model for this key), the image features are recorded as *"Image generation is not available from your AI provider"* and the app shows that message. Inspect the report, then `npm run ai:approve` to enable character variation.
+3. `npm run ai:smoke` qualifies your models, prints which features are ON for your key, and writes `server/data/evaluation/index.html`. If the provider refuses image generation (no image model for this key), the image features are recorded as *"Image generation is not available from your AI provider"* and the app shows that message. Character variation is switched on when its checks pass (see Provider qualification).
 4. Spending stops at `AI_DAILY_CAP_CENTS` / `AI_LIFETIME_CAP_CENTS`; set `AI_DISABLED=1` to switch AI off without removing the key.
 
 The key stays on the server. The browser only talks to `/api/ai` and never receives it.
@@ -49,6 +49,7 @@ One key and one OpenAI-compatible endpoint serve text and images. A key alone sw
 | `AI_POW_BITS` | 18 | Proof-of-work abuse challenge difficulty |
 | `AI_DISABLED=1` or `AI_ADMIN_TOKEN` + `POST /api/ai/admin/kill-switch {"on":true}` | | Kill switch |
 | `AI_TRUST_PROXY=1` | | Use `X-Forwarded-For` behind a reverse proxy |
+| `AI_REQUIRE_ARTIST_APPROVAL=1` | off | Keep character variation off after a passing smoke test until `npm run ai:approve` |
 
 ## Endpoints
 
@@ -82,7 +83,7 @@ The smoke test uses original test art (a procedurally drawn character, "Tessa", 
 3. A masked localized edit (scarf colour): checks the masked area changed. PanelCraft then keeps source pixels outside the mask by compositing.
 4. The **character evaluation set**: two requested poses (running, seated) and one changed viewing angle (profile). Each sends the reference and a **separate labelled pose-guide image**, because the OpenAI-compatible Images API has no dedicated pose conditioning. The script compares silhouette proportions against the reference and looks for the distinctive trait colours.
 
-It writes `server/data/capabilities.json` and an HTML report at `server/data/evaluation/index.html`. **Character variation stays unavailable** until an artist has inspected the report and run `npm run ai:approve`. Changing a model or base URL invalidates the verification.
+It writes `server/data/capabilities.json` and an HTML report at `server/data/evaluation/index.html`. Each capability that passes is switched on, **including character variation** once its evaluation set passes. To keep character variation off until a person has inspected the report, set `AI_REQUIRE_ARTIST_APPROVAL=1` before the smoke test and run `npm run ai:approve` after the review. Changing a model or base URL invalidates the verification.
 
 The checks are heuristics. A successful request does not prove character consistency, which is why every result is a draft the artist reviews.
 

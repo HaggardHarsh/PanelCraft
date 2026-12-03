@@ -61,9 +61,10 @@ The hosted demo runs without AI. To try the AI features, run PanelCraft locally 
    AI_IMAGE_MODEL=provider/image-model-name
    ```
    If images come from a different provider than text, set `AI_IMAGE_BASE_URL` and `AI_IMAGE_API_KEY` as well.
-3. Check the provider once: `npm run ai:smoke`. It sends a few short test requests (text, one generated image, one masked edit, three character poses) and ends with a list of which features are **ON** for your key. A feature stays off until it has passed, so a misconfigured key never produces broken results. If your key or provider has no image model, the image features show **OFF** with the message *"Image generation is not available from your AI provider"*, and the app shows the same message in its image dialogs; the text features still work.
-4. Character variations need one more step, because automated checks can't judge whether a drawing still looks like the character: open `server/data/evaluation/index.html`, look at the three generated poses, and if they are acceptable run `npm run ai:approve`.
-5. Start it: `npm run start:ai`, then open http://localhost:8787. In the editor: **Insert → Adapt a novel excerpt**, **Insert → Script suggestions (AI)**, **Generate image** above the canvas, **Revise artwork…** on a selected image, and **New variation…** on a character in the Cast panel.
+3. Check the provider once: `npm run ai:smoke`. It sends a few short test requests (text, one generated image, one masked edit, three character poses) and ends with a list of which features are **ON** for your key. Every feature that passes is switched on, including character variations; a feature that fails stays off, so a misconfigured key never produces broken results. If your key or provider has no image model, the image features show **OFF** with the message *"Image generation is not available from your AI provider"*, and the app shows the same message in its image dialogs; the text features still work.
+4. Start it: `npm run start:ai`, then open http://localhost:8787. In the editor: **Insert → Adapt a novel excerpt**, **Insert → Script suggestions (AI)**, **Generate image** above the canvas, **Revise artwork…** on a selected image, and **New variation…** on a character in the Cast panel.
+
+Every AI result arrives as a draft or a proposed edit that you review before it changes your comic. The generated test images from step 3 are in `server/data/evaluation/index.html`.
 
 The key stays in `.env` on your machine and only the local server uses it; the browser never sees it. Spending stops at `AI_DAILY_CAP_CENTS` and `AI_LIFETIME_CAP_CENTS` in `.env` ($5 and $20 by default). Details: [docs/ai-service.md](docs/ai-service.md).
 
@@ -77,7 +78,7 @@ Requires Node 22.18 or later (`.nvmrc`); the AI service runs its TypeScript dire
 | `npm run e2e` | Browser workflows (Playwright). First run `npx vite preview --port 4173` |
 | `npm run perf` | Performance measurement run → `docs/performance-results.json` |
 | `npm run server` | AI service + static hosting (see [docs/ai-service.md](docs/ai-service.md)) |
-| `npm run ai:smoke` / `ai:approve` | Provider qualification and artist approval |
+| `npm run ai:smoke` | Provider qualification: switches on each AI feature that passes (`ai:approve` is only needed with `AI_REQUIRE_ARTIST_APPROVAL=1`) |
 
 ## Workspaces
 

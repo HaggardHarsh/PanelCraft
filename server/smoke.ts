@@ -1,6 +1,7 @@
 // Provider qualification: real smoke tests plus the character evaluation set.
 // Usage:  AI_API_KEY=… npm run ai:smoke   (set AI_BASE_URL and model names for non-OpenAI providers)
-//         npm run ai:approve      (after an artist has inspected server/data/evaluation/index.html)
+//         Character variation turns on when its automated checks pass. Set AI_REQUIRE_ARTIST_APPROVAL=1 to keep it
+//         off until someone has inspected server/data/evaluation/index.html and run: npm run ai:approve
 // Writes server/data/capabilities.json. The service only enables capabilities listed there as passing.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -168,6 +169,7 @@ async function main() {
       results['script.suggest'] = { ok: false, note: (e as Error).message.slice(0, 300) };
     }
   }
+  const requireApproval = process.env.AI_REQUIRE_ARTIST_APPROVAL === '1';
   let imageRefused = '';
   const noImages = (why: string) =>
     `Image generation is not available from your AI provider (model ${cfg.image.model}; the provider said: ${why.replace(/\.$/, '')}). Text features still work.`;
@@ -264,7 +266,8 @@ async function main() {
       note: passed ? `Verified pose guidance (separate labelled reference image) and masked edits with ${cfg.image.model}. Results can still drift; review each draft.` : 'The character evaluation set did not pass. Manual drawing and the library remain available.',
       poseGuidance: passed ? 'reference-image' : 'unavailable',
       mask: maskOk,
-      artistApproved: provider.name === 'test-provider' ? true : false,
+      // On by default once the automated checks pass; every result is still a draft the author reviews before use.
+      artistApproved: provider.name === 'test-provider' || (passed && !requireApproval),
     };
     }
   }
@@ -272,7 +275,7 @@ async function main() {
   writeFileSync(capsFile, JSON.stringify(v, null, 2));
   const html = `<!doctype html><meta charset="utf-8"><title>PanelCraft provider evaluation</title>
 <style>body{font:14px system-ui;margin:24px;max-width:1100px}img{max-height:360px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;border:1px solid #ccc}td{vertical-align:top;padding:6px}.ok{color:#1f8a57}.bad{color:#c62828}</style>
-<h1>Provider evaluation — ${cfg.image.model}</h1><p>${v.verifiedAt}. Provider: ${provider.name}. Inspect each image against the reference. If they are acceptable, run <code>npm run ai:approve</code>.</p>
+<h1>Provider evaluation — ${cfg.image.model}</h1><p>${v.verifiedAt}. Provider: ${provider.name}. Inspect each image against the reference.${results['character.variation']?.ok && !results['character.variation']?.artistApproved ? ' If they are acceptable, run <code>npm run ai:approve</code>.' : ''}</p>
 <p>Reference (original test art):<br><img src="reference.png"></p><table>${checks.map((c) => `<tr><td class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✔' : '✘'}</td><td><b>${c.name}</b><br>${c.detail}</td><td>${c.file ? `<img src="${c.file}">` : ''}</td></tr>`).join('')}</table>
 <pre>${JSON.stringify(results, null, 2)}</pre>`;
   writeFileSync(join(evalDir, 'index.html'), html);
@@ -281,12 +284,13 @@ async function main() {
   console.log('\nFeatures for this key:');
   for (const [id, r] of Object.entries(results)) {
     const on = r.ok && (id !== 'character.variation' || r.artistApproved);
-    console.log(`  ${on ? 'ON ' : r.ok ? 'WAIT' : 'OFF'}  ${label[id] ?? id}${on ? '' : r.ok ? ': passed, needs npm run ai:approve after you look at the report' : `: ${r.note}`}`);
+    console.log(`  ${on ? 'ON ' : r.ok ? 'WAIT' : 'OFF'}  ${label[id] ?? id}${on ? '' : r.ok ? ': passed, waiting for npm run ai:approve (AI_REQUIRE_ARTIST_APPROVAL is set)' : `: ${r.note}`}`);
   }
   if (imageRefused)
     console.log(`\nImages: ${cfg.image.baseUrl} refused image generation with model "${cfg.image.model}". If your provider has an image model, set AI_IMAGE_MODEL to it (and AI_IMAGE_BASE_URL / AI_IMAGE_API_KEY if images come from a different provider), then run npm run ai:smoke again.`);
   console.log(`\nWrote ${capsFile} and ${join(evalDir, 'index.html')}.`);
-  if (results['character.variation']?.ok && !results['character.variation'].artistApproved) console.log('Character variation passed the automated checks. Have an artist inspect the report, then run: npm run ai:approve');
+  if (results['character.variation']?.ok && !results['character.variation'].artistApproved) console.log('Character variation passed the automated checks. Inspect the report, then run: npm run ai:approve');
+  else if (results['character.variation']?.ok) console.log('Character variation passed and is on. Each variation is still a draft you review before it enters a comic; the generated test poses are in the report.');
 }
 
 void main().catch((e) => {

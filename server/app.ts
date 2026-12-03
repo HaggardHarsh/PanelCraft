@@ -111,7 +111,7 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
       const r = v?.results[id];
       if (!r) return { available: false, note: 'Not verified: run the smoke test (npm run ai:smoke) against this provider.' };
       if (!r.ok) return { available: false, note: r.note.startsWith('Image generation is not available') ? r.note : `Unavailable: ${r.note}` };
-      if (id === 'character.variation' && !r.artistApproved) return { available: false, note: 'Passed automated checks; waiting for artist approval of the evaluation set (npm run ai:approve).' };
+      if (id === 'character.variation' && !r.artistApproved) return { available: false, note: 'Passed automated checks; waiting for approval of the evaluation set (npm run ai:approve), because AI_REQUIRE_ARTIST_APPROVAL was set.' };
       return { available: true, note: r.note, poseGuidance: r.poseGuidance, mask: r.mask, transparent: r.transparent, multiInput: true };
     };
     const day = utcDay();
