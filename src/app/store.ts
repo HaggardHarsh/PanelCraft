@@ -28,6 +28,8 @@ export interface EditorState {
   selection: Selection;
   /** Paint on the active layer's raster mask instead of its pixels. */
   maskEdit: boolean;
+  /** Balloon whose text is being typed on the canvas (editor state only). */
+  letterEdit: ID | null;
   tool: ToolState;
   pixelSelection: PixelSelection | null;
   zoom: number | 'fit';
@@ -185,6 +187,7 @@ export class EditorStore {
       panelId: first ? project.beats[first].panelId : null,
       selection: null,
       maskEdit: false,
+      letterEdit: null,
       tool: structuredClone(DEFAULT_TOOLS),
       pixelSelection: null,
       zoom: 'fit',
@@ -294,7 +297,7 @@ export class EditorStore {
     this.endTypingGroup();
     const loc = panelId ? locatePanel(this.state.project, panelId) : null;
     const pixelSelection = this.state.pixelSelection?.panelId === panelId ? this.state.pixelSelection : null;
-    this.set({ panelId, selection: panelId ? selection : null, sceneId: loc?.sceneId ?? this.state.sceneId, pixelSelection, maskEdit: false });
+    this.set({ panelId, selection: panelId ? selection : null, sceneId: loc?.sceneId ?? this.state.sceneId, pixelSelection, maskEdit: false, letterEdit: null });
   }
   selectScene(sceneId: ID) {
     const s = this.state.project.scenes[sceneId];

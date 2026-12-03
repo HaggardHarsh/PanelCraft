@@ -279,7 +279,19 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
           ))}
         </div>
       )}
-      {t === 'balloon' && <span className="faint">Drag from a balloon to place its tail tip.</span>}
+      {t === 'balloon' && (
+        <>
+          <span className="muted">Click to add</span>
+          <div className="seg" role="group" aria-label="Text to add">
+            {(['caption', 'speech', 'sfx'] as const).map((k) => (
+              <button key={k} aria-pressed={(tool.letterKind ?? 'caption') === k} onClick={() => store.setTool({ letterKind: k })}>
+                {k === 'caption' ? 'Caption' : k === 'speech' ? 'Speech' : 'SFX'}
+              </button>
+            ))}
+          </div>
+          <span className="faint" title="Double-click any balloon to type in it. Drag from a balloon to aim its tail.">Double-click to type · drag from a balloon to aim its tail</span>
+        </>
+      )}
       {t === 'move' && <><span className="faint desktop-tool-hint" title="Drag to move. Drag a selection corner to resize. Shift-click to multi-select. Arrow keys nudge.">Drag to move · corners resize · Shift-click multi-selects · arrows nudge</span><span className="touch-tool-hint">Tap to select. Drag to move or drag a selection corner to resize.</span></>}
       <span className="spacer" />
       {panelId && raster && (

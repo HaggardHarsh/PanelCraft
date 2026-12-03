@@ -360,6 +360,8 @@ export const projectSchema = z.object({
       color,
       fill: color,
       outline: color,
+      radius: z.number().min(0).max(60).optional(),
+      border: z.number().min(0).max(12).optional(),
     }),
   ),
   printLayouts: z.record(

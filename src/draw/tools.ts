@@ -79,6 +79,8 @@ export interface ToolState {
   gradientKind: 'linear' | 'radial';
   showGuides: boolean;
   snapGuides: boolean;
+  /** What a click on empty canvas adds with the Text tool. */
+  letterKind: 'caption' | 'speech' | 'sfx';
 }
 
 export const DEFAULT_TOOLS: ToolState = {
@@ -104,6 +106,7 @@ export const DEFAULT_TOOLS: ToolState = {
   gradientKind: 'linear',
   showGuides: true,
   snapGuides: true,
+  letterKind: 'caption',
 };
 
 export const TOOL_LIST: { id: ToolId; label: string; key: string; group: string }[] = [
@@ -123,7 +126,7 @@ export const TOOL_LIST: { id: ToolId; label: string; key: string; group: string 
   { id: 'rect', label: 'Rectangle shape', key: 'u', group: 'shape' },
   { id: 'ellipse', label: 'Ellipse shape', key: 'shift+u', group: 'shape' },
   { id: 'line', label: 'Line', key: 'shift+l', group: 'shape' },
-  { id: 'balloon', label: 'Balloon tail', key: 'k', group: 'shape' },
+  { id: 'balloon', label: 'Text and balloons', key: 'k', group: 'shape' },
   { id: 'hand', label: 'Pan', key: 'h', group: 'view' },
   { id: 'zoom', label: 'Zoom', key: 'z', group: 'view' },
 ];

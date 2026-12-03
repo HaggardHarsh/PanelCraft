@@ -335,8 +335,9 @@ function layoutBubble(rb: ResolvedBubble, H: number, metrics: TextMetrics, headP
         : kind === 'shout'
           ? burstPath(x, y, w, h)
           : kind === 'caption'
-            ? roundedRect(x, y, w, h, 2)
-            : roundedRect(x, y, w, h, 22);
+            ? roundedRect(x, y, w, h, legacy || style.radius === undefined ? 2 : Math.min(h / 2, style.radius))
+            : roundedRect(x, y, w, h, legacy || style.radius === undefined ? 22 : Math.min(h / 2, style.radius));
+  const border = legacy || style.border === undefined ? (kind === 'shout' ? 4 : 3) : style.border;
   return {
     bubbleId: bubble.id,
     lineId: bubble.lineId,
@@ -351,8 +352,9 @@ function layoutBubble(rb: ResolvedBubble, H: number, metrics: TextMetrics, headP
     tailDots,
     dash: kind === 'whisper' ? [10, 7] : null,
     fill: legacy ? '#ffffff' : style.fill,
-    stroke: legacy ? '#1d1a24' : style.outline,
-    strokeWidth: kind === 'shout' ? 4 : 3,
+    // A zero-width outline is drawn as a transparent stroke (canvas ignores lineWidth 0).
+    stroke: legacy ? '#1d1a24' : border > 0 ? style.outline : 'transparent',
+    strokeWidth: border > 0 ? border : 1,
     font: legacy ? `700 ${chosen.size}px "Comic Neue"` : fontString(style, chosen.size),
     fontSize: chosen.size,
     lineHeight: lh,

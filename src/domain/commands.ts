@@ -108,7 +108,7 @@ export type Command =
   | { type: 'editLineText'; lineId: ID; text: string }
   | { type: 'setLineSpeaker'; lineId: ID; speakerId: ID }
   | { type: 'setLineKind'; lineId: ID; kind: ScriptLine['kind']; speakerId?: ID }
-  | { type: 'addLine'; beatId: ID; line: NewLine; index?: number }
+  | { type: 'addLine'; beatId: ID; line: NewLine; index?: number; place?: Partial<Pick<Bubble, 'x' | 'y' | 'width'>> }
   | { type: 'removeLine'; lineId: ID }
   | { type: 'splitLine'; lineId: ID; at: number }
   | { type: 'stageStoryboard'; sceneId: ID; excerpt: string; panels: { source: string; setting: string; direction: string; stage: ID[]; framing: Framing; lines: NewLine[] }[] }
@@ -470,6 +470,10 @@ function apply(d: D, cmd: Command): string {
       d.lines[lid] = { id: lid, ...cmd.line } as ScriptLine;
       beat.lineIds.splice(cmd.index ?? beat.lineIds.length, 0, lid);
       addBubble(d.panels[beat.panelId], lid, cmd.line);
+      if (cmd.place) {
+        const placed = d.panels[beat.panelId].bubbles.find((b) => b.lineId === lid);
+        if (placed) Object.assign(placed, cmd.place);
+      }
       return cmd.line.kind === 'dialogue' ? 'Add dialogue' : `Add ${cmd.line.kind}`;
     }
     case 'removeLine': {

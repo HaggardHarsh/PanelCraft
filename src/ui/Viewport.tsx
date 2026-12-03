@@ -13,6 +13,8 @@ import { buildRenderPlan, invert, applyMatrix, type HitBox, type RenderPlan } fr
 import { metrics, type RenderService } from '../render/service';
 
 import { startRetouchStroke } from './retouchStroke';
+import { addLettering, editLettering } from './Lettering';
+import { BUILTIN_STYLES, DEFAULT_STYLE_FOR } from '../domain/defaults';
 
 interface Props {
   store: EditorStore;
@@ -85,6 +87,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
   const pixelSel = useEditor(store, (s) => s.pixelSelection);
   const maskEdit = useEditor(store, (s) => s.maskEdit);
   const workspace = useEditor(store, (s) => s.workspace);
+  const letterEdit = useEditor(store, (s) => s.letterEdit);
   const hostRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef<HTMLCanvasElement>(null);
   const liveRef = useRef<HTMLCanvasElement>(null);
@@ -327,7 +330,11 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
       if (hit) {
         store.selectLayer(hit.layerId);
         setGesture({ kind: 'tail', bubbleId: hit.id, cur: p });
-      } else store.toast('Drag from a balloon to aim its tail.');
+      } else {
+        // Add after this click finishes, so the canvas taking focus on mousedown can't close the new text box.
+        const kind = tool.letterKind ?? 'caption';
+        setTimeout(() => void addLettering(store, panelId, kind, p), 0);
+      }
       return;
     }
     // Move tool
@@ -614,10 +621,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
         if (lasso && lasso.length > 2) finishLasso(lasso);
         else {
           const hit = topHit(plan, toPanel(e), 'bubble');
-          if (hit) {
-            store.selectLayer(hit.layerId);
-            setTimeout(() => document.getElementById('balloon-text')?.focus(), 0);
-          }
+          if (hit && panelId) editLettering(store, panelId, hit.id);
         }
       }}
       style={{ cursor }}
@@ -690,6 +694,7 @@ export function Viewport({ store, renderer, onStatus, embedded = false }: Props)
           )}
           {hover && (PAINT_TOOLS.includes(tool.tool) && tool.tool !== 'fill' && tool.tool !== 'gradient' && tool.tool !== 'tone') && <circle className="brush-ring" cx={hover.x} cy={hover.y} r={Math.max(1, brushPx / zoom / 2)} />}
         </svg>
+        {letterEdit && panelId && <InlineLetterEditor store={store} panelId={panelId} plan={plan} bubbleId={letterEdit} zoom={zoom} />}
       </div>
       {busy && <div className="viewport-busy" role="status">Working…</div>}
       {maskEdit && <div className="viewport-badge">Painting on layer mask: black hides, white reveals</div>}
@@ -744,3 +749,59 @@ export function topHit(plan: RenderPlan, p: Point, only?: HitBox['kind']): HitBo
 }
 
 export { invert, findLayerByInstance };
+
+/**
+ * Type a balloon's words where they appear. Sits over the laid-out balloon (same box, font and
+ * colours as the render plan) and edits the script line, grouped into one undo step per field.
+ */
+function InlineLetterEditor({ store, panelId, plan, bubbleId, zoom }: { store: EditorStore; panelId: ID; plan: RenderPlan; bubbleId: ID; zoom: number }) {
+  const project = useEditor(store, (s) => s.project);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const b = plan.bubbles.find((x) => x.bubbleId === bubbleId);
+  const line = b ? project.lines[b.lineId] : undefined;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.focus();
+    el.select();
+  }, [bubbleId]);
+  if (!b || !line || !project.panels[panelId]?.bubbles.some((x) => x.id === bubbleId)) return null;
+  const done = () => {
+    store.endTypingGroup();
+    store.set({ letterEdit: null });
+  };
+  const transparent = /^#[0-9a-f]{6}00$/i.test(b.fill) || b.fill === 'transparent';
+  const rec = project.panels[panelId].bubbles.find((x) => x.id === bubbleId)!;
+  const upper = (project.styles[rec.styleId ?? DEFAULT_STYLE_FOR[rec.kind]] ?? BUILTIN_STYLES[DEFAULT_STYLE_FOR[rec.kind]])?.uppercase;
+  return (
+    <textarea
+      ref={ref}
+      className="inline-letter"
+      aria-label="Balloon text"
+      value={line.text}
+      spellCheck
+      onPointerDown={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onChange={(e) => store.dispatch({ type: 'editLineText', lineId: line.id, text: e.target.value }, { groupKey: `line:${line.id}` })}
+      onBlur={done}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
+          e.preventDefault();
+          ref.current?.blur();
+        }
+      }}
+      style={{
+        left: b.x * zoom,
+        top: b.y * zoom,
+        width: b.w * zoom,
+        minHeight: b.h * zoom,
+        font: b.font.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${Number(n) * zoom}px`),
+        lineHeight: `${b.lineHeight * zoom}px`,
+        color: b.color,
+        background: transparent ? 'rgba(255,255,255,0.85)' : b.fill,
+        textTransform: upper ? 'uppercase' : undefined,
+      }}
+    />
+  );
+}

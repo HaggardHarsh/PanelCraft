@@ -442,8 +442,13 @@ export interface LetterStyle {
   italic: boolean;
   uppercase: boolean;
   color: string;
+  /** Box colour; an `#rrggbb00` value means no box. */
   fill: string;
   outline: string;
+  /** Corner radius in panel units for caption and speech boxes; absent = the kind's default. */
+  radius?: number;
+  /** Outline width in panel units (0 = no outline); absent = the kind's default. */
+  border?: number;
 }
 
 export interface PrintTemplate {

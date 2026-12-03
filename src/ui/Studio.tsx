@@ -1,11 +1,11 @@
-import { ArrowLeft, BookOpenText, ChevronLeft, ChevronRight, CircleHelp, Clapperboard, Download, Ellipsis, FileUp, Images, Info, Maximize2, Minimize2, Moon, PanelsTopLeft, Plus, Redo2, Ruler, Sparkles, Square, Sun, SunMoon, Undo2, Users } from 'lucide-react';
+import { ArrowLeft, BookOpenText, ChevronLeft, ChevronRight, CircleHelp, Clapperboard, Download, Ellipsis, FileUp, Images, Info, Maximize2, Minimize2, Moon, PanelsTopLeft, Plus, Redo2, Ruler, Sparkles, Square, Type, Sun, SunMoon, Undo2, Users } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resumePending } from '../ai/runner';
 import { useEditor, type EditorStore, type Workspace } from '../app/store';
 import { newId } from '../domain/commands';
 import { findLayer, paintLayer } from '../domain/layers';
 import { evaluateContinuity, locatePanel, readingOrder } from '../domain/resolve';
-import { layerBase, type ID, type Layer } from '../domain/types';
+import type { ID, Layer } from '../domain/types';
 import { clearSelection, copyPixels, fillSelection, flipPixels, pastePixels, surfaceFor, transformPixels, type ClipboardData } from '../draw/ops';
 import { serializeProject } from '../persistence/archive';
 import { downloadBlob, safeFileName } from '../render/canvasExport';
@@ -49,6 +49,7 @@ import { DraftReview, VariationStudio, type VariationSeed } from './variation';
 import { Viewport } from './Viewport';
 import { Navigator, ScriptEditor } from './WritePane';
 import { ChoiceTabs } from './ChoiceTabs';
+import { addLettering, LETTER_KINDS } from './Lettering';
 import { EditorHelp } from './EditorHelp';
 import { AboutDialog } from './About';
 import type { LookField } from '../domain/types';
@@ -534,6 +535,20 @@ export function Studio({
             {/* Panel actions, then the canvas-only mode. */}
             <div className="bar-group" role="group" aria-label="Panel actions">
               {panelId && (
+                <Menu label="Add text" icon={<Type size={13} />} className="btn sm text-menu">
+                  {(close) => (
+                    <>
+                      {LETTER_KINDS.map(({ kind, label, hint, icon: Icon }) => (
+                        <button key={kind} role="menuitem" onClick={() => (close(), void addLettering(store, panelId, kind))}>
+                          <Icon size={14} aria-hidden="true" /> {label}
+                          <span className="faint small menu-hint">{hint}</span>
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </Menu>
+              )}
+              {panelId && (
                 <button className="btn sm" onClick={() => setDialog({ kind: 'panelSize', panelId })}>
                   <Ruler size={13} aria-hidden="true" /> Panel size
                 </button>
@@ -755,35 +770,12 @@ export function Studio({
                       New character from image…
                     </button>
                     <hr />
-                    <button
-                      role="menuitem"
-                      disabled={!panelId}
-                      onClick={() => (
-                        close(),
-                        panelId &&
-                          store.dispatch({
-                            type: 'addLayer',
-                            panelId,
-                            layer: {
-                              ...layerBase(newId('ly'), 'Panel caption box'),
-                              kind: 'shape',
-                              shape: {
-                                type: 'rect',
-                                points: [
-                                  { x: 16, y: 16 },
-                                  { x: 300, y: 70 },
-                                ],
-                                fill: '#fff3c4',
-                                stroke: '#1d1a24',
-                                strokeWidth: 3,
-                                radius: 2,
-                              },
-                            },
-                          })
-                      )}
-                    >
-                      Caption box shape
-                    </button>
+                    {LETTER_KINDS.map(({ kind, label, hint, icon: Icon }) => (
+                      <button key={kind} role="menuitem" disabled={!panelId} onClick={() => (close(), panelId && void addLettering(store, panelId, kind))}>
+                        <Icon size={14} aria-hidden="true" /> {label}
+                        <span className="faint small menu-hint">{hint}</span>
+                      </button>
+                    ))}
                     <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'suggest' }))}>
                       Script suggestions (AI)…
                     </button>
@@ -1072,7 +1064,7 @@ export function Studio({
   );
 }
 
-function Menu({ label, icon, children }: { label: string; icon: ReactNode; children: (close: () => void) => ReactNode }) {
+function Menu({ label, icon, children, className = 'btn sm' }: { label: string; icon: ReactNode; children: (close: () => void) => ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -1124,7 +1116,7 @@ function Menu({ label, icon, children }: { label: string; icon: ReactNode; child
         });
       }}
     >
-      <button className="btn sm" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className={className} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         {icon} {label}
       </button>
       {open && (

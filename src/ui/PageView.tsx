@@ -10,6 +10,7 @@ import { surfaceFor } from '../draw/ops';
 import { pageSizePx, slotGeometry, type SlotGeometry } from '../publish/print';
 import { addPageCommands, layoutFrames, PAGE_LAYOUTS, type PageLayoutDef } from '../publish/presets';
 import { Modal } from './common';
+import { addLettering } from './Lettering';
 import { buildRenderPlan } from '../render/plan';
 import { metrics, type RenderService } from '../render/service';
 
@@ -122,6 +123,14 @@ export function PageView({ store, renderer, layout, pageIndex, inking }: { inkin
     if (store.getState().panelId !== hit.slot.panelId) store.selectPanel(hit.slot.panelId);
     if (tool.tool === 'warp' || tool.tool === 'smudge') {
       store.set({ drawView: 'panel' });
+      return;
+    }
+    if (tool.tool === 'balloon') {
+      // Add text where the frame was clicked (panel units), then type it in the panel view.
+      const r = toRaster(hit.g, p);
+      const at = { x: r.x / project.canvas.density, y: r.y / project.canvas.density };
+      const kind = tool.letterKind ?? 'caption';
+      setTimeout(() => void addLettering(store, hit.slot.panelId, kind, at), 0);
       return;
     }
     if (tool.tool !== 'brush' && tool.tool !== 'eraser') return;

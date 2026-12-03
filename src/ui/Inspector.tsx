@@ -1,7 +1,6 @@
 import { Link2Off, Sparkles, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { useEditor, type EditorStore } from '../app/store';
-import { BUILTIN_STYLES } from '../domain/defaults';
 import type { LayerPatch } from '../domain/commands';
 import { findLayer } from '../domain/layers';
 import { evaluateContinuity, expectedPropHolder, lineages, lookOptions, resolvePanel, type LookSource, type ResolvedInstance } from '../domain/resolve';
@@ -28,6 +27,7 @@ import { metrics } from '../render/service';
 import { LayerBlendControls } from './LayerBlendControls';
 import { NumberField, Slider } from './common';
 import { CharacterCrop, ImageCrop } from './CharacterCrop';
+import { DIALOGUE_KINDS, LetteringDesign, PanelLettering } from './Lettering';
 
 export interface InspectorActions {
   previewScene: (change: { sceneId: ID; characterId: ID; field: LookField; value: string }) => void;
@@ -173,6 +173,7 @@ function PanelProps({ store, project, panelId, actions }: { store: EditorStore; 
           </button>
         </div>
       </div>
+      <PanelLettering store={store} project={project} panelId={panelId} />
       <div className="section">
         <div className="section-title">Cast in this panel</div>
         <div className="stack">
@@ -323,86 +324,7 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
   if (layer.kind === 'lettering') {
     const b = r.bubbles.find((x) => x.bubble.id === layer.bubbleId);
     if (!b) return null;
-    const lb = buildRenderPlan(project, panelId, metrics()).bubbles.find((x) => x.bubbleId === b.bubble.id);
-    const line = b.line;
-    const setB = (patch: Parameters<typeof store.dispatch>[0] extends never ? never : Record<string, unknown>) => store.dispatch({ type: 'setBubble', panelId, bubbleId: b.bubble.id, patch: patch as never });
-    const kinds: BubbleKind[] = line.kind === 'dialogue' ? ['speech', 'thought', 'whisper', 'shout'] : [b.bubble.kind];
-    const styles = Object.values(project.styles);
-    return (
-      <div className="section">
-        <div className="section-title">
-          {KIND_LABEL[b.bubble.kind]}
-          {line.kind === 'dialogue' ? ` · ${project.characters[line.speakerId]?.name}` : ''}
-        </div>
-        <label className="muted small" htmlFor="balloon-text">
-          Text (edits the script line)
-        </label>
-        <textarea
-          id="balloon-text"
-          rows={4}
-          value={line.text}
-          onChange={(e) => store.dispatch({ type: 'editLineText', lineId: line.id, text: e.target.value }, { groupKey: `line:${line.id}` })}
-          onBlur={() => store.endTypingGroup()}
-        />
-        {line.kind === 'dialogue' && (
-          <div className="field" style={{ marginTop: 8 }}>
-            <label htmlFor="balloon-speaker">Speaker</label>
-            <select id="balloon-speaker" value={line.speakerId} onChange={(e) => store.dispatch({ type: 'setLineSpeaker', lineId: line.id, speakerId: e.target.value })}>
-              {Object.values(project.characters).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        {kinds.length > 1 && (
-          <div className="field">
-            <span className="label">Balloon</span>
-            <div className="seg" role="group" aria-label="Balloon type">
-              {kinds.map((k) => (
-                <button key={k} aria-pressed={b.bubble.kind === k} onClick={() => setB({ kind: k })}>
-                  {KIND_LABEL[k]}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="field">
-          <label htmlFor="balloon-style">Style</label>
-          <select id="balloon-style" value={b.style.id} onChange={(e) => setB({ styleId: e.target.value })}>
-            {styles.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <NumberField label="X" value={b.bubble.x} min={-100} max={900} onCommit={(x) => setB({ x })} />
-        <NumberField label="Y" value={b.bubble.y} min={-100} max={1300} onCommit={(y) => setB({ y })} />
-        <NumberField label="Width" value={b.bubble.width} min={60} max={800} step={10} onCommit={(width) => setB({ width })} />
-        <NumberField label="Rotation" value={b.bubble.rotation} min={-180} max={180} suffix="°" onCommit={(rotation) => setB({ rotation })} />
-        <div className="row">
-          {b.bubble.tail && (
-            <button className="btn sm" onClick={() => setB({ tail: null })}>
-              Aim tail at speaker
-            </button>
-          )}
-          {line.kind !== 'direction' && (
-            <button className="btn sm" onClick={() => actions.split(line.id)}>
-              Split line…
-            </button>
-          )}
-          <StyleEditor store={store} project={project} styleId={b.style.id} />
-        </div>
-        {lb && (
-          <p className="faint small">
-            {lb.fontSize}px “{b.style.font}”, {lb.lines.length} line{lb.lines.length === 1 ? '' : 's'}. Drag with the balloon tool (K) to aim the tail.
-          </p>
-        )}
-        {lb?.overflow && <div className="notice error">{lb.overflowReason} Export is blocked until this fits.</div>}
-      </div>
-    );
+    return <LetteringProps key={b.bubble.id} store={store} project={project} panelId={panelId} b={b} actions={actions} />;
   }
   if (layer.kind === 'prop') {
     const rp = r.props.find((p) => p.propId === layer.propId);
@@ -560,61 +482,100 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
   return null;
 }
 
-function StyleEditor({ store, project, styleId }: { store: EditorStore; project: Project; styleId: ID }) {
-  const [open, setOpen] = useState(false);
-  const s = project.styles[styleId] ?? BUILTIN_STYLES.style_speech;
-  if (!open)
-    return (
-      <button className="btn sm" onClick={() => setOpen(true)}>
-        Edit style…
-      </button>
-    );
-  const up = (patch: Partial<typeof s>) => store.dispatch({ type: 'upsertStyle', style: { ...s, ...patch } });
+type ResolvedBubbleRow = ReturnType<typeof resolvePanel>['bubbles'][number];
+
+/** The selected caption, balloon or SFX: its text first, then how it looks, then placement. */
+function LetteringProps({ store, project, panelId, b, actions }: { store: EditorStore; project: Project; panelId: ID; b: ResolvedBubbleRow; actions: InspectorActions }) {
+  const [everywhere, setEverywhere] = useState(false);
+  const lb = buildRenderPlan(project, panelId, metrics()).bubbles.find((x) => x.bubbleId === b.bubble.id);
+  const line = b.line;
+  const setB = (patch: Record<string, unknown>) => store.dispatch({ type: 'setBubble', panelId, bubbleId: b.bubble.id, patch: patch as never });
+  const kinds: BubbleKind[] = line.kind === 'dialogue' ? DIALOGUE_KINDS : [b.bubble.kind];
   return (
-    <div className="card" style={{ width: '100%' }}>
-      <h3>Style: {s.name}</h3>
-      <div className="field">
-        <label htmlFor="st-font">Font</label>
-        <select id="st-font" value={s.font} onChange={(e) => up({ font: e.target.value })}>
-          {['Comic Neue', 'Bangers', 'Patrick Hand'].map((f) => (
-            <option key={f}>{f}</option>
-          ))}
-        </select>
-      </div>
-      <NumberField label="Size" value={s.size} min={8} max={200} onCommit={(size) => up({ size })} />
-      <div className="field">
-        <span className="label">Weight</span>
-        <div className="seg">
-          {[400, 700].map((w) => (
-            <button key={w} aria-pressed={s.weight === w} onClick={() => up({ weight: w })}>
-              {w === 700 ? 'Bold' : 'Regular'}
-            </button>
-          ))}
+    <div>
+      <div className="section">
+        <div className="section-title">
+          {KIND_LABEL[b.bubble.kind]}
+          {line.kind === 'dialogue' ? ` · ${project.characters[line.speakerId]?.name}` : ''}
         </div>
+        <label className="muted small" htmlFor="balloon-text">
+          Text
+        </label>
+        <textarea
+          id="balloon-text"
+          rows={3}
+          value={line.text}
+          placeholder="Type the words for this balloon"
+          onChange={(e) => store.dispatch({ type: 'editLineText', lineId: line.id, text: e.target.value }, { groupKey: `line:${line.id}` })}
+          onBlur={() => store.endTypingGroup()}
+        />
+        <p className="faint small" style={{ margin: '4px 0 8px' }}>
+          Or double-click it on the canvas to type there. The text is also the script line in Write.
+        </p>
+        {line.kind === 'dialogue' && (
+          <div className="field">
+            <label htmlFor="balloon-speaker">Speaker</label>
+            <select id="balloon-speaker" value={line.speakerId} onChange={(e) => store.dispatch({ type: 'setLineSpeaker', lineId: line.id, speakerId: e.target.value })}>
+              {Object.values(project.characters).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        {kinds.length > 1 && (
+          <div className="field">
+            <span className="label">Balloon</span>
+            <div className="seg" role="group" aria-label="Balloon type">
+              {kinds.map((k) => (
+                <button key={k} aria-pressed={b.bubble.kind === k} onClick={() => setB({ kind: k })}>
+                  {KIND_LABEL[k]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {lb?.overflow && <div className="notice error">{lb.overflowReason} Export is blocked until this fits.</div>}
       </div>
-      <div className="row">
-        <label className="row small">
-          <input type="checkbox" checked={s.italic} onChange={(e) => up({ italic: e.target.checked })} /> Italic
-        </label>
-        <label className="row small">
-          <input type="checkbox" checked={s.uppercase} onChange={(e) => up({ uppercase: e.target.checked })} /> All caps
-        </label>
+      <div className="section">
+        <div className="section-title">Design</div>
+        <LetteringDesign store={store} project={project} panelId={panelId} bubble={b.bubble} everywhere={everywhere} setEverywhere={setEverywhere} />
       </div>
-      <div className="row" style={{ marginTop: 6 }}>
-        <label className="row small">
-          Text <input type="color" value={s.color.slice(0, 7)} onChange={(e) => up({ color: e.target.value })} />
-        </label>
-        <label className="row small">
-          Fill <input type="color" value={s.fill.slice(0, 7)} onChange={(e) => up({ fill: e.target.value })} />
-        </label>
-        <label className="row small">
-          Outline <input type="color" value={s.outline.slice(0, 7)} onChange={(e) => up({ outline: e.target.value })} />
-        </label>
-      </div>
-      <p className="faint small">Changes apply to every balloon using this style.</p>
-      <button className="btn sm" onClick={() => setOpen(false)}>
-        Done
-      </button>
+      <details className="section more-options">
+        <summary className="section-title">Position and more</summary>
+        <NumberField label="X" value={b.bubble.x} min={-100} max={900} onCommit={(x) => setB({ x })} />
+        <NumberField label="Y" value={b.bubble.y} min={-100} max={1300} onCommit={(y) => setB({ y })} />
+        <NumberField label="Width" value={b.bubble.width} min={60} max={800} step={10} onCommit={(width) => setB({ width })} />
+        <NumberField label="Rotation" value={b.bubble.rotation} min={-180} max={180} suffix="°" onCommit={(rotation) => setB({ rotation })} />
+        <div className="field">
+          <label htmlFor="balloon-style">Saved style</label>
+          <select id="balloon-style" value={b.style.id} onChange={(e) => setB({ styleId: e.target.value })}>
+            {Object.values(project.styles).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="row">
+          {b.bubble.tail && (
+            <button className="btn sm" onClick={() => setB({ tail: null })}>
+              Aim tail at speaker
+            </button>
+          )}
+          {line.kind !== 'direction' && (
+            <button className="btn sm" onClick={() => actions.split(line.id)}>
+              Split line…
+            </button>
+          )}
+        </div>
+        {lb && (
+          <p className="faint small">
+            {lb.fontSize}px “{b.style.font}”, {lb.lines.length} line{lb.lines.length === 1 ? '' : 's'}. Drag the balloon with the Move tool; drag from it with the Balloon tool (K) to aim the tail.
+          </p>
+        )}
+      </details>
     </div>
   );
 }
