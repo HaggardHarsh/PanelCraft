@@ -412,6 +412,10 @@ export function Studio({
   const paged = project.output.format === 'paged';
   const onSomePage = (pid: ID) => Object.values(project.printLayouts).some((l) => l.pages.some((pg) => pg.slots.some((s) => s.panelId === pid)));
   const offPage = paged && !!panelId && !onSomePage(panelId);
+  const looseInChapter =
+    offPage && loc
+      ? project.chapters[loc.chapterId].sceneIds.flatMap((sid) => project.scenes[sid].beatIds.map((b) => project.beats[b].panelId)).filter((pid) => !onSomePage(pid)).length
+      : 0;
   const placeOnPage = (pid: ID) => {
     try {
       if (store.dispatch({ type: 'batch', label: 'Put panel on a new page', commands: [placePanelOnPageCommand(store.project, sceneId, pid)] }).ok) {
@@ -597,6 +601,16 @@ export function Studio({
             <button className="btn sm primary" onClick={() => placeOnPage(panelId)}>
               Put it on a new page
             </button>
+            {looseInChapter > 1 && loc && (
+              <button
+                className="btn sm"
+                onClick={() => {
+                  if (store.dispatch({ type: 'placeLoosePanels', chapterId: loc.chapterId }).ok) store.set({ drawView: 'page' });
+                }}
+              >
+                Put all {looseInChapter} on pages
+              </button>
+            )}
           </div>
           <Viewport store={store} renderer={renderer} onStatus={setRenderMs} />
         </div>

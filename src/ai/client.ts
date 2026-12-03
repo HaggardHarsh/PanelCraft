@@ -15,7 +15,13 @@ export class AiError extends Error {
 
 async function json<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new AiError((body as { error?: string }).error ?? `The AI service answered ${res.status}.`, res.status, (body as { code?: string }).code ?? '');
+  if (!res.ok) {
+    const fallback =
+      res.status === 404 || res.status === 502 || res.status === 503 || res.status === 504
+        ? 'AI is not set up on this site, so this feature is unavailable. Writing, drawing, lettering and publishing work without it.'
+        : `The AI service answered ${res.status}.`;
+    throw new AiError((body as { error?: string }).error ?? fallback, res.status, (body as { code?: string }).code ?? '');
+  }
   return body as T;
 }
 

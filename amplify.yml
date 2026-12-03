@@ -1,0 +1,21 @@
+# AWS Amplify Hosting build settings for PanelCraft Studio (static app in dist/).
+# The optional AI service in server/ is hosted separately; see docs/hosting-aws.md.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22
+        - nvm use 22
+        - node --version
+        - npm ci
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

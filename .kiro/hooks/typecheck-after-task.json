@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck after spec task",
+      "trigger": "PostTaskExec",
+      "description": "Type-checks the browser app and the AI service after each spec task is completed.",
+      "action": {
+        "type": "command",
+        "command": "npm run typecheck",
+        "timeout": 180
+      }
+    }
+  ]
+}

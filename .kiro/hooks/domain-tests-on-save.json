@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Domain tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the domain, migration-oracle and paging unit tests whenever a domain, render or publish file is saved, so invariants from the steering files are checked immediately.",
+      "matcher": "src/(domain|render|publish)/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run src/domain --reporter=dot",
+        "timeout": 120
+      }
+    }
+  ]
+}

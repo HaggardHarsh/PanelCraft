@@ -1,4 +1,7 @@
 import { z } from 'zod';
+
+// The app's Content-Security-Policy forbids eval; tell zod not to probe for it (no console error).
+z.config({ jitless: true });
 import {
   GAP_MAX,
   GAP_MIN,

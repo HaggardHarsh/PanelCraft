@@ -4,3 +4,9 @@ test-results
 playwright-report
 server/data
 .git
+# Secrets and local-only files never go into an image
+.env
+.env.*
+!.env.example
+catalog/raw
+catalog/notes

@@ -18,6 +18,9 @@ import {
   MAX_PANELS,
   MAX_PANELS_PER_SCENE,
   MAX_INSTANCES_PER_PANEL,
+  PANEL_HEIGHT_MAX,
+  PANEL_HEIGHT_MIN,
+  PANEL_WIDTH,
   SCENE_HEIGHT,
   type AssetMeta,
   type Bubble,
@@ -113,6 +116,7 @@ export type Command =
   | { type: 'splitLine'; lineId: ID; at: number }
   | { type: 'stageStoryboard'; sceneId: ID; excerpt: string; panels: { source: string; setting: string; direction: string; stage: ID[]; framing: Framing; lines: NewLine[] }[] }
   | { type: 'reviseArtwork'; panelId: ID; layerId: ID; asset: string }
+  | { type: 'placeLoosePanels'; chapterId: ID }
   | { type: 'importBeats'; sceneId: ID; beats: NewLine[][]; atIndex: number }
   | { type: 'insertBeat'; sceneId: ID; index: number; framing?: Framing; height?: number; stage?: ID[]; panelId?: ID; beatId?: ID }
   | { type: 'splitBeat'; beatId: ID; atLine: number }
@@ -219,6 +223,40 @@ function addBubble(panel: ImmerDraft<Panel>, lineId: ID, line: NewLine | ScriptL
   if (!b) return;
   panel.bubbles.push(b);
   panel.layers.push(letteringLayer(b, panel.bubbles.length) as ImmerDraft<Layer>);
+}
+
+/**
+ * Paged comics show and print panels only through page frames. Put every panel of a chapter that is
+ * on no page onto new pages (up to three stacked frames per page) at the end of the chapter's layout.
+ * `fitHeights` sets new panels' heights to their frame's shape (used right after staging).
+ */
+function pageLoosePanels(d: D, chapterId: ID, fitHeights: boolean): number {
+  const page = d.output.page;
+  if (d.output.format !== 'paged' || !page) return 0;
+  const placed = new Set(Object.values(d.printLayouts).flatMap((l) => l.pages.flatMap((pg) => pg.slots.map((s) => s.panelId))));
+  const chapter = d.chapters[chapterId];
+  if (!chapter) return 0;
+  const loose = chapter.sceneIds.flatMap((sid) => d.scenes[sid].beatIds.map((b) => d.beats[b].panelId)).filter((id) => !placed.has(id));
+  if (!loose.length) return 0;
+  let layout = Object.values(d.printLayouts).find((l) => l.chapterId === chapterId);
+  if (!layout) {
+    const id = newId('pl');
+    d.printLayouts[id] = { id, name: 'Pages', chapterId, template: { ...page }, reading: d.output.reading, pages: [] };
+    layout = d.printLayouts[id];
+  }
+  const t = layout.template;
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  for (let i = 0; i < loose.length; i += 3) {
+    const chunk = loose.slice(i, i + 3);
+    const innerW = t.pageW - 2 * t.margin;
+    const h = (t.pageH - 2 * t.margin - t.gutter * (chunk.length - 1)) / chunk.length;
+    layout.pages.push({
+      id: newId('pg'),
+      slots: chunk.map((panelId, k) => ({ id: newId('slot'), panelId, x: r2(t.margin), y: r2(t.margin + k * (h + t.gutter)), w: r2(innerW), h: r2(h), fit: 'cover' as const })),
+    });
+    if (fitHeights) for (const pid of chunk) d.panels[pid].height = Math.round(Math.max(PANEL_HEIGHT_MIN, Math.min(PANEL_HEIGHT_MAX, (PANEL_WIDTH * h) / innerW)));
+  }
+  return loose.length;
 }
 
 function dropBubbleForLine(panel: ImmerDraft<Panel>, lineId: ID) {
@@ -526,7 +564,12 @@ function apply(d: D, cmd: Command): string {
         const id = createBeat(d, scene.id, scene.beatIds.length, panel.lines, panel.stage, { framing: panel.framing });
         d.beats[d.panels[id].beatId].adaptation = { excerptId, source: panel.source, setting: panel.setting, direction: panel.direction };
       }
+      pageLoosePanels(d, scene.chapterId, true);
       return 'Stage adapted excerpt';
+    }
+    case 'placeLoosePanels': {
+      if (!pageLoosePanels(d, cmd.chapterId, false)) fail('Every panel in this chapter is already on a page.');
+      return 'Put panels on pages';
     }
     case 'importBeats': {
       const scene = sceneOf(d, cmd.sceneId);
@@ -542,6 +585,7 @@ function apply(d: D, cmd: Command): string {
         createBeat(d, cmd.sceneId, cmd.atIndex + i, lines, stage);
         if (speakers.length) prevStage = speakers;
       });
+      pageLoosePanels(d, scene.chapterId, true);
       return `Import ${cmd.beats.length} beat${cmd.beats.length === 1 ? '' : 's'}`;
     }
     case 'insertBeat': {

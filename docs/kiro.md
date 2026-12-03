@@ -11,6 +11,11 @@
 - `rendering-conventions.md` (included for `src/render/**`): panel and scene units, tile format, the single render-plan rule, layer compositing order, the frozen legacy oracle.
 - `compatibility-and-workflow.md` (always included): archive and PSD format rules, the AI rules (show before sending, results are drafts, verified capabilities only), commands, and the push policy.
 
+## Hooks
+
+- `domain-tests-on-save.json`: when a file in `src/domain`, `src/render` or `src/publish` is saved, runs the domain, migration-oracle and paging unit tests, so a broken invariant shows up immediately.
+- `typecheck-after-task.json`: after a spec task is marked complete, type-checks the browser app and the AI service.
+
 ## Verification as part of the loop
 
 - **Migration oracle.** The v1/v2 resolver and layout were frozen in `src/legacy/` and captured as fixtures before the schema changed. `domain.test.ts` checks that migrated projects reproduce the legacy camera, art matrices and lettering exactly.

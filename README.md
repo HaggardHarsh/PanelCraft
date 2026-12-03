@@ -2,9 +2,15 @@
 
 A comic and webtoon editor for independent creators. You write, stage, draw, letter, revise and publish multi-chapter comics in the browser, and your comics and character libraries stay on your device.
 
-**Draw your cast once. Tell their story in every chapter.** Draw a character in chapter one, save the original art and its layers to the Character Library, and summon that character in chapter eight. You can ask for a new pose or a changed feature drafted from your own references, then inspect it, paint over it, and decide whether it is used once, saved for later, or rolled out to selected panels.
+## Built for Kiroween 2026
 
-**The resurrection.** In 1996 [Microsoft Comic Chat](https://github.com/microsoft/comic-chat) turned typed conversation into composed comic panels. PanelCraft brings that interaction back: paste dialogue and your saved cast is staged in panels with editable balloons. Speakers you have not drawn yet get a stand-in figure (seven expressions, two poses) that you can replace later. The difference is that everything stays revisable afterwards.
+PanelCraft Studio is an entry for **Kiroween 2026**, the Kiro hackathon. It was built with [Kiro](https://kiro.dev): the requirements and milestone tasks are Kiro specs, project rules are steering files, and hooks run the checks. Everything is in [`.kiro/`](.kiro), and [docs/kiro.md](docs/kiro.md) explains how each part was used.
+
+**Inspiration: [Microsoft Comic Chat](https://github.com/microsoft/comic-chat) (1996).** Comic Chat turned typed chat conversations into comic strips: each person got a character, and their messages appeared as speech balloons in automatically composed panels. It disappeared with the chat clients it lived in. PanelCraft resurrects that idea for today's comic, manga and webtoon creators: paste a script or a novel passage and your saved cast is staged in panels with editable balloons. Speakers you have not drawn yet get a stand-in figure (seven expressions, two poses) that you can replace later. Unlike Comic Chat, everything stays revisable afterwards: every panel can be drawn over, re-lettered, rearranged and published for print or webtoon platforms. PanelCraft has its own look and its own art, and uses none of Comic Chat's characters or artwork.
+
+## What it does
+
+**Draw your cast once. Tell their story in every chapter.** Draw a character in chapter one, save the original art and its layers to the Character Library, and summon that character in chapter eight. You can ask for a new pose or a changed feature drafted from your own references, then inspect it, paint over it, and decide whether it is used once, saved for later, or rolled out to selected panels.
 
 **Starts blank, demos on request.** A new comic has no cast, no backdrop and no artwork. Finished examples live behind **Browse demos** on the home screen: five original webtoon-style episodes (school romance, action fantasy, romance fantasy, sports, cyberpunk) with bright backdrops, focus lines, impact bursts, petals, rain and system windows. Opening one creates a separate comic you can edit or delete.
 
@@ -16,10 +22,13 @@ A comic and webtoon editor for independent creators. You write, stage, draw, let
 
 ```bash
 npm install
-npm run dev                      # http://localhost:5173 (no AI)
+npm run dev                      # http://localhost:5173 (everything except AI)
 # or, with the AI service:
-npm run build && AI_SECRET=dev npm run server   # http://localhost:8787
+cp .env.example .env             # add AI_SECRET and your provider key
+npm run start:ai                 # builds, then serves app + AI on http://localhost:8787
 ```
+
+AI is optional. Without the service, writing, drawing, lettering, the catalog and publishing all work, and the AI features say they are not set up. To put it online, see [docs/hosting-aws.md](docs/hosting-aws.md) (AWS Amplify, with an optional Lightsail container for AI).
 
 Requires Node 22 (`.nvmrc`). Authoring targets desktop Chrome and Edge with mouse and pen input; the reader works on phones. Light and dark themes follow the system and can be switched from the menu bar.
 
@@ -36,7 +45,7 @@ Requires Node 22 (`.nvmrc`). Authoring targets desktop Chrome and Edge with mous
 ## Workspaces
 
 - **Write:** chapter and scene navigator, structured script rows (dialogue, directions, captions, SFX) and paste with speaker mapping to your saved cast. Also storyboard templates, manual beat splitting, panel order and framing, and silent panels. Deleting a line or panel first shows which artwork goes with it.
-- **Draw:** zoom, pan, guides and a layer tree. **Insert → Backdrop, effect or prop from the library** adds built-in original art: scene backdrops, panel effects (focus lines, speed lines, impact, glow, bokeh), overlays (petals, sparkles, rain, lightning, aura, energy slash, alarm), props and a creature. Pressure brushes (pencil, ink, soft, textured, eraser) with presets, plus fill, gradients, screentones and shapes. Selections: rectangle, ellipse, lasso and magic wand, with add/subtract, invert, feather, clipboard and transform. Layers support raster masks, clipping, 16 blend modes, adjustment layers (brightness/contrast, levels, curves, hue/saturation) and effects (stroke, shadow, blur). Lettering comes as speech, thought, whisper, shout, caption and SFX balloons with tails and reusable styles. The Cast drawer and the context inspector sit alongside.
+- **Draw:** zoom, pan, guides and a layer tree. **Insert → Backdrop, effect or prop from the library** adds built-in original art: scene backdrops, panel effects (focus lines, speed lines, impact, glow, bokeh), overlays (petals, sparkles, rain, lightning, aura, energy slash, alarm), props and a creature. Pressure brushes (pencil, ink, soft, textured, eraser) with presets, plus fill, gradients, screentones and shapes. Selections: rectangle, ellipse, lasso and magic wand, with add/subtract, invert, feather, clipboard and transform. Layers support raster masks, clipping, 16 blend modes, adjustment layers (brightness/contrast, levels, curves, hue/saturation) and effects (stroke, shadow, blur). Lettering: add a caption, speech balloon or sound effect from **Add text**, the Insert menu, the panel's text list, or by clicking with the Text tool (K); type directly on the canvas (double-click any balloon); and change its look with one-click designs or font, size, colours, outline, corners and box controls. Dialogue can be speech, thought, whisper or shout, with tails that aim at the speaker. In page-based comics, **Add page** asks for a layout and shows a preview of each. The Cast drawer and the context inspector sit alongside.
 - **Publish:** a vertical reader. Webtoon PNG/JPEG strips split between panels, with a preview of any in-panel cut. Print layouts with templates, margins, gutters, trim, bleed and crop marks. Paged PNG/JPEG and RGB PDF (TrimBox/BleedBox) with effective-PPI preflight. Layered 8-bit RGB PSD export and import.
 
 ## Character Library
@@ -49,7 +58,7 @@ Requires Node 22 (`.nvmrc`). Authoring targets desktop Chrome and Edge with mous
 ## Architecture
 
 ```
-src/domain/      Schema v3 types, Zod schema + reference checks, commands, resolver, migration (v1/v2 → v3)
+src/domain/      Schema v4 types, Zod schema + reference checks, commands, resolver, migration (v1–v3 → v4)
 src/legacy/      Frozen v1/v2 resolver and layout: the migration oracle (fixtures/*.layout.json)
 src/render/      buildRenderPlan (the only layout path), worker compositor, tiles, exports
 src/draw/        Brush engine, selections, raster operations
@@ -60,7 +69,7 @@ src/persistence/ IndexedDB (Dexie), reload snapshot, .panelcraft archives, uploa
 src/assets/      Blank project, generated art library (characters, backdrops, effects), demo comics
 src/ui/          Studio shell, workspaces, Cast drawer, Variation Studio, dialogs
 server/          Same-origin AI service (node:sqlite), providers, qualification script
-.kiro/           Steering (domain invariants, rendering, compatibility) and the Studio spec
+.kiro/           Specs (requirements, tasks), steering (domain invariants, rendering, compatibility) and hooks
 ```
 
 Saving: edits autosave after 500 ms, saves run one after another, and Ctrl/Cmd+S reports the real result. When the page is reloaded or closed, the unsaved document is also kept in a synchronous snapshot that is applied on the next open if it builds on the stored version; new artwork is written to IndexedDB as soon as it exists. A reloaded tab returns to the comic it had open.
@@ -75,7 +84,10 @@ Every document change is a validated command that advances the revision by exact
 - [docs/catalog.md](docs/catalog.md): open artwork catalog, sources and licences
 - [docs/demo.md](docs/demo.md): submission demo script
 - [docs/kiro.md](docs/kiro.md): how Kiro was used
+- [docs/hosting-aws.md](docs/hosting-aws.md): hosting on AWS Amplify (and Lightsail for AI), with costs
 
 ## Licences
+
+The code is released under the [MIT License](LICENSE). Catalog artwork keeps its own licence per entry (CC0, CC BY, CC BY-SA or public domain); see [docs/catalog.md](docs/catalog.md).
 
 Built-in character, background, effect and prop art is original PanelCraft artwork, generated as SVG in `src/assets/art/` (style-inspired by webtoons; no existing characters are copied). Fonts: Comic Neue, Bangers and Patrick Hand (SIL Open Font License, see `public/licenses/`).
