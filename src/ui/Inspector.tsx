@@ -148,9 +148,11 @@ function PanelProps({ store, project, panelId, actions }: { store: EditorStore; 
             ))}
           </div>
         </div>
-        <NumberField label="Height" value={panel.height} min={PANEL_HEIGHT_MIN} max={PANEL_HEIGHT_MAX} step={10} onCommit={(height) => store.dispatch({ type: 'setPanel', panelId, patch: { height } })} />
-        <NumberField label="Gap after" value={panel.gap} min={GAP_MIN} max={GAP_MAX} step={4} onCommit={(gap) => store.dispatch({ type: 'setPanel', panelId, patch: { gap } })} />
-        <div className="row">
+        <div className="field-pair">
+          <NumberField label="Height" value={panel.height} min={PANEL_HEIGHT_MIN} max={PANEL_HEIGHT_MAX} step={10} onCommit={(height) => store.dispatch({ type: 'setPanel', panelId, patch: { height } })} />
+          <NumberField label="Gap after" value={panel.gap} min={GAP_MIN} max={GAP_MAX} step={4} onCommit={(gap) => store.dispatch({ type: 'setPanel', panelId, patch: { gap } })} />
+        </div>
+        <div className="panel-actions">
           <button className="btn sm" disabled={r.index === 0} onClick={() => store.dispatch({ type: 'movePanel', panelId, toIndex: r.index - 1 })} aria-label="Move panel earlier">
             ↑ Earlier
           </button>
@@ -166,7 +168,7 @@ function PanelProps({ store, project, panelId, actions }: { store: EditorStore; 
           >
             Duplicate
           </button>
-          <button className="btn sm danger" onClick={() => actions.deletePanel(panelId)}>
+          <button className="btn sm ghost danger panel-delete" onClick={() => actions.deletePanel(panelId)}>
             Delete panel…
           </button>
         </div>
@@ -174,6 +176,7 @@ function PanelProps({ store, project, panelId, actions }: { store: EditorStore; 
       <div className="section">
         <div className="section-title">Cast in this panel</div>
         <div className="stack">
+          {!r.characters.length && !r.props.length && <p className="faint small">Nobody is placed in this panel yet.</p>}
           {r.characters.map((c) => (
             <button key={c.instance.id} className="btn sm" style={{ justifyContent: 'flex-start' }} onClick={() => selectInstanceLayer(store, panelId, c.instance.id)}>
               {c.character.name} · {c.variant?.name ?? c.look.expression}

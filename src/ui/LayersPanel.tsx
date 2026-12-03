@@ -1,4 +1,6 @@
 import {
+  ArrowDown,
+  ArrowUp,
   Box,
   Brush,
   ChevronDown,
@@ -208,8 +210,8 @@ export function LayersPanel({ store, onAddImages }: { store: EditorStore; onAddI
   }
   const canDelete = a && !['character', 'lettering', 'prop', 'background'].includes(a.kind);
   return (
-    <div>
-      <div className="row" style={{ marginBottom: 6 }}>
+    <div className="layers-panel">
+      <div className="layer-add">
         <button className="btn sm" onClick={onAddImages}><ImagePlus size={14} /> Add image layer…</button>
         <button className="btn sm" aria-label="New paint layer" onClick={() => addAbove(paintLayer(newId('ly'), `Paint ${Date.now() % 1000}`))}><Brush size={14} /> New paint layer</button>
       </div>
@@ -246,32 +248,35 @@ export function LayersPanel({ store, onAddImages }: { store: EditorStore; onAddI
         <button className="btn icon sm ghost" title="Duplicate layer" aria-label="Duplicate layer" disabled={!a} onClick={() => a && store.dispatch({ type: 'duplicateLayer', panelId, layerId: a.id })}>
           <Copy size={14} />
         </button>
+        <span className="tool-sep" aria-hidden="true" />
+        <button className="btn icon sm ghost" title="Move layer up (Alt+↑)" aria-label="Move layer up" disabled={!a} onClick={() => a && moveBy(a.id, 1)}>
+          <ArrowUp size={14} />
+        </button>
+        <button className="btn icon sm ghost" title="Move layer down (Alt+↓)" aria-label="Move layer down" disabled={!a} onClick={() => a && moveBy(a.id, -1)}>
+          <ArrowDown size={14} />
+        </button>
+        <span className="spacer" />
+        <button className="btn icon sm ghost danger" title="Delete layer" aria-label="Delete layer" disabled={!canDelete} onClick={() => a && store.dispatch({ type: 'removeLayer', panelId, layerId: a.id })}>
+          <Trash2 size={14} />
+        </button>
+      </div>
+      <div className="layer-convert">
         <button
-          className="btn sm ghost"
+          className="btn sm"
           title="Rasterize a copy of this layer into a new paint layer"
           disabled={!a || rasterizing}
           onClick={() => void makePaintCopy(false)}
         >
           Rasterize
         </button>
-        <button className="btn sm ghost" disabled={rasterizing} title="Copy all visible layers to a new top paint layer"
+        <button className="btn sm" disabled={rasterizing} title="Copy all visible layers to a new top paint layer"
           onClick={() => void makePaintCopy(true)}>Stamp visible</button>
-        <span className="spacer" />
-        <button className="btn icon sm ghost" title="Move layer up (Alt+↑)" aria-label="Move layer up" disabled={!a} onClick={() => a && moveBy(a.id, 1)}>
-          ↑
-        </button>
-        <button className="btn icon sm ghost" title="Move layer down (Alt+↓)" aria-label="Move layer down" disabled={!a} onClick={() => a && moveBy(a.id, -1)}>
-          ↓
-        </button>
-        <button className="btn icon sm ghost danger" title="Delete layer" aria-label="Delete layer" disabled={!canDelete} onClick={() => a && store.dispatch({ type: 'removeLayer', panelId, layerId: a.id })}>
-          <Trash2 size={14} />
-        </button>
+        {a?.kind === 'group' && (
+          <button className="btn sm" onClick={() => store.dispatch({ type: 'ungroupLayer', panelId, layerId: a.id })}>
+            Ungroup
+          </button>
+        )}
       </div>
-      {a?.kind === 'group' && (
-        <button className="btn sm" onClick={() => store.dispatch({ type: 'ungroupLayer', panelId, layerId: a.id })}>
-          Ungroup
-        </button>
-      )}
     </div>
   );
 }

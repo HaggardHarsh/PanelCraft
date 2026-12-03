@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpenText, ChevronDown, CircleHelp, Download, FileUp, Info, Moon, PanelsTopLeft, Plus, Redo2, Sun, SunMoon, Undo2, Users } from 'lucide-react';
+import { ArrowLeft, BookOpenText, ChevronLeft, ChevronRight, CircleHelp, Clapperboard, Download, Ellipsis, FileUp, Images, Info, Maximize2, Minimize2, Moon, PanelsTopLeft, Plus, Redo2, Ruler, Sparkles, Square, Sun, SunMoon, Undo2, Users } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resumePending } from '../ai/runner';
 import { useEditor, type EditorStore, type Workspace } from '../app/store';
@@ -435,45 +435,22 @@ export function Studio({
     <div className="center">
       {workspace === 'draw' ? (
         <div className="canvas-head">
-          <div className="canvas-actions">
-            {workspace === 'draw' && pageInfo && (
+          <div className="canvas-actions canvas-bar">
+            {/* View: which surface you draw on. */}
+            {pageInfo && (
               <div className="view-switch seg" role="group" aria-label="Drawing view">
                 <button aria-label="Draw on Page" aria-pressed={drawView === 'page'} onClick={() => store.set({ drawView: 'page' })}>
-                  <span className="roomy-label">Draw on Page</span>
-                  <span className="compact-label">Page</span>
+                  <PanelsTopLeft size={13} aria-hidden="true" />
+                  Page
                 </button>
                 <button aria-label="Draw Panel by Panel" aria-pressed={drawView === 'panel'} onClick={() => store.set({ drawView: 'panel' })} disabled={!panelId}>
-                  <span className="roomy-label">Draw Panel by Panel</span>
-                  <span className="compact-label">Panel</span>
+                  <Square size={13} aria-hidden="true" />
+                  Panel
                 </button>
-                {pageInfo.layout.pages.length > 1 && (
-                  <>
-                    <button
-                      aria-label="Previous page"
-                      disabled={pageInfo.page === 0}
-                      onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page - 1].slots[0]?.panelId ?? null)}
-                    >
-                      ‹
-                    </button>
-                    <button
-                      aria-label="Next page"
-                      disabled={pageInfo.page >= pageInfo.layout.pages.length - 1}
-                      onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page + 1].slots[0]?.panelId ?? null)}
-                    >
-                      ›
-                    </button>
-                  </>
-                )}
-                {drawView === 'page' && (
-                  <button aria-pressed={inkAcross} onClick={() => setInkAcross(!inkAcross)}>
-                    Ink across panels
-                  </button>
-                )}
-                <AddPageMenu store={store} sceneId={sceneId} />
               </div>
             )}
             {project.output.format === 'vertical' && (
-              <div className="seg" aria-label="Drawing surface">
+              <div className="seg" role="group" aria-label="Drawing surface">
                 <button aria-pressed={!pageMode} onClick={() => setPageMode(false)}>
                   Panel
                 </button>
@@ -482,32 +459,76 @@ export function Studio({
                 </button>
               </div>
             )}
-            <button className="btn sm" disabled={!canGenerate} onClick={openGenerator} title={canGenerate ? undefined : 'Add a page to choose a panel'}>
-              Generate image
-            </button>
-            {panelId && (
-              <button className="btn sm" onClick={() => setDialog({ kind: 'panelSize', panelId })}>
-                Panel size
-              </button>
+            {/* Pages: navigate, add and ink across frames (paged comics only). */}
+            {pageInfo && (
+              <div className="bar-group page-nav" role="group" aria-label="Pages">
+                <button
+                  className="btn icon sm ghost"
+                  aria-label="Previous page"
+                  title="Previous page"
+                  disabled={pageInfo.page === 0}
+                  onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page - 1].slots[0]?.panelId ?? null)}
+                >
+                  <ChevronLeft size={15} />
+                </button>
+                <span className="page-count" title={pageInfo.layout.reading === 'rtl' ? 'Pages read right to left' : 'Pages read left to right'}>
+                  Page {pageInfo.page + 1}/{pageInfo.layout.pages.length}
+                </span>
+                <button
+                  className="btn icon sm ghost"
+                  aria-label="Next page"
+                  title="Next page"
+                  disabled={pageInfo.page >= pageInfo.layout.pages.length - 1}
+                  onClick={() => store.selectPanel(pageInfo.layout.pages[pageInfo.page + 1].slots[0]?.panelId ?? null)}
+                >
+                  <ChevronRight size={15} />
+                </button>
+                <AddPageMenu store={store} sceneId={sceneId} />
+                {drawView === 'page' && (
+                  <button
+                    className="btn sm"
+                    aria-pressed={inkAcross}
+                    title={inkAcross ? 'Ink crosses frame edges. Turn off to keep brush and eraser inside the selected frame.' : 'Brush and eraser stay inside the selected frame. Turn on to ink across frame edges.'}
+                    onClick={() => setInkAcross(!inkAcross)}
+                  >
+                    Ink across panels
+                  </button>
+                )}
+              </div>
             )}
+            <span className="spacer" />
+            {/* Panel actions, then the canvas-only mode. */}
+            <div className="bar-group" role="group" aria-label="Panel actions">
+              {panelId && (
+                <button className="btn sm" onClick={() => setDialog({ kind: 'panelSize', panelId })}>
+                  <Ruler size={13} aria-hidden="true" /> Panel size
+                </button>
+              )}
+              <button className="btn sm" disabled={!canGenerate} onClick={openGenerator} title={canGenerate ? undefined : 'Add a page to choose a panel'}>
+                <Sparkles size={13} aria-hidden="true" /> Generate image
+              </button>
+            </div>
+            <span className="bar-sep" aria-hidden="true" />
             <button
-              className="btn sm focus-toggle"
+              className="btn sm ghost focus-toggle"
               aria-label="Focus canvas"
-              title="Focus canvas"
+              title="Hide the side panels (Focus canvas)"
               aria-pressed={focusCanvas}
               onClick={() => {
                 setSheet(null);
                 setFocusCanvas(!focusCanvas);
               }}
             >
-              <span className="roomy-label">Focus canvas</span>
+              {focusCanvas ? <Minimize2 size={14} aria-hidden="true" /> : <Maximize2 size={14} aria-hidden="true" />}
               <span className="compact-label">Focus</span>
             </button>
           </div>
           <OptionsBar store={store} onSelectionAction={onSelectionAction} />
         </div>
       ) : (
-        <div className="canvas-actions">
+        <div className="canvas-actions canvas-bar">
+          <span className="bar-title">Panel preview</span>
+          <span className="spacer" />
           <button className="btn sm" disabled={!panelId} onClick={() => store.set({ workspace: 'draw', drawView: 'panel' })}>
             Draw this panel
           </button>
@@ -648,8 +669,8 @@ export function Studio({
             />
             <div className="editor-actions">
               {workspace === 'draw' && (
-                <button className="library-launch" onClick={() => setDialog({ kind: 'catalog', keepOpen: true })}>
-                  Library
+                <button className="library-launch" title="Backgrounds, cast, props and effects" onClick={() => setDialog({ kind: 'catalog', keepOpen: true })}>
+                  <Images size={14} aria-hidden="true" /> Library
                 </button>
               )}
               <Menu label="Insert" icon={<Plus size={14} />}>
@@ -722,7 +743,7 @@ export function Studio({
                   </>
                 )}
               </Menu>
-              <Menu label="More" icon={<ChevronDown size={13} />}>
+              <Menu label="More" icon={<Ellipsis size={14} />}>
                 {(close) => (
                   <>
                     <button role="menuitem" onClick={() => (close(), setDialog({ kind: 'continuity' }))}>
@@ -828,12 +849,14 @@ export function Studio({
             <Toolbar store={store} />
             <aside className="dock" aria-label="Cast and script">
               <div className="dock-tabs" role="tablist">
-                <button role="tab" aria-selected={leftTab === 'panel'} onClick={() => setLeftTab('panel')}>Direct panel</button>
+                <button role="tab" aria-selected={leftTab === 'panel'} onClick={() => setLeftTab('panel')}>
+                  <Clapperboard size={13} aria-hidden="true" /> Direct panel
+                </button>
                 <button role="tab" aria-selected={leftTab === 'cast'} onClick={() => setLeftTab('cast')}>
-                  <Users size={13} /> Cast
+                  <Users size={13} aria-hidden="true" /> Cast
                 </button>
                 <button role="tab" aria-selected={leftTab === 'script'} onClick={() => setLeftTab('script')}>
-                  <BookOpenText size={13} /> Script
+                  <BookOpenText size={13} aria-hidden="true" /> Script
                 </button>
               </div>
               <div className="dock-body">
@@ -875,8 +898,12 @@ export function Studio({
           ) : (
             <span>{project.scenes[sceneId]?.title}</span>
           )}
-          <span>Zoom {zoom === 'fit' ? 'fit' : `${Math.round(zoom * 100)}%`}</span>
-
+          {pageInfo && (
+            <span>
+              Page {pageInfo.page + 1} of {pageInfo.layout.pages.length} · reads {pageInfo.layout.reading === 'rtl' ? 'right to left' : 'left to right'}
+            </span>
+          )}
+          {workspace === 'draw' && <span>Zoom {zoom === 'fit' ? 'fit' : `${Math.round(zoom * 100)}%`}</span>}
           <span>
             {Object.keys(project.characters).length} characters · {Object.keys(project.variants).length} variants
           </span>

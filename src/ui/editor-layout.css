@@ -1,0 +1,190 @@
+/*
+ * Editor layout: one consistent rhythm for every bar and dock section.
+ * Loaded last, so these rules are the final word on the editor chrome.
+ *
+ *   Header    document (title, save, undo/redo, File, Help)
+ *             workspace tabs | Library · Insert · More          Continuity
+ *   Canvas    [View] [Pages]                      [Panel actions] | Focus
+ *             Tool name · tool options · hint     [Selection and view]
+ *   Docks     titled sections in a fixed order, actions in grouped rows
+ */
+
+:root {
+  --bar-h: 40px;
+  --bar-gap: 8px;
+  --control-h: 26px;
+}
+
+/* ---------- Header ---------- */
+.editor-actions .menu > button { flex-direction: row; }
+.editor-actions > button,
+.editor-actions .menu > button { height: 30px; border-radius: 6px; }
+.editor-actions svg,
+.editor-document .menu > button svg { color: var(--faint); }
+
+/* ---------- Canvas header: one aligned bar ---------- */
+.canvas-head { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+.canvas-actions.canvas-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px var(--bar-gap);
+  min-height: var(--bar-h);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--chrome);
+}
+.canvas-bar .focus-toggle { width: var(--control-h); padding: 0; justify-content: center; }
+.canvas-bar > * { flex: 0 0 auto; }
+.canvas-bar > .spacer { flex: 1 1 auto; min-width: 8px; }
+.canvas-bar .bar-title { font-size: 12px; font-weight: 600; color: var(--muted); }
+.canvas-bar .btn.sm,
+.canvas-bar .seg button,
+.canvas-bar select { height: var(--control-h); }
+.canvas-bar .btn.icon.sm { width: var(--control-h); }
+.canvas-bar .btn svg { color: currentColor; opacity: 0.8; }
+.canvas-bar .seg button { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; }
+.canvas-bar .view-switch { position: static; box-shadow: none; flex-wrap: nowrap; }
+
+/* Groups read as units: tight inside, a hairline between them. */
+.bar-group { display: inline-flex; align-items: center; gap: 4px; }
+.canvas-bar .bar-group + .bar-group,
+.canvas-bar .seg + .bar-group { padding-left: var(--bar-gap); border-left: 1px solid var(--line-soft); }
+.bar-sep { width: 1px; height: 18px; background: var(--line); }
+
+.page-nav .page-count {
+  padding-inline: 2px;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  cursor: default;
+}
+.page-nav select { width: 118px; font-size: 12px; padding-block: 0; }
+
+/* ---------- Tool options bar ---------- */
+.canvas-head .optionsbar {
+  min-height: 36px;
+  padding: 4px 10px;
+  gap: var(--bar-gap);
+  border-bottom: 0;
+  /* One 40px row for every tool at common widths, so switching tools does not move the canvas. */
+  flex-wrap: wrap;
+  row-gap: 4px;
+  min-height: 40px;
+}
+.optionsbar > * { flex: 0 0 auto; }
+.optionsbar > .spacer { flex: 1 1 auto; }
+.optionsbar .tool-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: var(--bar-gap);
+  border-right: 1px solid var(--line-soft);
+  font-weight: 600;
+  color: var(--text);
+}
+.optionsbar .tool-name svg { width: 14px; height: 14px; color: var(--accent); }
+.optionsbar .desktop-tool-hint,
+.optionsbar > .faint {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.optionsbar .view-options { gap: 6px; }
+.optionsbar label > select { max-width: 120px; }
+.canvas-head { container-type: inline-size; }
+@container (max-width: 900px) {
+  .optionsbar .tool-name { font-size: 0; gap: 0; }
+  .optionsbar .tool-name svg { width: 16px; height: 16px; }
+  .optionsbar input[type='range'] { width: 56px; }
+  .canvas-head .optionsbar { gap: 5px; padding-inline: 6px; }
+  .optionsbar .view-options { gap: 4px; }
+  .optionsbar select[aria-label='Zoom'] { width: 68px !important; }
+}
+.optionsbar select,
+.optionsbar .btn.sm { height: var(--control-h); }
+
+/* ---------- Docks ---------- */
+.dock-tabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 5px;
+  padding: 9px 4px;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock-tabs button svg { flex: 0 0 auto; opacity: 0.85; }
+
+.dock-body > .section-title:first-child,
+.section-title {
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.section { padding: 12px 0; }
+
+/* Layers: add actions, list, structure toolbar, conversions. */
+.layers-panel { display: flex; flex-direction: column; gap: 8px; }
+.layer-add,
+.layer-convert { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.layer-add .btn,
+.layer-convert .btn { justify-content: center; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layers-panel .layers {
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 3px;
+  min-height: 34px;
+  background: var(--panel-2);
+}
+.layers-panel .layer-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.layers-panel .layer-tools .btn.icon.sm { width: 28px; height: 28px; }
+.layer-tools .tool-sep { width: 1px; height: 16px; margin-inline: 4px; background: var(--line); }
+
+/* Panel properties: sizes side by side, then actions with delete last. */
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+.dock-body .field-pair .field { grid-template-columns: minmax(0, 1fr); gap: 3px; margin: 0; }
+.field-pair .field input[type='number'] { width: 100%; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.panel-actions .panel-delete { margin-left: auto; }
+.section .stack > p.faint { margin: 0 0 4px; }
+
+/* ---------- Status bar ---------- */
+.statusbar { gap: 0; min-height: 24px; }
+.statusbar > span:not(.spacer) + span:not(.spacer)::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin-inline: 10px;
+  vertical-align: -1px;
+  background: var(--line);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 680px) {
+  .canvas-actions.canvas-bar { gap: 4px; padding: 3px 5px; }
+  .canvas-bar .bar-group + .bar-group,
+  .canvas-bar .seg + .bar-group { padding-left: 4px; }
+  .canvas-bar .bar-sep,
+  .canvas-bar .btn svg,
+  .canvas-bar .seg svg { display: none; }
+  .canvas-bar .btn.icon svg { display: inline; }
+  .canvas-bar .focus-toggle { width: auto; padding: 0 7px; }
+  .page-nav .page-count { min-width: 0; }
+  .optionsbar .tool-name { display: none; }
+}

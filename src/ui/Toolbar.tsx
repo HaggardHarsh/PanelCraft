@@ -120,8 +120,14 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
   const setB = (patch: Partial<typeof b>) => store.setTool({ brush: { ...b, ...patch }, presetId: null });
   const presets = [...BRUSH_PRESETS, ...loadUserPresets()];
   const raster = panelId ? rasterSize(project, project.panels[panelId]) : null;
+  const meta = TOOL_LIST.find((x) => x.id === t);
   return (
     <div className="optionsbar" role="toolbar" aria-label="Tool options">
+      {meta && (
+        <span className="tool-name" title={`${meta.label} (${meta.key.toUpperCase()})`}>
+          {ICONS[t]} {meta.label}
+        </span>
+      )}
       {(t === 'warp' || t === 'smudge') && <>
         <label>Size <NumberField compact label="Retouch diameter" min={2} max={200} value={tool.retouchSize}
           onCommit={retouchSize => store.setTool({ retouchSize })} /> px</label>
@@ -274,10 +280,10 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
         </div>
       )}
       {t === 'balloon' && <span className="faint">Drag from a balloon to place its tail tip.</span>}
-      {t === 'move' && <><span className="faint desktop-tool-hint">Drag to move. Drag a selection corner to resize. Shift-click to multi-select. Arrow keys nudge.</span><span className="touch-tool-hint">Tap to select. Drag to move or drag a selection corner to resize.</span></>}
+      {t === 'move' && <><span className="faint desktop-tool-hint" title="Drag to move. Drag a selection corner to resize. Shift-click to multi-select. Arrow keys nudge.">Drag to move · corners resize · Shift-click multi-selects · arrows nudge</span><span className="touch-tool-hint">Tap to select. Drag to move or drag a selection corner to resize.</span></>}
       <span className="spacer" />
       {panelId && raster && (
-        <>
+        <div className="bar-group view-options" role="group" aria-label="Selection and view">
           {sel?.bounds && (
             <>
               <span className="chip accent">
@@ -329,7 +335,7 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
             ))}
             {zoom !== 'fit' && ![0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8].includes(zoom) && <option value={zoom}>{Math.round(zoom * 100)}%</option>}
           </select>
-        </>
+        </div>
       )}
     </div>
   );

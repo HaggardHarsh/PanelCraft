@@ -714,13 +714,6 @@
   .canvas-head .canvas-actions {
     padding: 3px 5px;
   }
-  .page-viewport .viewport-badge {
-    width: max-content;
-    max-width: 100%;
-    bottom: 2px;
-    pointer-events: none;
-    font-size: 11px;
-  }
   .credits-disclosure {
     padding: 6px;
   }

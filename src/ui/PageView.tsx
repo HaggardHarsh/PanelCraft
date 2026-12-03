@@ -196,7 +196,7 @@ export function PageView({ store, renderer, layout, pageIndex, inking }: { inkin
   const r = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x, y: b.y, width: b.w, height: b.h });
 
   return (
-    <div ref={hostRef} className="viewport page-viewport" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(e) => void onUp(e)} role="application" aria-label={`Page ${pageIndex + 1} of ${layout.pages.length}. Tool: ${tool.tool}`} style={{ cursor: tool.tool === 'brush' || tool.tool === 'eraser' ? 'crosshair' : 'default' }}>
+    <div ref={hostRef} className="viewport page-viewport" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(e) => void onUp(e)} role="application" aria-label={`Page ${pageIndex + 1} of ${layout.pages.length}, read ${layout.reading === 'rtl' ? 'right to left' : 'left to right'}. Tool: ${tool.tool}`} style={{ cursor: tool.tool === 'brush' || tool.tool === 'eraser' ? 'crosshair' : 'default' }}>
       <div className="canvas-frame" style={{ width: cssW, height: cssH }}>
         <canvas ref={baseRef} className="canvas-base page-base" style={{ width: cssW, height: cssH }} aria-hidden="true" />
         <canvas ref={liveRef} className="canvas-live" style={{ width: cssW, height: cssH }} aria-hidden="true" />
@@ -209,9 +209,6 @@ export function PageView({ store, renderer, layout, pageIndex, inking }: { inkin
             <FrameMark key={slot.id} slot={slot} g={g} n={i + 1} active={slot.panelId === panelId} dpr={dpr} selected={!!selection && slot.panelId === panelId} />
           ))}
         </svg>
-      </div>
-      <div className="viewport-badge">
-        <span className="roomy-label">Draw on Page · </span>{layout.reading === 'rtl' ? 'read right to left' : 'read left to right'} · page {pageIndex + 1}/{layout.pages.length}<span className="roomy-label"> · {inking ? "ink crosses frame edges" : "brush and eraser stay in the selected frame"}</span>
       </div>
     </div>
   );

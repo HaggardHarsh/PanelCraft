@@ -15,6 +15,7 @@ import patrick from '@fontsource/patrick-hand/files/patrick-hand-latin-400-norma
 import './ui/styles.css';
 import './ui/studio-design.css';
 import './ui/home.css';
+import './ui/editor-layout.css';
 import { App } from './app/App';
 import { registerWorkerFont } from './render/service';
 
