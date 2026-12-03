@@ -30,7 +30,33 @@ npm run start:ai                 # builds, then serves app + AI on http://localh
 
 AI is optional. Without the service, writing, drawing, lettering, the catalog and publishing all work, and the AI features say they are not set up. To put it online, see [docs/hosting-aws.md](docs/hosting-aws.md) (AWS Amplify, with an optional Lightsail container for AI).
 
-Requires Node 22 (`.nvmrc`). Authoring targets desktop Chrome and Edge with mouse and pen input; the reader works on phones. Light and dark themes follow the system and can be switched from the menu bar.
+### Trying the AI features with your own key
+
+The hosted demo runs without AI. To try **Adapt a novel excerpt** and **Script suggestions**, run PanelCraft locally with any OpenAI-compatible text API (OpenAI, Nebius Token Factory, OpenRouter, Together and others):
+
+1. Install Node 22.18 or later, then:
+   ```bash
+   git clone https://github.com/HaggardHarsh/PanelCraft.git
+   cd PanelCraft
+   npm install
+   cp .env.example .env
+   ```
+2. Edit `.env`:
+   ```bash
+   AI_SECRET=any-long-random-text        # e.g. output of: openssl rand -hex 32
+   AI_TEXT_PROVIDER=openai               # means "OpenAI-compatible", not only OpenAI
+   AI_TEXT_API_KEY=your-key
+   AI_TEXT_MODEL=gpt-5-mini              # or your provider's model name
+   # AI_TEXT_BASE_URL=https://api.openai.com/v1   # change for other providers
+   AI_IMAGE_PROVIDER=none                # text features only
+   ```
+   For example, Nebius uses `AI_TEXT_BASE_URL=https://api.tokenfactory.nebius.com/v1` and `AI_TEXT_MODEL=openai/gpt-oss-120b` (the setup this project was tested with).
+3. Check the provider once: `npm run ai:smoke`. It sends a few short test requests and turns on each feature that passes. Features stay off until this has passed, so a misconfigured key never produces broken results.
+4. Start it: `npm run start:ai`, then open http://localhost:8787. In the editor, use **Insert → Adapt a novel excerpt** or **Insert → Script suggestions (AI)**.
+
+The key stays in `.env` on your machine and only the local server uses it; the browser never sees it. Spending stops at `AI_DAILY_CAP_CENTS` and `AI_LIFETIME_CAP_CENTS` in `.env` ($5 and $20 by default). Details: [docs/ai-service.md](docs/ai-service.md).
+
+Requires Node 22.18 or later (`.nvmrc`); the AI service runs its TypeScript directly with Node's built-in type stripping and SQLite. Authoring targets desktop Chrome and Edge with mouse and pen input; the reader works on phones. Light and dark themes follow the system and can be switched from the menu bar.
 
 | Command | |
 |---|---|
