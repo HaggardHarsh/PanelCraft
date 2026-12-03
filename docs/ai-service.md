@@ -89,4 +89,12 @@ The checks are heuristics. A successful request does not prove character consist
 
 ### Status of this build
 
-The test provider passes the transport, masking and transparency checks. As expected, it does **not** pass the character evaluation, because it is a deterministic placeholder and not a model. No live provider credentials were available during this build, so no real model has been qualified yet. Until `ai:smoke` and `ai:approve` pass on your deployment, the app reports character variation as unavailable, and manual drawing and the library keep working.
+Qualified providers (December 2026):
+
+| Provider | Models | Result |
+|---|---|---|
+| **Meta Model API** (`https://api.meta.ai/v1`) | `muse-spark-1.3` text, `muse-image-1.0` images | All five features pass: adaptation, suggestions, generation, masked edit, and the character evaluation set (running, seated and profile poses kept glasses, scarf and coat). Images come back opaque (no transparent background), and edits at the model's own resolution in the source's aspect ratio; PanelCraft scales them and keeps source pixels outside the mask. Meta does not accept the `background` or `mask` fields, so the service drops them and retries. About 10–20 s per image, $0.01 per image. |
+| **Nebius Token Factory** (`https://api.tokenfactory.nebius.com/v1`) | `openai/gpt-oss-120b` text | Text features pass. The account offers no image model, so image features report that image generation is not available from the provider. |
+| Test provider | deterministic placeholder | Passes transport, masking and transparency checks; not a model. |
+
+On a deployment where `ai:smoke` has not passed, the app reports the AI features as unavailable, and manual drawing and the library keep working.

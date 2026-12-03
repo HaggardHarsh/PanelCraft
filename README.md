@@ -54,12 +54,13 @@ The hosted demo runs without AI. To try the AI features, run PanelCraft locally 
    AI_SECRET=any-long-random-text        # e.g. output of: openssl rand -hex 32
    AI_API_KEY=your-key
    ```
-   For another provider, also set its endpoint and model names, for example:
+   For another provider, also set its endpoint and model names. Meta Model API is tested with every feature:
    ```bash
-   AI_BASE_URL=https://openrouter.ai/api/v1
-   AI_TEXT_MODEL=provider/text-model-name
-   AI_IMAGE_MODEL=provider/image-model-name
+   AI_BASE_URL=https://api.meta.ai/v1
+   AI_TEXT_MODEL=muse-spark-1.3
+   AI_IMAGE_MODEL=muse-image-1.0
    ```
+   Other providers work the same way, e.g. `AI_BASE_URL=https://openrouter.ai/api/v1` with that provider's model names.
    If images come from a different provider than text, set `AI_IMAGE_BASE_URL` and `AI_IMAGE_API_KEY` as well.
 3. Check the provider once: `npm run ai:smoke`. It sends a few short test requests (text, one generated image, one masked edit, three character poses) and ends with a list of which features are **ON** for your key. Every feature that passes is switched on, including character variations; a feature that fails stays off, so a misconfigured key never produces broken results. If your key or provider has no image model, the image features show **OFF** with the message *"Image generation is not available from your AI provider"*, and the app shows the same message in its image dialogs; the text features still work.
 4. Start it: `npm run start:ai`, then open http://localhost:8787. In the editor: **Insert → Adapt a novel excerpt**, **Insert → Script suggestions (AI)**, **Generate image** above the canvas, **Revise artwork…** on a selected image, and **New variation…** on a character in the Cast panel.

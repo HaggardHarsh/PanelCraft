@@ -154,8 +154,12 @@ async function main() {
       const excerpt = 'Mira reached the hilltop at dusk. “You came back,” she whispered. Jun looked away. “I never left.”';
       const result = await provider.adapt({ operation: 'novel.adapt', excerpt, cast: [] }, signal);
       const lines = result.panels.flatMap(panel => panel.dialogue);
-      if (!lines.some(line => line.speaker === 'Mira' && line.text.includes('You came back')) ||
-          !lines.some(line => line.speaker === 'Jun' && line.text.includes('I never left'))) throw new Error('The speaker or dialogue fidelity check failed.');
+      // Both quotes must come back verbatim. "You came back" has a dialogue tag, so Mira must be named;
+      // "I never left" has none, so a blank speaker (author picks it in review) is as valid as Jun.
+      // A wrong speaker fails.
+      const first = lines.find(line => line.text.includes('You came back'));
+      const second = lines.find(line => line.text.includes('I never left'));
+      if (!first || first.speaker !== 'Mira' || !second || !['Jun', ''].includes(second.speaker)) throw new Error('The speaker or dialogue fidelity check failed.');
       results['novel.adapt'] = { ok: true, note: 'Verified prose adaptation and speaker attribution.' };
     } catch (e) {
       results['novel.adapt'] = { ok: false, note: (e as Error).message.slice(0, 300) };
@@ -204,11 +208,17 @@ async function main() {
         outsideChanged = 0,
         inside = 0,
         insideChanged = 0;
-      if (out && out.width === 512 && out.height === 1024)
+      // Providers may return the edit at their own resolution; compare at the same aspect ratio
+      // (PanelCraft scales the result to the source when compositing).
+      const sameShape = !!out && Math.abs(out.width / out.height - 512 / 1024) < 0.02;
+      const ch = out ? out.data.length / (out.width * out.height) : 4;
+      if (out && sameShape)
         for (let y = 0; y < 1024; y += 2)
           for (let x = 0; x < 512; x += 2) {
             const i = (y * 512 + x) * 4;
-            const d = Math.abs(out.data[i] - ref.data[i]) + Math.abs(out.data[i + 1] - ref.data[i + 1]) + Math.abs(out.data[i + 2] - ref.data[i + 2]) + Math.abs(out.data[i + 3] - ref.data[i + 3]);
+            const o = (Math.min(out.height - 1, Math.floor((y * out.height) / 1024)) * out.width + Math.min(out.width - 1, Math.floor((x * out.width) / 512))) * ch;
+            const oa = ch === 4 ? out.data[o + 3] : 255;
+            const d = Math.abs(out.data[o] - ref.data[i]) + Math.abs(out.data[o + 1] - ref.data[i + 1]) + Math.abs(out.data[o + 2] - ref.data[i + 2]) + Math.abs(oa - ref.data[i + 3]);
             const inMask = mask.data[i + 3] < 128;
             if (inMask) {
               inside++;
@@ -221,7 +231,7 @@ async function main() {
       const leak = outside ? outsideChanged / outside : 1;
       const changed = inside ? insideChanged / inside : 0;
       maskOk = changed > 0.05;
-      checks.push({ name: 'masked edit: change inside mask', ok: maskOk, detail: `${Math.round(changed * 100)}% of masked pixels changed${out ? '' : ' (result was not a same-size PNG; PanelCraft composites the patch client-side anyway)'}`, file: save('masked-edit', r) });
+      checks.push({ name: 'masked edit: change inside mask', ok: maskOk, detail: `${Math.round(changed * 100)}% of masked pixels changed${out ? (sameShape ? (out.width === 512 ? '' : ` (provider returned ${out.width}×${out.height}; compared after scaling)`) : ` (provider returned a different shape, ${out.width}×${out.height})`) : ' (result was not a readable PNG)'}`, file: save('masked-edit', r) });
       checks.push({ name: 'masked edit: outside the mask (raw provider output)', ok: true, detail: `${Math.round(leak * 100)}% of pixels outside the mask changed in the raw output. PanelCraft keeps source pixels outside the mask by compositing.` });
       results['image.edit'] = { ok: maskOk, note: maskOk ? `Verified masked edits with ${r.model}.` : 'The masked area did not change.', mask: maskOk, transparent: validateImage(r.bytes).hasAlpha };
     } catch (e) {
