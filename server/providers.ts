@@ -15,6 +15,8 @@ export interface ImageResult {
   height: number;
   model: string;
   note?: string;
+  /** Further alternatives from the same request (same model and prompt). */
+  alternates?: { bytes: Buffer; mime: string; width: number; height: number }[];
 }
 export interface TextResult {
   suggestions: ScriptSuggestion[];
@@ -200,7 +202,8 @@ export function openAiProvider(cfg: Config): Provider {
     p.image = async (req, signal) => {
       let url: string;
       let body: Record<string, unknown>;
-      const common = { model: imgCfg.model, n: 1, output_format: 'png', background: req.background, size: imgCfg.size };
+      const n = Math.max(1, Math.min(4, req.candidates ?? 1));
+      const common = { model: imgCfg.model, n, output_format: 'png', background: req.background, size: imgCfg.size };
       if (req.operation === 'image.generate') {
         url = `${imgCfg.baseUrl}/images/generations`;
         body = { ...common, prompt: req.prompt, size: req.size || imgCfg.size };
@@ -216,30 +219,53 @@ export function openAiProvider(cfg: Config): Provider {
           ...(req.mask ? { mask: { image_url: req.mask.dataUrl } } : {}),
         };
       }
+      // Meta's image models reason and may call tools by default, which makes multi-image edits slow enough to
+      // drop the connection. Ask for low reasoning and no tools; both are optional and dropped if rejected.
+      const isMeta = /(^|\.)meta\.ai(\/|:|$)/.test(new URL(imgCfg.baseUrl).host + '/');
+      if (isMeta) Object.assign(body, { reasoning_strength: 'low', tool_enablement: { enable_image_search: false, enable_web_search: false, enable_shell: false } });
       // OpenAI-compatible providers differ in optional fields (e.g. Meta rejects `background` and `mask`).
       // A 400 that names an unsupported field is a validation error before any generation (not billed),
       // so drop that field and resend. Masking is still enforced by client-side compositing.
-      const optional = new Set(['background', 'mask', 'output_format', 'size']);
-      let res = await call(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${imgCfg.apiKey}` }, body: JSON.stringify(body) }, cfg.providerTimeoutMs, signal);
-      for (let tries = 0; res.status === 400 && tries < optional.size; tries++) {
-        const err = (await res.clone().json().catch(() => null)) as { error?: { param?: string; message?: string } } | null;
-        const param = err?.error?.param ?? /`(\w+)`/.exec(err?.error?.message ?? '')?.[1];
-        if (!param || !optional.has(param) || !(param in body) || !/unknown|not (a )?supported|unsupported/i.test(err?.error?.message ?? '')) break;
-        delete body[param];
-        res = await call(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${imgCfg.apiKey}` }, body: JSON.stringify(body) }, cfg.providerTimeoutMs, signal);
-      }
-      if (!res.ok) {
-        const msg = await readError(res);
-        if ([400, 401, 403, 404, 413, 415, 422, 429].includes(res.status)) throw new NotBilledError(msg);
-        throw new AmbiguousError(msg);
-      }
-      const out = (await res.json()) as { data?: { b64_json?: string }[]; background?: string };
-      const b64 = out.data?.[0]?.b64_json;
-      if (!b64) throw new AmbiguousError('The provider answered without an image.');
-      const bytes = Buffer.from(b64, 'base64');
-      const info = validateImage(bytes);
-      const note = req.background === 'transparent' && !info.hasAlpha ? 'Provider returned an opaque background; mask it out before approving.' : undefined;
-      return { bytes, mime: info.mime, width: info.width, height: info.height, model: imgCfg.model, note };
+      const optional = new Set(['background', 'mask', 'output_format', 'size', 'n', 'reasoning_strength', 'tool_enablement']);
+      const send = async (b: Record<string, unknown>): Promise<string[]> => {
+        const post = () => call(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${imgCfg.apiKey}` }, body: JSON.stringify(b) }, cfg.providerTimeoutMs, signal);
+        let res = await post();
+        for (let tries = 0; res.status === 400 && tries < optional.size; tries++) {
+          const err = (await res.clone().json().catch(() => null)) as { error?: { param?: string; message?: string } } | null;
+          const param = err?.error?.param ?? /`(\w+)`/.exec(err?.error?.message ?? '')?.[1];
+          if (!param || !optional.has(param) || !(param in b) || !/unknown|not (a )?supported|unsupported/i.test(err?.error?.message ?? '')) break;
+          delete b[param];
+          res = await post();
+        }
+        if (!res.ok) {
+          const msg = await readError(res);
+          if ([400, 401, 403, 404, 413, 415, 422, 429].includes(res.status)) throw new NotBilledError(msg);
+          throw new AmbiguousError(msg);
+        }
+        const out = (await res.json()) as { data?: { b64_json?: string }[] };
+        return (out.data ?? []).map((d) => d.b64_json).filter((x): x is string => !!x);
+      };
+      let all: string[];
+      if (isMeta && n > 1 && req.operation !== 'image.generate') {
+        // Meta edits with n>1 run long; parallel single-image requests finish in the time of one.
+        const settled = await Promise.allSettled(Array.from({ length: n }, () => send({ ...body, n: 1 })));
+        all = settled.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+        if (!all.length) throw (settled[0] as PromiseRejectedResult).reason;
+      } else all = await send(body);
+      if (!all.length) throw new AmbiguousError('The provider answered without an image.');
+      // Every returned image is validated; an invalid alternative is dropped rather than failing the job.
+      const images = all.flatMap((b64, i) => {
+        const bytes = Buffer.from(b64, 'base64');
+        try {
+          return [{ bytes, ...validateImage(bytes) }];
+        } catch (e) {
+          if (i === 0) throw e;
+          return [];
+        }
+      });
+      const [first, ...rest] = images;
+      const note = req.background === 'transparent' && !first.hasAlpha ? 'Opaque background' : undefined;
+      return { bytes: first.bytes, mime: first.mime, width: first.width, height: first.height, model: imgCfg.model, note, alternates: rest.map((r) => ({ bytes: r.bytes, mime: r.mime, width: r.width, height: r.height })) };
     };
   return p;
 }
@@ -355,7 +381,14 @@ export function testProvider(): Provider {
       }
       // Test hook: prompts containing OPAQUE-TEST get an opaque background, to exercise the review's background removal.
       if (req.prompt.includes('OPAQUE-TEST')) for (let i = 0; i < out.length; i += 4) if (out[i + 3] === 0) out.set([240, 240, 235, 255], i);
-      return { bytes: encodePng(W, H, out), mime: 'image/png', width: W, height: H, model: 'deterministic-test', note: 'Test provider: deterministic placeholder, not AI.' };
+      // Alternatives: the same drawing with a shifted hue, so the picker shows distinct images.
+      const alternates = Array.from({ length: Math.max(0, Math.min(3, (req.candidates ?? 1) - 1)) }, (_, k) => {
+        const alt = new Uint8Array(out);
+        for (let i = 0; i < alt.length; i += 4)
+          if (alt[i + 3] > 0 && !(alt[i] === 240 && alt[i + 1] === 240)) [alt[i], alt[i + 1], alt[i + 2]] = k ? [alt[i + 2], alt[i], alt[i + 1]] : [alt[i + 1], alt[i + 2], alt[i]];
+        return { bytes: encodePng(W, H, alt), mime: 'image/png', width: W, height: H };
+      });
+      return { bytes: encodePng(W, H, out), mime: 'image/png', width: W, height: H, model: 'deterministic-test', note: 'Test provider: deterministic placeholder, not AI.', alternates };
     },
   };
 }

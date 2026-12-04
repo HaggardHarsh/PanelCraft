@@ -43,9 +43,11 @@ export interface LabelledImage {
 export type JobRequest =
   | { operation: 'novel.adapt'; excerpt: string; cast: string[] }
   | { operation: 'script.suggest'; instruction: string; excerpt: string }
-  | { operation: 'image.generate'; prompt: string; size: string; background: 'transparent' | 'opaque' }
-  | { operation: 'image.edit'; prompt: string; image: LabelledImage; mask: LabelledImage | null; background: 'transparent' | 'opaque' }
-  | { operation: 'character.variation'; prompt: string; references: LabelledImage[]; poseGuide: LabelledImage | null; source: LabelledImage | null; mask: LabelledImage | null; background: 'transparent' | 'opaque' };
+  | { operation: 'image.generate'; prompt: string; size: string; background: 'transparent' | 'opaque'; candidates?: number }
+  | { operation: 'image.edit'; prompt: string; image: LabelledImage; mask: LabelledImage | null; background: 'transparent' | 'opaque'; candidates?: number }
+  | { operation: 'character.variation'; prompt: string; references: LabelledImage[]; poseGuide: LabelledImage | null; source: LabelledImage | null; mask: LabelledImage | null; background: 'transparent' | 'opaque'; candidates?: number };
+/** Image requests ask for this many alternatives by default; the author picks one. */
+export const IMAGE_CANDIDATES = 3;
 
 export const OPERATION_KIND: Record<JobRequest['operation'], AiKind> = {
   'novel.adapt': 'text',
@@ -65,7 +67,7 @@ export interface JobView {
   expiresAt: string;
   error: string | null;
   /** Set when status is succeeded. Image results are fetched from /result. */
-  result: { kind: 'storyboard'; panels: StoryPanel[]; model: string } | { kind: 'image'; mime: string; width: number; height: number; model: string; capabilityNote?: string } | { kind: 'text'; suggestions: ScriptSuggestion[]; model: string } | null;
+  result: { kind: 'storyboard'; panels: StoryPanel[]; model: string } | { kind: 'image'; mime: string; width: number; height: number; model: string; capabilityNote?: string; /** Alternatives returned (fetch each with result(id, index)). */ count?: number } | { kind: 'text'; suggestions: ScriptSuggestion[]; model: string } | null;
   /** True when a failure happened after the provider may have billed; the job is never retried automatically. */
   ambiguous?: boolean;
 }

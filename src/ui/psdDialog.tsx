@@ -123,7 +123,6 @@ export function PsdDialog({ store, renderer, chapterId, onClose }: {
             </div>
           ))}
           {chapterId && !layouts.length && <p className="faint small">For page-sized PSDs, create a layout in Print pages &amp; PDF.</p>}
-          {!chapterId && <p className="faint small">See docs/psd-compatibility.md for what was verified in an independent reader.</p>}
         </div>
         {!chapterId && <div className="card stack">
           <h3>Import</h3>

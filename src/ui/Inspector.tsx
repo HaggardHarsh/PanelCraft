@@ -389,7 +389,6 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
           <label htmlFor="img-flip">Flip</label>
           <input id="img-flip" type="checkbox" checked={layer.flipX} onChange={(e) => up({ flipX: e.target.checked })} />
         </div>
-        <p className="faint small">{layer.space === 'scene' ? 'Moves with the panel camera (framing).' : 'Fixed to the panel.'}</p>
       </div>
     );
   }
@@ -424,7 +423,6 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
     return (
       <div className="section">
         <div className="section-title">Paint layer</div>
-        <p className="faint small">{Object.keys(layer.tiles).length} painted tiles. Paint with B, erase with E, fill with G.</p>
         {inst && (
           <div className="notice info">
             Independent copy of {project.characters[inst.characterId]?.name}. Library updates no longer affect it.{' '}
@@ -464,7 +462,6 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
           <NumberField label="Offset Y" value={layer.y ?? 0} min={-8000} max={8000} onCommit={(y) => up({ y })} />
           <ImageCrop store={store} asset={asset} crop={layer.crop} onChange={(crop) => up({ crop })} />
         </>}
-        <p className="muted small">Edits here apply to this panel.</p>
         <button className="btn sm" onClick={() => actions.browseArt('backdrop', 'panel')}>Choose panel background…</button>
       </div>
     );
@@ -473,7 +470,6 @@ function LayerContent({ store, project, panelId, layer, actions }: { store: Edit
     return (
       <div className="section">
         <div className="section-title">Group</div>
-        <p className="faint small">{layer.children.length} layers. Groups composite their children before blending.</p>
         <button className="btn sm" onClick={() => actions.createCharacter('layers')}>
           <Sparkles size={13} /> Create character from this group…
         </button>
@@ -509,9 +505,6 @@ function LetteringProps({ store, project, panelId, b, actions }: { store: Editor
           onChange={(e) => store.dispatch({ type: 'editLineText', lineId: line.id, text: e.target.value }, { groupKey: `line:${line.id}` })}
           onBlur={() => store.endTypingGroup()}
         />
-        <p className="faint small" style={{ margin: '4px 0 8px' }}>
-          Or double-click it on the canvas to type there. The text is also the script line in Write.
-        </p>
         {line.kind === 'dialogue' && (
           <div className="field">
             <label htmlFor="balloon-speaker">Speaker</label>
@@ -570,11 +563,6 @@ function LetteringProps({ store, project, panelId, b, actions }: { store: Editor
             </button>
           )}
         </div>
-        {lb && (
-          <p className="faint small">
-            {lb.fontSize}px “{b.style.font}”, {lb.lines.length} line{lb.lines.length === 1 ? '' : 's'}. Drag the balloon with the Move tool; drag from it with the Balloon tool (K) to aim the tail.
-          </p>
-        )}
       </details>
     </div>
   );
@@ -594,7 +582,6 @@ function CharacterProps({ store, project, panelId, r, actions }: { store: Editor
     return (
       <div className="section">
         <div className="section-title">{c.name} · independent copy</div>
-        <p className="muted small">This placement is now a paint layer you can edit freely. Library changes and scene-wide updates skip it.</p>
         <div className="row">
           <button className="btn sm" onClick={() => store.selectLayer(inst.detachedLayerId!)}>
             Select the copy
@@ -738,7 +725,6 @@ function CharacterProps({ store, project, panelId, r, actions }: { store: Editor
           Remove {c.name} from panel
         </button>
       </div>
-      <p className="faint small">Arrow keys nudge (Shift: ×10). Positions are in the 800-wide staging space, so framing never moves them.</p>
     </div>
   );
 }
@@ -788,10 +774,8 @@ function AdjustmentProps({ store, panelId, layer }: { store: EditorStore; panelI
               }}
             />
           ))}
-          <p className="faint small">Each slider sets the output for one input level.</p>
         </>
       )}
-      <p className="faint small">Adjusts everything below it in the same group. Clip it (below) to affect one layer only.</p>
     </div>
   );
 }

@@ -435,7 +435,6 @@ export function ResolveIssueDialog({ store, renderer, issueId, onClose }: { stor
           <button className="btn" onClick={() => setPv(previewContinuityEvent(project, issue.panelId, fact, issue.explicit))}>
             Record intentional change at panel {issue.index + 1}…
           </button>
-          <p className="faint small">Warnings come only from values you set. They never block export.</p>
         </div>
       ) : (
         <div className="stack">

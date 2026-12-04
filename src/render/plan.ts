@@ -118,6 +118,19 @@ export interface PlanImage {
   role: 'background' | 'body' | 'head' | 'figure' | 'prop' | 'image';
 }
 
+/** Standing height, in scene units, that character art is drawn at when Scale is 1. */
+export const FIGURE_HEIGHT = 470;
+
+/**
+ * Scene units per image pixel for figure art. Approved AI art records it; AI art approved before that
+ * (an un-normalised draft image, often 2000+ px tall) is sized from its height so it stands like other figures.
+ */
+export function figureUnit(art: { unit?: number; feet: Point }, asset: AssetMeta): number {
+  if (art.unit) return art.unit;
+  if (asset.role === 'draft' && art.feet.y > FIGURE_HEIGHT * 1.5) return FIGURE_HEIGHT / art.feet.y;
+  return 1;
+}
+
 export function figureBounds(items: PlanImage[]): Rect {
   const [first, ...rest] = items;
   const bounds = boundsOf(first.matrix, first.w, first.h);
@@ -455,7 +468,8 @@ export function buildRenderPlan(project: Project, panelId: ID, metrics: TextMetr
     const main = assets[c.artwork.kind === 'modular' ? c.artwork.body : c.artwork.asset];
     const feet = c.artwork.kind === 'figure' ? c.artwork.feet : main.anchors.feet ?? { x: main.width / 2, y: main.height };
     const flip = (main.facing ?? 'right') !== inst.facing ? -1 : 1;
-    const bodyM = mul(camM, mul(translate(inst.x, inst.y), mul(scaleM(flip * inst.scale, inst.scale), translate(-feet.x, -feet.y))));
+    const unit = c.artwork.kind === 'figure' ? figureUnit(c.artwork, main) : 1;
+    const bodyM = mul(camM, mul(translate(inst.x, inst.y), mul(scaleM(flip * inst.scale * unit, inst.scale * unit), translate(-feet.x, -feet.y))));
     const items: PlanImage[] = [img(main, bodyM, c.artwork.kind === 'modular' ? 'body' : 'figure')];
     const hand = (c.artwork.kind === 'figure' ? c.artwork.hand : undefined) ?? main.anchors.hand ?? { x: main.width * 0.75, y: main.height * 0.55 };
     handPoints.set(inst.characterId, applyMatrix(bodyM, hand));

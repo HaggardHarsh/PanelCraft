@@ -151,50 +151,6 @@ export async function compositePatch(source: Blob, result: Blob, painted: Offscr
   return out.convertToBlob({ type: 'image/png' });
 }
 
-/** Remove a flat background by flood-filling from the image corners (for opaque provider results). */
-export async function removeBackground(blob: Blob, tolerance = 28): Promise<Blob> {
-  const bmp = await createImageBitmap(blob);
-  const w = bmp.width;
-  const h = bmp.height;
-  const c = new OffscreenCanvas(w, h);
-  const ctx = c.getContext('2d', { willReadFrequently: true })!;
-  ctx.drawImage(bmp, 0, 0);
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
-  const seen = new Uint8Array(w * h);
-  const tol = tolerance * tolerance * 3;
-  for (const [sx, sy] of [
-    [0, 0],
-    [w - 1, 0],
-    [0, h - 1],
-    [w - 1, h - 1],
-  ]) {
-    const i0 = (sy * w + sx) * 4;
-    const r0 = d[i0];
-    const g0 = d[i0 + 1];
-    const b0 = d[i0 + 2];
-    const stack = [sy * w + sx];
-    while (stack.length) {
-      const i = stack.pop()!;
-      if (seen[i]) continue;
-      const j = i * 4;
-      const dr = d[j] - r0;
-      const dg = d[j + 1] - g0;
-      const db = d[j + 2] - b0;
-      if (dr * dr + dg * dg + db * db > tol) continue;
-      seen[i] = 1;
-      d[j + 3] = 0;
-      const x = i % w;
-      if (x > 0) stack.push(i - 1);
-      if (x < w - 1) stack.push(i + 1);
-      if (i >= w) stack.push(i - w);
-      if (i < w * (h - 1)) stack.push(i + w);
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return c.convertToBlob({ type: 'image/png' });
-}
-
 /** Rasterize any stored asset (including SVG) to a PNG blob, scaled to fit within `max` pixels. */
 export async function toPng(blob: Blob, max = 1024): Promise<{ blob: Blob; width: number; height: number }> {
   let src: CanvasImageSource & { width: number; height: number };

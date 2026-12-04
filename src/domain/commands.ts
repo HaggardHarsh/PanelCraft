@@ -160,7 +160,7 @@ export type Command =
   | { type: 'addVariant'; variant: NewVariant; makeDefault?: boolean }
   | { type: 'replaceInLinked'; characterId: ID; lineageId: ID; variantId: ID; panelIds: ID[]; baseRevision: number }
   | { type: 'addDraft'; draft: Draft }
-  | { type: 'updateDraft'; draftId: ID; patch: Partial<Pick<Draft, 'status' | 'resultAsset' | 'error' | 'provider' | 'target'>> }
+  | { type: 'updateDraft'; draftId: ID; patch: Partial<Pick<Draft, 'status' | 'resultAsset' | 'candidates' | 'error' | 'provider' | 'target'>> }
   | { type: 'removeDraft'; draftId: ID }
   | { type: 'addProp'; name: string; asset: string | null; id?: ID }
   | { type: 'updateProp'; propId: ID; patch: Partial<{ name: string; asset: string | null }> }

@@ -110,10 +110,23 @@ export class AiClient {
     return json<JobView>(await fetch(`${BASE}/jobs/${encodeURIComponent(id)}/cancel`, { method: 'POST', headers: this.headers() }));
   }
 
-  async result(id: string): Promise<Blob> {
-    const res = await fetch(`${BASE}/jobs/${encodeURIComponent(id)}/result`, { headers: this.headers() });
+  async result(id: string, index = 0): Promise<Blob> {
+    const res = await fetch(`${BASE}/jobs/${encodeURIComponent(id)}/result${index ? `?index=${index}` : ''}`, { headers: this.headers() });
     if (!res.ok) throw new AiError(`The result is no longer available (${res.status}).`, res.status);
     return res.blob();
+  }
+  /** Every image a finished job returned (the first one alone from older services). */
+  async results(job: JobView): Promise<Blob[]> {
+    const n = job.result?.kind === 'image' ? Math.max(1, job.result.count ?? 1) : 1;
+    const out: Blob[] = [];
+    for (let i = 0; i < n; i++) {
+      try {
+        out.push(await this.result(job.id, i));
+      } catch (e) {
+        if (i === 0) throw e;
+      }
+    }
+    return out;
   }
 
   /** Poll until the job finishes. Never resubmits. */

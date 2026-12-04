@@ -12,8 +12,8 @@ const labelled = z.object({ label: z.string().max(200), dataUrl: z.string().rege
 const jobSchema = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('novel.adapt'), excerpt: z.string().trim().min(1).max(20000), cast: z.array(z.string().min(1).max(200)).max(200) }),
   z.object({ operation: z.literal('script.suggest'), instruction: z.string().max(1000), excerpt: z.string().min(1).max(20000) }),
-  z.object({ operation: z.literal('image.generate'), prompt: z.string().min(1).max(4000), size: z.string().regex(/^\d{2,4}x\d{2,4}$/), background: z.enum(['transparent', 'opaque']) }),
-  z.object({ operation: z.literal('image.edit'), prompt: z.string().min(1).max(4000), image: labelled, mask: labelled.nullable(), background: z.enum(['transparent', 'opaque']) }),
+  z.object({ operation: z.literal('image.generate'), prompt: z.string().min(1).max(4000), size: z.string().regex(/^\d{2,4}x\d{2,4}$/), background: z.enum(['transparent', 'opaque']), candidates: z.number().int().min(1).max(4).optional() }),
+  z.object({ operation: z.literal('image.edit'), prompt: z.string().min(1).max(4000), image: labelled, mask: labelled.nullable(), background: z.enum(['transparent', 'opaque']), candidates: z.number().int().min(1).max(4).optional() }),
   z.object({
     operation: z.literal('character.variation'),
     prompt: z.string().min(1).max(4000),
@@ -22,6 +22,7 @@ const jobSchema = z.discriminatedUnion('operation', [
     source: labelled.nullable(),
     mask: labelled.nullable(),
     background: z.enum(['transparent', 'opaque']),
+    candidates: z.number().int().min(1).max(4).optional(),
   }),
 ]);
 
@@ -194,7 +195,11 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
         const r = await provider.image(req, ctrl.signal);
         const path = join(store.resultsDir, `${j.id}.bin`);
         writeFileSync(path, r.bytes);
-        store.setJob(j.id, { status: 'succeeded', result_path: path, result_meta: JSON.stringify({ kind: 'image', mime: r.mime, width: r.width, height: r.height, model: r.model, capabilityNote: r.note }) });
+        // Alternatives sit next to the first result: <id>.bin.1, <id>.bin.2, …
+        const alternates = r.alternates ?? [];
+        alternates.forEach((a, i) => writeFileSync(`${path}.${i + 1}`, a.bytes));
+        const mimes = [r.mime, ...alternates.map((a) => a.mime)];
+        store.setJob(j.id, { status: 'succeeded', result_path: path, result_meta: JSON.stringify({ kind: 'image', mime: r.mime, width: r.width, height: r.height, model: r.model, capabilityNote: r.note, count: 1 + alternates.length, mimes }) });
       }
       store.settle(j.id);
       log('job.succeeded', { job: j.id, op: j.operation, ms: Date.now() - t0 });
@@ -227,7 +232,9 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
       const used = store.usage(sessionId, kind, day);
       const limit = kind === 'text' ? cfg.quota.textPerSessionDay : cfg.quota.imagePerSessionDay;
       if (used >= limit) throw new HttpError(429, `Daily limit reached: ${limit} ${kind} request${limit === 1 ? '' : 's'} per day. It resets at midnight UTC.`, 'quota');
-      const cost = kind === 'text' ? cfg.cost.textMaxCents : cfg.cost.imageMaxCents;
+      // One request is one quota unit; the cost reservation covers every image it may return.
+      const images = kind === 'image' && 'candidates' in req ? Math.max(1, Math.min(4, req.candidates ?? 1)) : 1;
+      const cost = kind === 'text' ? cfg.cost.textMaxCents : cfg.cost.imageMaxCents * images;
       const spend = store.spendToday(day);
       if (spend.reserved + spend.spent + cost > cfg.cost.dailyCapCents) throw new HttpError(429, 'This deployment has reached its daily spending cap. Try again tomorrow.', 'daily-cap');
       if (store.spendLifetime() + cost > cfg.cost.lifetimeCapCents) throw new HttpError(429, 'This deployment has reached its lifetime spending cap.', 'lifetime-cap');
@@ -246,7 +253,7 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
     const now = Date.now();
     for (const j of store.expired(now)) {
       running.get(j.id)?.abort();
-      if (j.result_path) rmSync(j.result_path, { force: true });
+      if (j.result_path) for (const f of [j.result_path, ...[1, 2, 3].map((i) => `${j.result_path}.${i}`)]) rmSync(f, { force: true });
       if (j.reserved_cents) store.settle(j.id);
       store.setJob(j.id, { result_path: null, result_meta: null, status: j.status === 'queued' || j.status === 'running' ? 'failed' : j.status, error: j.status === 'queued' || j.status === 'running' ? 'Expired.' : j.error });
     }
@@ -385,8 +392,12 @@ export function createApp(cfg: Config, providerOverride?: Provider | null): AppH
       if (m === 'GET' && jm[2] === '/result') {
         if (j.status !== 'succeeded' || !j.result_path || j.expires_at <= Date.now() || !existsSync(j.result_path)) throw new HttpError(410, 'The result has expired or is not available.');
         const meta = JSON.parse(j.result_meta ?? '{}');
-        res.writeHead(200, { 'Content-Type': meta.mime ?? 'application/octet-stream', 'Cache-Control': 'no-store', 'Content-Length': String(statSync(j.result_path).size) });
-        createReadStream(j.result_path).pipe(res);
+        const index = Number(new URL(req.url ?? '', 'http://x').searchParams.get('index') ?? 0);
+        if (!Number.isInteger(index) || index < 0 || index >= (meta.count ?? 1)) throw new HttpError(404, 'No such result.');
+        const file = index ? `${j.result_path}.${index}` : j.result_path;
+        if (!existsSync(file)) throw new HttpError(410, 'The result has expired or is not available.');
+        res.writeHead(200, { 'Content-Type': (meta.mimes?.[index] ?? meta.mime) ?? 'application/octet-stream', 'Cache-Control': 'no-store', 'Content-Length': String(statSync(file).size) });
+        createReadStream(file).pipe(res);
         return;
       }
     }

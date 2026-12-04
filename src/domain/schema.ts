@@ -297,7 +297,7 @@ export const projectSchema = z.object({
       look,
       art: z.discriminatedUnion('kind', [
         z.object({ kind: z.literal('modular'), head: hash, body: hash }),
-        z.object({ kind: z.literal('figure'), asset: hash, feet: point, hand: point.optional(), neck: point.optional() }),
+        z.object({ kind: z.literal('figure'), asset: hash, feet: point, hand: point.optional(), neck: point.optional(), unit: z.number().min(0.01).max(10).optional() }),
       ]),
       snapshot,
       provenance,
@@ -328,6 +328,7 @@ export const projectSchema = z.object({
         .object({ name: z.string().max(80), model: z.string().max(120), jobId: z.string().max(120), capabilityNote: z.string().max(500).optional() })
         .nullable(),
       resultAsset: hash.nullable(),
+      candidates: z.array(hash).max(4).optional(),
       status: z.enum(['pending', 'ready', 'failed', 'discarded']),
       error: z.string().max(1000).nullable(),
       target: z.object({ panelId: id, instanceId: id, fingerprint: z.string().max(200) }).nullable(),
@@ -510,6 +511,7 @@ export function checkReferences(p: Project): string[] {
   }
   for (const d of Object.values(p.drafts)) {
     asset(d.resultAsset, 'A draft');
+    for (const h of d.candidates ?? []) asset(h, 'A draft option');
     for (const h of d.inputAssets) asset(h, 'A draft input');
   }
   for (const pr of Object.values(p.props)) asset(pr.asset, `Prop “${pr.name}”`);

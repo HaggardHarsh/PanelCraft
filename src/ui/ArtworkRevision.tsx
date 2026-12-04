@@ -5,6 +5,7 @@ import { compositePatch, providerMask, toPng } from '../ai/pose';
 import type { EditorStore } from '../app/store';
 import { findLayer } from '../domain/layers';
 import type { AssetMeta, ID, Project } from '../domain/types';
+import { IMAGE_CANDIDATES } from '../ai/protocol';
 import { sha256Hex } from '../persistence/hash';
 import type { RenderService } from '../render/service';
 import { blobToDataUrl, Modal, PanelThumb } from './common';
@@ -31,7 +32,10 @@ export function ArtworkRevision({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [prompt, setPrompt] = useState('');
-  const [preview, setPreview] = useState<{ project: Project; meta: AssetMeta } | null>(null);
+  const [previews, setPreviews] = useState<{ project: Project; meta: AssetMeta; url: string }[]>([]);
+  const [chosen, setChosen] = useState(0);
+  const preview = previews[chosen] ?? null;
+  useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews]);
   useEffect(() => () => pending.current?.abort(), []);
   const source = store.assets.get(hash);
   const url = store.assets.url(hash);
@@ -56,6 +60,7 @@ export function ArtworkRevision({
           operation: 'image.edit',
           prompt: prompt.trim(),
           background: 'transparent',
+          candidates: IMAGE_CANDIDATES,
           image: { label: 'Artwork', dataUrl: await blobToDataUrl(input.blob) },
           mask: {
             label: 'Area to change',
@@ -72,22 +77,29 @@ export function ArtworkRevision({
       img.src = url!;
       await img.decode();
       original.getContext('2d')!.drawImage(img, 0, 0);
-      const patched = await compositePatch(await original.convertToBlob(), await ai.result(job.id), painted, 0);
-      const meta: AssetMeta = {
-        ...store.project.assets[hash],
-        hash: await sha256Hex(new Uint8Array(await patched.arrayBuffer())),
-        mime: 'image/png',
-        provenance: 'AI revision with ' + result.result.model,
-      };
-      if (controller.signal.aborted) return;
-      store.assets.add(meta.hash, patched);
-      const project = produce(store.project, (draft) => {
-        draft.assets[meta.hash] = meta;
-        const layer = findLayer(draft.panels[panelId].layers, layerId)?.layer;
-        if (layer?.kind === 'background' || layer?.kind === 'image') layer.asset = meta.hash;
-        draft.revision++;
-      });
-      setPreview({ project, meta });
+      const base = await original.convertToBlob();
+      const out: { project: Project; meta: AssetMeta; url: string }[] = [];
+      for (const raw of await ai.results(result)) {
+        // Pixels outside the painted area are always kept from the original.
+        const patched = await compositePatch(base, raw, painted, 0);
+        const meta: AssetMeta = {
+          ...store.project.assets[hash],
+          hash: await sha256Hex(new Uint8Array(await patched.arrayBuffer())),
+          mime: 'image/png',
+          provenance: 'AI revision with ' + result.result.model,
+        };
+        if (controller.signal.aborted) return;
+        store.assets.add(meta.hash, patched);
+        const project = produce(store.project, (draft) => {
+          draft.assets[meta.hash] = meta;
+          const layer = findLayer(draft.panels[panelId].layers, layerId)?.layer;
+          if (layer?.kind === 'background' || layer?.kind === 'image') layer.asset = meta.hash;
+          draft.revision++;
+        });
+        out.push({ project, meta, url: URL.createObjectURL(patched) });
+      }
+      setChosen(0);
+      setPreviews(out);
     } catch (e) {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -137,13 +149,26 @@ export function ArtworkRevision({
     >
       <CapabilityBanner report={report} error={unavailable} need="image.edit" />
       {preview ? (
-        <PanelThumb
-          project={preview.project}
-          panelId={panelId}
-          renderer={renderer}
-          width={480}
-          alt="Revised artwork in this panel"
-        />
+        <div className="stack">
+          <PanelThumb
+            key={preview.meta.hash}
+            project={preview.project}
+            panelId={panelId}
+            renderer={renderer}
+            width={480}
+            alt="Revised artwork in this panel"
+          />
+          {previews.length > 1 && (
+            <div className="option-picker" role="radiogroup" aria-label="Choose an option">
+              {previews.map((p, i) => (
+                <button key={p.meta.hash} role="radio" aria-checked={chosen === i} aria-label={`Option ${i + 1}`} className="option-thumb checker" onClick={() => setChosen(i)}>
+                  <img src={p.url} alt="" />
+                  <span>{i + 1}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       ) : (
         <fieldset disabled={busy} className="stack">
           {url && <MaskPainter src={url} canvasRef={mask} />}
@@ -151,7 +176,6 @@ export function ArtworkRevision({
             Change to make
             <textarea value={prompt} maxLength={4000} onChange={(e) => setPrompt(e.target.value)} />
           </label>
-          <small>Preview sends the artwork, painted mask, and instructions to your image provider.</small>
         </fieldset>
       )}
       {busy && <p role="status">Preparing revision…</p>}

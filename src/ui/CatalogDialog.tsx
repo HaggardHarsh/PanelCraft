@@ -342,7 +342,6 @@ export function CatalogBrowser({
                           </option>
                         ))}
                       </select>
-                      <p className="faint small">The whole kit joins your cast; this variant is placed in the panel.</p>
                     </div>
                   )}
                   <dl className="preset-facts">
@@ -376,9 +375,7 @@ export function CatalogBrowser({
                     <dd className="small">{src.humanAuthorshipEvidence}</dd>
                   </dl>
                 </div>
-              ) : (
-                <p className="muted small">Pick an entry to see its creator, licence and what was changed.</p>
-              )}
+              ) : null}
             </aside>
           </div>
         </div>

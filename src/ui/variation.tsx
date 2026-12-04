@@ -1,14 +1,16 @@
 import { Brush, Check, Eraser, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
 import { ai } from '../ai/client';
-import { BONES, JOINTS, POSE_PRESETS, presetGuide, removeBackground, VIEWS } from '../ai/pose';
+import { BONES, JOINTS, POSE_PRESETS, presetGuide, VIEWS } from '../ai/pose';
+import { cropFigure, isOpaque, removeBackground } from '../ai/cutout';
 import type { CapabilityReport } from '../ai/protocol';
-import { cancelDraft, discardDraft, draftFromBlob, prepareVariation, startVariation, variantFigure, type PreparedRequest, type VariationInput } from '../ai/runner';
+import { cancelDraft, discardDraft, draftFromBlob, prepareVariation, registerBlob, startVariation, variantFigure, type PreparedRequest, type VariationInput } from '../ai/runner';
 import { useEditor, type EditorStore } from '../app/store';
 import { draftTargetValid, newId, replacementPlan, scopePanels, type Command } from '../domain/commands';
 import { groupLayer, paintLayer } from '../domain/layers';
 import { lineages, locatePanel, readingOrder, resolveInstance } from '../domain/resolve';
 import { layerBase, lookKey, type Draft, type DraftRequest, type ID, type JointName, type Look, type PoseGuide, type Project, type VariationMode, type VariantVersion } from '../domain/types';
+import { FIGURE_HEIGHT } from '../render/plan';
 import type { RenderService } from '../render/service';
 import { VariantArt } from './CastDrawer';
 import { AssetImg, Modal, PanelThumb } from './common';
@@ -162,7 +164,6 @@ export function MaskPainter({ src, canvasRef }: { src: string; canvasRef: React.
           onPointerUp={() => (drawing.current = false)}
         />
       </div>
-      <p className="faint small">Pixels outside the painted area are kept exactly as they are.</p>
     </div>
   );
 }
@@ -427,7 +428,6 @@ export function VariationStudio({ store, seed, onClose }: { store: EditorStore; 
                   <div style={{ display: 'grid', placeItems: 'center' }}>
                     <Mannequin guide={guide} onChange={setGuide} />
                   </div>
-                  <p className="faint small">Drag joints (or focus one and use the arrow keys). The guide is saved with the draft so you can revise it later. Generated joints and details can drift; compare carefully in review.</p>
                   <label className="muted small" htmlFor="var-dir">
                     {mode === 'combine' ? 'Intentional change' : 'Direction (optional)'}
                   </label>
@@ -506,17 +506,11 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
   const meta = draft?.resultAsset ? project.assets[draft.resultAsset] : null;
   const [opaque, setOpaque] = useState(false);
   useEffect(() => {
-    if (!draft?.resultAsset) return;
-    const b = store.assets.get(draft.resultAsset);
-    if (!b) return;
-    createImageBitmap(b).then((bmp) => {
-      const cv = new OffscreenCanvas(8, 8);
-      const ctx = cv.getContext('2d')!;
-      ctx.drawImage(bmp, 0, 0, 8, 8);
-      const d = ctx.getImageData(0, 0, 8, 8).data;
-      setOpaque([0, 7, 56, 63].every((i) => d[i * 4 + 3] > 250));
-    });
+    const b = draft?.resultAsset ? store.assets.get(draft.resultAsset) : null;
+    if (b) void isOpaque(b).then(setOpaque);
   }, [draft?.resultAsset, store.assets]);
+  const options = draft?.candidates?.length ? draft.candidates : draft?.resultAsset ? [draft.resultAsset] : [];
+  const choose = (hash: string) => store.applySystem({ type: 'updateDraft', draftId: draft!.id, patch: { resultAsset: hash } });
 
   if (!draft) return null;
   const placements = c ? readingOrder(project).flatMap((pid) => project.panels[pid].characters.filter((i) => i.characterId === c.id).map((i) => ({ panelId: pid, instanceId: i.id }))) : [];
@@ -528,35 +522,23 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
   })();
   const plan = c && lineageId !== '__new' ? replacementPlan(project, c.id, lineageId, scenePanels) : null;
 
-  const feetOf = async () => {
+  /** Crop the chosen option to the figure, find its feet and size it to figure height (one asset per approval). */
+  const prepareFigure = async () => {
     const b = store.assets.get(draft.resultAsset!)!;
-    const bmp = await createImageBitmap(b);
-    const cv = new OffscreenCanvas(bmp.width, bmp.height);
-    const ctx = cv.getContext('2d')!;
-    ctx.drawImage(bmp, 0, 0);
-    const d = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
-    let x0 = bmp.width,
-      x1 = -1,
-      y1 = -1;
-    for (let y = 0; y < bmp.height; y++)
-      for (let x = 0; x < bmp.width; x++)
-        if (d[(y * bmp.width + x) * 4 + 3] > 16) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          y1 = y;
-        }
-    return x1 < 0 ? { x: bmp.width / 2, y: bmp.height } : { x: Math.round((x0 + x1) / 2), y: y1 };
+    const cut = await cropFigure((await isOpaque(b)) ? (await removeBackground(b)).blob : b);
+    const meta = await registerBlob(store, cut.blob, 'figure', `${c?.name ?? 'Character'} · ${name}`.slice(0, 80));
+    const unit = +(FIGURE_HEIGHT / Math.max(1, cut.feet.y)).toFixed(5);
+    return { meta, art: { kind: 'figure' as const, asset: meta.hash, feet: cut.feet, ...(Math.abs(unit - 1) > 0.001 ? { unit } : {}) } };
   };
 
   const approve = async () => {
     if (!c || !draft.resultAsset || !look) return;
     setBusy(true);
     try {
-      const feet = await feetOf();
+      const { meta: figureMeta, art } = await prepareFigure();
       const vid = newId('var');
-      const art = { kind: 'figure' as const, asset: draft.resultAsset, feet };
       const provenance = { kind: 'ai' as const, jobId: draft.provider?.jobId, model: draft.provider?.model || undefined, sourceIds: [draft.sourceVariantId, ...draft.sourceReferenceIds].filter(Boolean) as ID[], note: draft.request.prompt.slice(0, 400) };
-      const cmds: Command[] = [];
+      const cmds: Command[] = project.assets[figureMeta.hash] ? [] : [{ type: 'registerAsset', meta: figureMeta }];
       if (mode === 'panel') {
         if (!dest) throw new Error('Choose the placement this art is for.');
         cmds.push({ type: 'addVariant', variant: { id: vid, characterId: c.id, name: `${name} (panel)`, look, art, snapshot: null, provenance, panelOnly: dest.panelId } }, { type: 'setArtOverride', panelId: dest.panelId, instanceId: dest.instanceId, variantId: vid });
@@ -645,7 +627,7 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
         <figure>
           <div className="imgbox checker">{resultUrl ? <img src={resultUrl} alt="Candidate" /> : <span className="faint">{draft.status}</span>}</div>
           <figcaption>
-            Candidate{meta ? ` · ${meta.width}×${meta.height}` : ''}
+            {options.length > 1 ? `Option ${Math.max(1, options.indexOf(draft.resultAsset ?? '') + 1)} of ${options.length}` : 'Result'}
             {opaque && <span className="chip warn"> opaque background</span>}
           </figcaption>
         </figure>
@@ -658,6 +640,16 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
           </figure>
         )}
       </div>
+      {options.length > 1 && (
+        <div className="option-picker" role="radiogroup" aria-label="Choose an option">
+          {options.map((h, i) => (
+            <button key={h} role="radio" aria-checked={draft.resultAsset === h} aria-label={`Option ${i + 1}`} className="option-thumb checker" onClick={() => choose(h)}>
+              <AssetImg assets={store.assets} hash={h} alt="" />
+              <span>{i + 1}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid3" style={{ gridTemplateColumns: '1fr 1.4fr' }}>
         <div className="stack">
           <div className="section-title">Review checklist</div>
@@ -670,7 +662,6 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
               </li>
             ))}
           </ul>
-          <p className="faint small">A successful request does not guarantee consistency. Check each item before approving.</p>
           <div className="card small">
             <h3>Request</h3>
             <div>{draft.request.prompt || <em className="faint">no extra text</em>}</div>
@@ -693,10 +684,10 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
                 className="btn sm"
                 onClick={async () => {
                   const b = store.assets.get(draft.resultAsset!);
-                  if (b) await draftFromBlob(store, draft.id, await removeBackground(b), 'Background removed');
+                  if (b) await draftFromBlob(store, draft.id, (await removeBackground(b)).blob, 'Background removed');
                 }}
               >
-                Remove flat background
+                Remove background
               </button>
             )}
             <button className="btn sm danger" onClick={() => (discardDraft(store, draft.id), onClose())}>
@@ -733,7 +724,6 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
                 ))}
               </div>
             )}
-            {mode === 'library' && lineageLook && <p className="faint small">A new version keeps the look of the variant it revises.</p>}
             {mode === 'panel' && (
               <>
                 <div className="field">
@@ -747,7 +737,6 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
                     ))}
                   </select>
                 </div>
-                <p className="faint small">Creates panel-only art. The library, defaults and other panels are unchanged.</p>
               </>
             )}
             {mode === 'library' && (
@@ -771,7 +760,6 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
                 <label className="row small">
                   <input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} /> Make it the default for new placements
                 </label>
-                <p className="faint small">Existing placements keep the version they show now.</p>
               </>
             )}
             {mode === 'replace' && (
@@ -831,7 +819,6 @@ export function DraftReview({ store, renderer, draftId, onClose, onEditRequest }
                         </li>
                       ))}
                     </ul>
-                    <p className="faint small">Positions, camera, lettering and paint layers are kept. One undo restores every panel.</p>
                   </div>
                 )}
               </>

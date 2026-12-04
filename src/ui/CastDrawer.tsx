@@ -112,7 +112,6 @@ export function CastDrawer({ store, actions }: { store: EditorStore; actions: Ca
               </button>
             ))}
           </div>
-          <p className="faint small">Drafts are never placed in panels until you approve them.</p>
         </div>
       )}
     </div>

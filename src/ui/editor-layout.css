@@ -320,3 +320,33 @@
 .letter-kind { flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
 .letter-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .letter-add .btn { justify-content: center; min-width: 0; }
+
+/* ---------- AI options: pick one of several results ---------- */
+.option-picker { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.option-thumb {
+  position: relative;
+  width: 96px;
+  height: 128px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--panel-2);
+}
+.option-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.option-thumb > span {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.option-thumb:hover { border-color: var(--accent); }
+.option-thumb[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }

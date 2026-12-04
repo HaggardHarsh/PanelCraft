@@ -174,7 +174,7 @@ export interface ReferenceVersion {
 
 export type VariantArt =
   | { kind: 'modular'; head: AssetHash; body: AssetHash }
-  | { kind: 'figure'; asset: AssetHash; feet: Point; hand?: Point; neck?: Point };
+  | { kind: 'figure'; asset: AssetHash; feet: Point; hand?: Point; neck?: Point; /** Scene units per image pixel, so large art stands at figure height. Absent = 1. */ unit?: number };
 
 export interface Provenance {
   kind: 'builtin' | 'drawn' | 'uploaded' | 'ai' | 'painted-over' | 'migrated';
@@ -248,6 +248,8 @@ export interface Draft {
   request: DraftRequest;
   provider: { name: string; model: string; jobId: string; capabilityNote?: string } | null;
   resultAsset: AssetHash | null;
+  /** Alternatives from the same request (resultAsset is the chosen one). Absent on older drafts. */
+  candidates?: AssetHash[];
   status: 'pending' | 'ready' | 'failed' | 'discarded';
   error: string | null;
   /** Panel placement the draft was requested for, with a fingerprint of its state at request time. */

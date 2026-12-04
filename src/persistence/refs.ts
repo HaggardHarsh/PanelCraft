@@ -28,6 +28,7 @@ export function referencedBlobs(p: Project): { images: Set<string>; tiles: Set<s
   }
   for (const d of Object.values(p.drafts)) {
     if (d.resultAsset) images.add(d.resultAsset);
+    for (const h of d.candidates ?? []) images.add(h);
     for (const h of d.inputAssets) images.add(h);
     if (d.request.maskAsset) images.add(d.request.maskAsset);
     if (d.request.sourceAsset) images.add(d.request.sourceAsset);

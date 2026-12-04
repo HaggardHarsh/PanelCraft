@@ -289,10 +289,8 @@ export function OptionsBar({ store, onSelectionAction }: { store: EditorStore; o
               </button>
             ))}
           </div>
-          <span className="faint" title="Double-click any balloon to type in it. Drag from a balloon to aim its tail.">Double-click to type · drag from a balloon to aim its tail</span>
         </>
       )}
-      {t === 'move' && <><span className="faint desktop-tool-hint" title="Drag to move. Drag a selection corner to resize. Shift-click to multi-select. Arrow keys nudge.">Drag to move · corners resize · Shift-click multi-selects · arrows nudge</span><span className="touch-tool-hint">Tap to select. Drag to move or drag a selection corner to resize.</span></>}
       <span className="spacer" />
       {panelId && raster && (
         <div className="bar-group view-options" role="group" aria-label="Selection and view">

@@ -81,7 +81,6 @@ export function Publish({ store, renderer, onExportPsd }: {
           <button className="btn" onClick={() => onExportPsd(chapter.id)}>
             <Layers size={14} aria-hidden="true" /> Export PSD…
           </button>
-          <p className="faint small">Every output renders from the same panels, layers and lettering you see in the editor.</p>
           <CreditsBox project={project} panelIds={panels.map((p) => p.id)} base={base} />
           {progress && (
             <div className="card stack" role="status">
@@ -121,7 +120,6 @@ export function Publish({ store, renderer, onExportPsd }: {
         <aside className="dock right reader-info">
           <div className="dock-body stack">
             <div className="section-title">Reader</div>
-            <p className="small muted">Scales to any width up to 800 px, including phones. Gaps between panels follow each panel's “gap after”.</p>
             <button className="btn" onClick={() => setReading(true)}>
               Open reader
             </button>

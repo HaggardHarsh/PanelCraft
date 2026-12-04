@@ -7,7 +7,8 @@ import { decodeDimensions } from '../persistence/images';
 import { blobToDataUrl } from '../ui/common';
 import { ai, AiError } from './client';
 import { compositePatch, describePose, providerMask, renderPoseGuide, toPng } from './pose';
-import { IMAGE_STYLE_SUFFIX, type JobRequest, type LabelledImage } from './protocol';
+import { IMAGE_CANDIDATES, IMAGE_STYLE_SUFFIX, type JobRequest, type LabelledImage } from './protocol';
+import { isOpaque, removeBackground } from './cutout';
 
 export interface VariationInput {
   characterId: ID | null;
@@ -90,10 +91,10 @@ export async function prepareVariation(store: EditorStore, input: VariationInput
   }
   const job: JobRequest =
     input.request.mode === 'generate'
-      ? { operation: 'image.generate', prompt, size: '1024x1536', background: 'transparent' }
+      ? { operation: 'image.generate', prompt, size: '1024x1536', background: 'transparent', candidates: IMAGE_CANDIDATES }
       : input.request.mode === 'feature' && source && !refs.length
-        ? { operation: 'image.edit', prompt, image: source, mask, background: 'transparent' }
-        : { operation: 'character.variation', prompt, references: refs, poseGuide, source, mask, background: 'transparent' };
+        ? { operation: 'image.edit', prompt, image: source, mask, background: 'transparent', candidates: IMAGE_CANDIDATES }
+        : { operation: 'character.variation', prompt, references: refs, poseGuide, source, mask, background: 'transparent', candidates: IMAGE_CANDIDATES };
   return { job, images, prompt, maskBlob, sourcePng };
 }
 
@@ -208,39 +209,51 @@ async function runJob(origin: EditorStore, draftId: ID, prepared: PreparedReques
       fail(done.error ?? `The request ${done.status}.${done.ambiguous ? ' It was not retried automatically because the provider may already have processed it.' : ''}`);
       return;
     }
-    let blob = await ai.result(jobId);
-    // Keep source pixels outside the mask for localized edits.
+    const blobs = await ai.results(done);
     if (gone()) return; // Discarded or deleted while the job ran.
     const d = store().project.drafts[draftId];
     if (d.request.mode === 'feature' && !prepared.sourcePng && d.request.sourceAsset) {
       const src = store().assets.get(d.request.sourceAsset);
       if (src) prepared.sourcePng = (await toPng(src, 1024)).blob;
     }
+    let painted: OffscreenCanvas | null = null;
     if (d.request.mode === 'feature' && prepared.sourcePng && d.request.maskAsset) {
       const maskBlob = store().assets.get(d.request.maskAsset);
       if (maskBlob) {
         const m = await createImageBitmap(maskBlob);
-        const painted = new OffscreenCanvas(m.width, m.height);
+        painted = new OffscreenCanvas(m.width, m.height);
         const pc = painted.getContext('2d')!;
         pc.fillStyle = '#000';
         pc.fillRect(0, 0, m.width, m.height);
         pc.globalCompositeOperation = 'destination-out';
         pc.drawImage(m, 0, 0);
-        blob = await compositePatch(prepared.sourcePng, blob, painted);
       }
     }
+    const metas: AssetMeta[] = [];
+    for (const [i, raw] of blobs.entries()) {
+      let blob = raw;
+      // Keep source pixels outside the mask for localized edits.
+      if (painted && prepared.sourcePng) blob = await compositePatch(prepared.sourcePng, blob, painted);
+      // Character art must be a cut-out: remove a flat background the provider painted in.
+      if (await isOpaque(blob)) blob = (await removeBackground(blob)).blob;
+      if (gone()) return;
+      metas.push(await registerBlob(store(), blob, 'draft', `Draft ${draftId.slice(-6)} · option ${i + 1}`));
+    }
     if (gone()) return;
-    const meta = await registerBlob(store(), blob, 'draft', `Draft ${draftId.slice(-6)}`);
-    if (gone()) return;
+    const fresh = metas.filter((m, i) => !store().project.assets[m.hash] && metas.findIndex((x) => x.hash === m.hash) === i);
     apply({
       type: 'batch',
       label: 'Draft ready',
       commands: [
-        ...(store().project.assets[meta.hash] ? [] : [{ type: 'registerAsset' as const, meta }]),
-        { type: 'updateDraft', draftId, patch: { status: 'ready', resultAsset: meta.hash, error: null, provider: { name: 'panelcraft-ai', model: done.result.model, jobId, capabilityNote: done.result.capabilityNote } } },
+        ...fresh.map((meta) => ({ type: 'registerAsset' as const, meta })),
+        {
+          type: 'updateDraft',
+          draftId,
+          patch: { status: 'ready', resultAsset: metas[0].hash, candidates: metas.map((m) => m.hash), error: null, provider: { name: 'panelcraft-ai', model: done.result.model, jobId, capabilityNote: done.result.capabilityNote } },
+        },
       ],
     });
-    store().toast('A draft is ready for review in the Cast panel.');
+    store().toast(metas.length > 1 ? `${metas.length} options are ready to review in the Cast panel.` : 'A draft is ready to review in the Cast panel.');
   } catch (e) {
     if (e instanceof AiError && e.message === 'Cancelled.') fail('Cancelled.');
     else fail(e instanceof Error ? e.message : String(e));

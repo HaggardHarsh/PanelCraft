@@ -101,7 +101,7 @@ test('summon → guide a new pose → approve → reuse offline → scoped repla
 
 test('stale target, failed request and opaque draft are handled without silent changes', async ({ page }) => {
   await openDemoDraw(page);
-  // Opaque result → background removal offered.
+  // Opaque result → the flat background is removed automatically.
   await requestPose(page, 'Crouching', 'OPAQUE-TEST');
   await expect(page.getByRole('button', { name: /Draft for Haneul: ready/ })).toBeVisible({ timeout: 15_000 });
   // Change the placement the draft was requested for → stale target.
@@ -110,9 +110,13 @@ test('stale target, failed request and opaque draft are handled without silent c
   await page.getByRole('button', { name: /Draft for Haneul: ready/ }).click();
   const review = page.getByRole('dialog');
   await expect(review.getByText(/has changed or been removed since/)).toBeVisible();
-  await expect(review.getByText('opaque background')).toBeVisible();
-  await review.getByRole('button', { name: 'Remove flat background' }).click();
-  await expect(review.getByText('opaque background')).toHaveCount(0, { timeout: 10_000 });
+  await expect(review.getByAltText('Candidate')).toBeVisible();
+  await expect(review.getByText('opaque background')).toHaveCount(0);
+  // Three options from one request; choosing another changes the result shown.
+  const picker = review.getByRole('radiogroup', { name: 'Choose an option' });
+  await expect(picker.getByRole('radio')).toHaveCount(3);
+  await picker.getByRole('radio', { name: 'Option 2' }).click();
+  await expect(picker.getByRole('radio', { name: 'Option 2' })).toHaveAttribute('aria-checked', 'true');
   await review.getByRole('button', { name: 'Use in this panel' }).click();
   await expect(review.getByRole('button', { name: 'Use in this panel' }).last()).toBeDisabled();
   await review.getByRole('button', { name: 'Discard' }).click();

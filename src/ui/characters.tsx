@@ -323,7 +323,6 @@ export function CreateCharacterDialog({ store, source: initial, target, onClose,
               <input type="checkbox" checked={hideSource} onChange={(e) => setHideSource(e.target.checked)} /> Hide the source layers afterwards
             </label>
           )}
-          {target.kind === 'variant' && target.lineageId && <p className="faint small">Panels already showing the previous version keep it. Use “Replace in linked panels” from a draft review to update them.</p>}
         </div>
       </div>
     </Modal>
@@ -511,7 +510,6 @@ export function CharacterSheetDialog({ store, characterId, onClose, onCreate, on
                 </div>
               ))}
           </div>
-          <p className="faint small">Every edit is saved as a new version. Earlier versions stay available, and panels keep the version they were placed with.</p>
         </div>
       </div>
       <div className="row">
