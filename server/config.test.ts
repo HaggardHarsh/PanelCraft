@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadConfig } from './config.ts';
 
-const KEYS = ['AI_API_KEY', 'OPENAI_API_KEY', 'AI_BASE_URL', 'AI_PROVIDER', 'AI_TEXT_PROVIDER', 'AI_IMAGE_PROVIDER', 'AI_TEXT_API_KEY', 'AI_IMAGE_API_KEY', 'AI_TEXT_BASE_URL', 'AI_IMAGE_BASE_URL'];
+const KEYS = ['AI_API_KEY', 'OPENAI_API_KEY', 'AI_BASE_URL', 'AI_PROVIDER', 'AI_TEXT_PROVIDER', 'AI_IMAGE_PROVIDER', 'AI_TEXT_API_KEY', 'AI_IMAGE_API_KEY', 'AI_TEXT_BASE_URL', 'AI_IMAGE_BASE_URL', 'AI_IMAGE_MAX_COST_CENTS'];
 const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
 const env = (vars: Record<string, string>) => {
   for (const k of KEYS) delete process.env[k];
@@ -38,5 +38,13 @@ describe('AI provider configuration', () => {
     const c = loadConfig();
     expect(c.text.provider).toBe('openai');
     expect(c.image).toMatchObject({ provider: 'none', apiKey: 'i', baseUrl: 'https://img.test/v1' });
+  });
+  it('reserves Meta image requests at Meta prices unless overridden', () => {
+    env({ AI_API_KEY: 'k', AI_BASE_URL: 'https://api.meta.ai/v1' });
+    expect(loadConfig().cost.imageMaxCents).toBe(2);
+    env({ AI_API_KEY: 'k' });
+    expect(loadConfig().cost.imageMaxCents).toBe(30);
+    env({ AI_API_KEY: 'k', AI_BASE_URL: 'https://api.meta.ai/v1', AI_IMAGE_MAX_COST_CENTS: '5' });
+    expect(loadConfig().cost.imageMaxCents).toBe(5);
   });
 });

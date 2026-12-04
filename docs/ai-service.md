@@ -41,7 +41,7 @@ One key and one OpenAI-compatible endpoint serve text and images. A key alone sw
 | `AI_SECRET` | random per start | Signs session tokens. Set it, or sessions reset on restart |
 | `AI_TEXT_PER_SESSION_DAY` / `AI_IMAGE_PER_SESSION_DAY` | 5 / 2 | Per anonymous session per UTC day |
 | `AI_SESSIONS_PER_IP_DAY` / `AI_REQUESTS_PER_IP_MINUTE` | 6 / 60 | Secondary IP throttling (IPs are stored only as keyed hashes) |
-| `AI_TEXT_MAX_COST_CENTS` / `AI_IMAGE_MAX_COST_CENTS` | 2 / 30 | Maximum cost reserved per request |
+| `AI_TEXT_MAX_COST_CENTS` / `AI_IMAGE_MAX_COST_CENTS` | 2 / 30 (images 2 on Meta) | Maximum cost per text request and per image. The caps count this amount for every request, so set it near your provider's real price. An image request reserves it 3 times, once per option. |
 | `AI_DAILY_CAP_CENTS` / `AI_LIFETIME_CAP_CENTS` | 2000 / 20000 | Global caps |
 | `AI_MAX_CONCURRENCY` | 2 | Provider calls in flight |
 | `AI_MAX_REQUEST_BYTES` / `AI_MAX_IMAGES` | 16 MiB / 6 | Request bounds |

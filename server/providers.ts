@@ -2,6 +2,11 @@ import { z } from 'zod';
 import type { Config } from './config.ts';
 import { dataUrlToBuffer, decodePng, encodePng, pngInfo } from './png.ts';
 import { SCRIPT_SYSTEM_PROMPT, type JobRequest, type LabelledImage, type ScriptSuggestion, type StoryPanel } from '../src/ai/protocol.ts';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
+
+// Node gives each address only 250 ms when racing IPv6 and IPv4. Where IPv6 is unreachable or the link is slow,
+// provider connections then fail with ETIMEDOUT ("fetch failed") in under a second. Allow 2.5 s per address.
+setDefaultAutoSelectFamilyAttemptTimeout(2500);
 
 /** Thrown when the provider definitely did not process (and did not bill) the request. */
 export class NotBilledError extends Error {}
